@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "org.kwln.kowloon",
+      "bundleIdentifier": "network.kowloon.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "UIBackgroundModes": [
@@ -52,7 +52,7 @@
       }
     },
     "android": {
-      "package": "org.kwln.kowloon",
+      "package": "network.kowloon.app",
       "allowBackup": false,
       "googleServicesFile": "./google-services.json",
       "softwareKeyboardLayoutMode": "resize",
@@ -129,7 +129,7 @@
       [
         "expo-share-intent",
         {
-          "iosAppGroupIdentifier": "group.social.kwln.share",
+          "iosAppGroupIdentifier": "group.network.kowloon.app",
           "iosActivationRules": {
             "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
             "NSExtensionActivationSupportsText": true,
