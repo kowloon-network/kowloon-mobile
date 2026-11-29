@@ -186,8 +186,10 @@ export default function EditPost() {
       setCw(doc?.contentWarning || null);
       setSensitive(!!doc?.sensitive);
       // Reply/react default to the post audience when they were left to inherit.
-      setCanReply(doc?.canReply || doc?.to || "@public");
-      setCanReact(doc?.canReact || doc?.to || "@public");
+      // canReplyTo/canReactTo are the stored settings (owner only); canReply/
+      // canReact on the post are this viewer's yes/no capability.
+      setCanReply(doc?.canReplyTo || doc?.to || "@public");
+      setCanReact(doc?.canReactTo || doc?.to || "@public");
       if (doc?.event?.startDate || doc?.startTime) {
         const s = splitDateTime(doc.event?.startDate || doc.startTime);
         setStartDate(s.date);
