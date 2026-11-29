@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:251378334951:android:32af1b3dc23fb9862cb642",
+        "android_client_info": {
+          "package_name": "network.kowloon.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDda4fP5Bg-q4FO4VR4OTywBX8ZsqJquVE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:251378334951:android:0704b55cd2c4fcf02cb642",
         "android_client_info": {
           "package_name": "org.kwln.kowloon"
