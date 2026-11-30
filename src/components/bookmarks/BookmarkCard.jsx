@@ -43,7 +43,7 @@ export function BookmarkCard({ bookmark, baseUrl }) {
           source={{ uri: image }}
           accessible={false}
           style={{ width: 56, height: 56 }}
-          className="  bg-base-200 mr-3"
+          className="  bg-base-200 me-3"
           resizeMode="cover"
         />
       ) : null}

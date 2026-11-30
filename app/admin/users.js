@@ -276,7 +276,7 @@ export default function AdminUsers() {
                     size={40}
                     baseUrl={account?.baseUrl}
                   />
-                  <View className="flex-1 ml-3 min-w-0">
+                  <View className="flex-1 ms-3 min-w-0">
                     <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1}>
                       {displayName(u)}
                     </Text>
@@ -285,7 +285,7 @@ export default function AdminUsers() {
                     </Text>
                   </View>
                   {off ? (
-                    <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-error bg-error/10 px-2 py-0.5 ml-2">
+                    <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-error bg-error/10 px-2 py-0.5 ms-2">
                       {t("admin.users.deactivated")}
                     </Text>
                   ) : null}

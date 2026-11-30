@@ -61,7 +61,7 @@ function MiniButton({ label, onPress, filled, disabled, icon, a11yLabel }) {
       <Text
         className={`font-ui uppercase tracking-[0.12em] text-[10px] ${
           filled ? "text-primary-content" : "text-base-content"
-        } ${icon ? "ml-1" : ""}`}
+        } ${icon ? "ms-1" : ""}`}
       >
         {label}
       </Text>
@@ -87,13 +87,13 @@ function PostCard({ item, baseUrl, onPress }) {
         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
         accessibilityRole="link"
         style={{ width: CARD_W }}
-        className="bg-base-200 mr-3"
+        className="bg-base-200 me-3"
       >
         <View style={{ height: POST_H }}>
           <WarningTile label={warning.label} />
           <View className="flex-row items-center px-3 pb-3">
             <Avatar actor={author} size={20} baseUrl={baseUrl} />
-            <Text className="font-ui text-[11px] text-base-content/60 ml-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
+            <Text className="font-ui text-[11px] text-base-content/60 ms-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
               {author.name || author.id}
             </Text>
           </View>
@@ -109,19 +109,19 @@ function PostCard({ item, baseUrl, onPress }) {
         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
         accessibilityRole="link"
         style={{ width: POST_W }}
-        className="bg-base-300 mr-3"
+        className="bg-base-300 me-3"
       >
         <View style={{ height: POST_H }}>
           <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessible={false} />
           {/* Bottom scrim for legibility */}
-          <View className="absolute left-0 right-0 bottom-0 h-28 bg-black/45" />
-          <View className="absolute left-0 right-0 bottom-0 p-3">
+          <View className="absolute start-0 end-0 bottom-0 h-28 bg-black/45" />
+          <View className="absolute start-0 end-0 bottom-0 p-3">
             <Text className="font-ui text-sm font-bold text-white leading-snug" numberOfLines={2}>
               {overlayText}
             </Text>
             <View className="flex-row items-center mt-2">
               <Avatar actor={author} size={20} baseUrl={baseUrl} />
-              <Text className="font-ui text-[11px] text-white/90 ml-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
+              <Text className="font-ui text-[11px] text-white/90 ms-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
                 {author.name || author.id}
               </Text>
             </View>
@@ -139,12 +139,12 @@ function PostCard({ item, baseUrl, onPress }) {
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       accessibilityRole="link"
       style={{ width: CARD_W }}
-      className="bg-base-200 mr-3"
+      className="bg-base-200 me-3"
     >
       <View style={{ height: POST_H }} className="p-3">
         <View className="flex-row items-center mb-2">
           <Newspaper size={12} color={ink(0.5)} strokeWidth={1.75} />
-          <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ml-1.5">
+          <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ms-1.5">
             {item.type || t("common.post")}
           </Text>
         </View>
@@ -167,7 +167,7 @@ function PostCard({ item, baseUrl, onPress }) {
         </View>
         <View className="flex-row items-center mt-2">
           <Avatar actor={author} size={20} baseUrl={baseUrl} />
-          <Text className="font-ui text-[11px] text-base-content/60 ml-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
+          <Text className="font-ui text-[11px] text-base-content/60 ms-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
             {author.name || author.id}
           </Text>
         </View>
@@ -202,11 +202,11 @@ function CircleCard({ item, baseUrl, onView }) {
   return (
     <View
       style={{ width: CARD_W }}
-      className="  bg-base-100 p-3 mr-3"
+      className="  bg-base-100 p-3 me-3"
     >
       <View className="flex-row items-center">
         <CircleAvatar circle={item} size={40} baseUrl={baseUrl} />
-        <View className="flex-1 ml-3 min-w-0">
+        <View className="flex-1 ms-3 min-w-0">
           <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1} style={dirStyle(item.name)}>
             {item.name}
           </Text>
@@ -245,11 +245,11 @@ function GroupCard({ item, baseUrl, onView, onPosts }) {
   return (
     <View
       style={{ width: CARD_W }}
-      className="  bg-base-100 p-3 mr-3"
+      className="  bg-base-100 p-3 me-3"
     >
       <View className="flex-row items-center">
         <GroupAvatar group={item} size={40} baseUrl={baseUrl} />
-        <View className="flex-1 ml-3 min-w-0">
+        <View className="flex-1 ms-3 min-w-0">
           <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1} style={dirStyle(item.name)}>
             {item.name}
           </Text>
@@ -282,7 +282,7 @@ function LinkCard({ item, baseUrl, icon, onPress }) {
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       accessibilityRole="link"
       style={{ width: CARD_W }}
-      className="  bg-base-100 mr-3"
+      className="  bg-base-100 me-3"
     >
       {img ? (
         <Image source={{ uri: img }} style={{ width: "100%", height: 110 }} resizeMode="cover" />
@@ -290,7 +290,7 @@ function LinkCard({ item, baseUrl, icon, onPress }) {
       <View className="p-3">
         <View className="flex-row items-center mb-1">
           {icon}
-          <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ml-1.5">
+          <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ms-1.5">
             {t(`discovery.refTypes.${item.refType}`, item.refType)}
           </Text>
         </View>
@@ -325,7 +325,7 @@ export function MediaCard({ item, baseUrl }) {
       accessibilityRole="link"
       accessibilityLabel={t("discovery.a11y.openPost", { name: author.name || author.id || "" })}
       style={{ width: MEDIA_W, height: MEDIA_W }}
-      className="mr-2 bg-base-300"
+      className="me-2 bg-base-300"
     >
       {img ? (
         <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
@@ -338,16 +338,16 @@ export function MediaCard({ item, baseUrl }) {
       {isVideo ? (
         <View
           className="absolute items-center justify-center bg-black/45"
-          style={{ width: 30, height: 30, borderRadius: 15, right: 6, top: 6 }}
+          style={{ width: 30, height: 30, borderRadius: 15, end: 6, top: 6 }}
         >
           <Play size={14} color="#fff" fill="#fff" strokeWidth={0} />
         </View>
       ) : null}
       {/* Owner avatar + display name over a bottom scrim. */}
-      <View className="absolute left-0 right-0 bottom-0 h-9 bg-black/50" />
-      <View className="absolute left-0 right-0 bottom-0 px-2 py-1.5 flex-row items-center">
+      <View className="absolute start-0 end-0 bottom-0 h-9 bg-black/50" />
+      <View className="absolute start-0 end-0 bottom-0 px-2 py-1.5 flex-row items-center">
         <Avatar actor={author} size={16} baseUrl={baseUrl} />
-        <Text className="font-ui text-[10px] text-white ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
+        <Text className="font-ui text-[10px] text-white ms-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
           {author.name || author.id}
         </Text>
       </View>
@@ -366,7 +366,7 @@ function ServerCard({ item, baseUrl, onPress }) {
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       accessibilityRole="link"
       style={{ width: CARD_W }}
-      className="bg-base-100 p-3 mr-3"
+      className="bg-base-100 p-3 me-3"
     >
       <View className="flex-row items-center">
         {icon && !iconFailed ? (
@@ -381,7 +381,7 @@ function ServerCard({ item, baseUrl, onPress }) {
             <Globe size={20} color="rgba(255,244,224,0.75)" strokeWidth={1.75} />
           </View>
         )}
-        <View className="flex-1 ml-3 min-w-0">
+        <View className="flex-1 ms-3 min-w-0">
           <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1} style={dirStyle(item.name)}>
             {item.name}
           </Text>

@@ -61,7 +61,7 @@ export function Field({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           className={`bg-transparent border-b-2 ${borderClass} px-0 py-2.5 font-ui text-base text-base-content ${
-            secureTextEntry ? "pr-11" : ""
+            secureTextEntry ? "pe-11" : ""
           }`}
         />
         {secureTextEntry ? (
@@ -76,7 +76,7 @@ export function Field({
                 ? t("auth.hidePassword")
                 : t("auth.showPassword")
             }
-            className="absolute right-0 top-0 bottom-0 justify-center px-1.5"
+            className="absolute end-0 top-0 bottom-0 justify-center px-1.5"
           >
             {revealed ? (
               <EyeOff size={18} color={ink(0.55)} strokeWidth={1.75} />

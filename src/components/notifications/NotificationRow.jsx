@@ -67,16 +67,16 @@ export function NotificationRow({
     >
       {/* Type accent bar */}
       <View
-        className={`absolute left-0 top-0 bottom-0 w-[3px] ${
+        className={`absolute start-0 top-0 bottom-0 w-[3px] ${
           meta.color || "bg-base-content/60"
         }`}
       />
 
       <Avatar actor={actor} size={40} baseUrl={baseUrl} />
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <View className="flex-row items-center">
           {unread ? (
-            <View className="w-1.5 h-1.5 rounded-full bg-primary mr-1.5" />
+            <View className="w-1.5 h-1.5 rounded-full bg-primary me-1.5" />
           ) : null}
           <Text
             className="flex-1 font-ui text-[15px] text-base-content leading-snug"
@@ -94,7 +94,7 @@ export function NotificationRow({
               strokeWidth={1.75}
             />
           ) : null}
-          <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55 ml-1.5">
+          <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55 ms-1.5">
             {meta.label}
           </Text>
           <Text className="font-ui text-[10px] text-base-content/40 mx-1.5">
@@ -110,7 +110,7 @@ export function NotificationRow({
         onPress={onDismiss}
         hitSlop={8}
         android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
-        className="ml-2 p-1"
+        className="ms-2 p-1"
         accessibilityRole="button"
         accessibilityLabel={t("notif.a11y.dismiss")}
       >

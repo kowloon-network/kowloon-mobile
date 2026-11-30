@@ -19,7 +19,7 @@ export function LocationLine({ location, prominent = false, className = "" }) {
         accessible
         accessibilityLabel={t("post.a11y.location", { name })}
       >
-        <Text className="font-ui text-base text-base-content/70 mr-1.5">📍</Text>
+        <Text className="font-ui text-base text-base-content/70 me-1.5">📍</Text>
         <Text
           className="font-ui text-base font-bold tracking-wide text-base-content flex-1"
           numberOfLines={2}
@@ -36,7 +36,7 @@ export function LocationLine({ location, prominent = false, className = "" }) {
       accessible
       accessibilityLabel={t("post.a11y.location", { name })}
     >
-      <Text className="font-ui text-[11px] text-base-content/55 mr-1">📍</Text>
+      <Text className="font-ui text-[11px] text-base-content/55 me-1">📍</Text>
       <Text
         className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55 flex-1"
         numberOfLines={1}

@@ -30,7 +30,7 @@ export function ReactsBar({ reactCounts, postId }) {
             accessibilityHint={t("reacts.a11y.showWho")}
           >
             <Text style={{ fontSize: 16, lineHeight: 20 }}>{emoji}</Text>
-            <Text className="font-ui text-sm text-base-content/70 ml-1.5">
+            <Text className="font-ui text-sm text-base-content/70 ms-1.5">
               {count}
             </Text>
           </Pressable>

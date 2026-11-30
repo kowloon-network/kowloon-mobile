@@ -99,7 +99,7 @@ export default function TypographySettings() {
                 <Pressable
                   key={font.key}
                   onPress={() => setTypography({ fontFamily: font.key })}
-                  className="mr-3 w-40"
+                  className="me-3 w-40"
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: active }}

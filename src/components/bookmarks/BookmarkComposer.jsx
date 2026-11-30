@@ -290,7 +290,7 @@ export function BookmarkComposer({
                 />
                 <Pressable
                   onPress={() => setImage(null)}
-                  className="absolute top-2 right-2 bg-black/60 px-2 py-1"
+                  className="absolute top-2 end-2 bg-black/60 px-2 py-1"
                   android_ripple={{ color: "rgba(255,255,255,0.2)" }}
                   accessibilityRole="button"
                   accessibilityLabel={t("bookmark.a11y.removeImage")}
@@ -394,7 +394,7 @@ export function BookmarkComposer({
                     color={ink(0.55)}
                     strokeWidth={1.75}
                   />
-                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/55 ml-1.5">
+                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/55 ms-1.5">
                     {t("bookmark.newShort")}
                   </Text>
                 </Pressable>
@@ -409,7 +409,7 @@ export function BookmarkComposer({
                     placeholder={t("bookmark.newFolderName")}
                     placeholderTextColor={ink(0.35)}
                     autoFocus
-                    className="flex-1   bg-field px-3 py-2 font-ui text-sm text-base-content mr-2"
+                    className="flex-1   bg-field px-3 py-2 font-ui text-sm text-base-content me-2"
                   />
                   <Pressable
                     onPress={handleCreateFolder}
@@ -450,7 +450,7 @@ export function BookmarkComposer({
             <Pressable
               onPress={onClose}
               hitSlop={6}
-              className="px-4 py-2.5 mr-2"
+              className="px-4 py-2.5 me-2"
               accessibilityRole="button"
             >
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">

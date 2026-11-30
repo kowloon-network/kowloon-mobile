@@ -175,40 +175,44 @@ export function ImageViewerProvider({ children }) {
       >
         <GestureHandlerRootView style={{ flex: 1 }}>
           <View className="flex-1 bg-black">
+            {/* The pager stays left-to-right in a mirrored interface too, so
+                swiping left always means the next photo (as on the web). */}
             {state ? (
-              <Gallery
-                data={state.data}
-                initialIndex={currentIndex}
-                onIndexChange={(i) => {
-                  indexRef.current = i;
-                  setCurrentIndex(i);
-                }}
-                onSwipeToClose={close}
-                onLongPress={() => setMenuOpen(true)}
-                renderItem={({ item, index, setImageDimensions }) => (
-                  <ExpoImage
-                    source={{ uri: item }}
-                    accessible
-                    accessibilityRole="image"
-                    accessibilityLabel={
-                      state.meta?.[index]?.alt || state.meta?.[index]?.title || undefined
-                    }
-                    style={{ width, height }}
-                    contentFit="contain"
-                    onLoad={(e) => {
-                      const w = e?.source?.width;
-                      const h = e?.source?.height;
-                      if (w && h) setImageDimensions({ width: w, height: h });
-                    }}
-                  />
-                )}
-              />
+              <View style={{ flex: 1, direction: "ltr" }}>
+                <Gallery
+                  data={state.data}
+                  initialIndex={currentIndex}
+                  onIndexChange={(i) => {
+                    indexRef.current = i;
+                    setCurrentIndex(i);
+                  }}
+                  onSwipeToClose={close}
+                  onLongPress={() => setMenuOpen(true)}
+                  renderItem={({ item, index, setImageDimensions }) => (
+                    <ExpoImage
+                      source={{ uri: item }}
+                      accessible
+                      accessibilityRole="image"
+                      accessibilityLabel={
+                        state.meta?.[index]?.alt || state.meta?.[index]?.title || undefined
+                      }
+                      style={{ width, height }}
+                      contentFit="contain"
+                      onLoad={(e) => {
+                        const w = e?.source?.width;
+                        const h = e?.source?.height;
+                        if (w && h) setImageDimensions({ width: w, height: h });
+                      }}
+                    />
+                  )}
+                />
+              </View>
             ) : null}
 
             {/* Top bar — close (left) + menu (right), with the image title below */}
             <SafeAreaView
               edges={["top"]}
-              className="absolute top-0 left-0 right-0"
+              className="absolute top-0 start-0 end-0"
               pointerEvents="box-none"
             >
               <View
@@ -257,7 +261,7 @@ export function ImageViewerProvider({ children }) {
             {capAlt ? (
               <SafeAreaView
                 edges={["bottom"]}
-                className="absolute bottom-0 left-0 right-0 bg-black/60"
+                className="absolute bottom-0 start-0 end-0 bg-black/60"
                 pointerEvents="none"
               >
                 <Text className="font-ui text-sm text-white px-4 py-3 leading-5">

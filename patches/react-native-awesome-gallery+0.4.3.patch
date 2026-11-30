@@ -1,0 +1,42 @@
+diff --git a/node_modules/react-native-awesome-gallery/lib/commonjs/index.js b/node_modules/react-native-awesome-gallery/lib/commonjs/index.js
+index d7b009e..bb261fc 100644
+--- a/node_modules/react-native-awesome-gallery/lib/commonjs/index.js
++++ b/node_modules/react-native-awesome-gallery/lib/commonjs/index.js
+@@ -21,7 +21,8 @@ function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj;
+ 
+ function _extends() { _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+ 
+-const rtl = _reactNative.I18nManager.isRTL;
++// Kowloon: the photo pager stays left-to-right in a mirrored (RTL) interface.
++const rtl = false;
+ const DOUBLE_TAP_SCALE = 3;
+ const MAX_SCALE = 6;
+ const SPACE_BETWEEN_IMAGES = 40;
+diff --git a/node_modules/react-native-awesome-gallery/lib/module/index.js b/node_modules/react-native-awesome-gallery/lib/module/index.js
+index 04e8dc0..dbd2f4d 100644
+--- a/node_modules/react-native-awesome-gallery/lib/module/index.js
++++ b/node_modules/react-native-awesome-gallery/lib/module/index.js
+@@ -5,7 +5,8 @@ import { I18nManager, Image, StyleSheet, useWindowDimensions } from 'react-nativ
+ import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, withDecay, useAnimatedReaction, runOnJS, withSpring, cancelAnimation } from 'react-native-reanimated';
+ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+ import { clamp, withDecaySpring, withRubberBandClamp, resizeImage } from './utils';
+-const rtl = I18nManager.isRTL;
++// Kowloon: the photo pager stays left-to-right in a mirrored (RTL) interface.
++const rtl = false;
+ const DOUBLE_TAP_SCALE = 3;
+ const MAX_SCALE = 6;
+ const SPACE_BETWEEN_IMAGES = 40;
+diff --git a/node_modules/react-native-awesome-gallery/src/index.tsx b/node_modules/react-native-awesome-gallery/src/index.tsx
+index 4aa4c54..19255cb 100644
+--- a/node_modules/react-native-awesome-gallery/src/index.tsx
++++ b/node_modules/react-native-awesome-gallery/src/index.tsx
+@@ -35,7 +35,8 @@ import {
+   resizeImage,
+ } from './utils';
+ 
+-const rtl = I18nManager.isRTL;
++// Kowloon: the photo pager stays left-to-right in a mirrored (RTL) interface.
++const rtl = false;
+ 
+ const DOUBLE_TAP_SCALE = 3;
+ const MAX_SCALE = 6;

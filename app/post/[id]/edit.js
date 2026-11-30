@@ -651,7 +651,7 @@ export default function EditPost() {
                     ? t("composer.cwNoneBlurred")
                     : t("composer.cwNone")}
                 </Text>
-                <Text className="font-ui text-xs text-base-content/55 ml-3">
+                <Text className="font-ui text-xs text-base-content/55 ms-3">
                   {cwLocked ? t("composer.cwAddedByMod") : cw || sensitive ? t("composer.change") : t("common.add")}
                 </Text>
               </Pressable>
@@ -708,7 +708,7 @@ export default function EditPost() {
             <Pressable
               onPress={() => router.back()}
               hitSlop={6}
-              className="px-4 py-2.5 mr-2"
+              className="px-4 py-2.5 me-2"
               accessibilityRole="button"
             >
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">

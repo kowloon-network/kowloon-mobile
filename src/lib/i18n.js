@@ -9,6 +9,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { i18nOptions, LANGUAGES, DEFAULT_LANGUAGE } from "@kowloon/client/locales";
+import { syncDirection } from "./direction.js";
 
 function deviceLanguage() {
   try {
@@ -27,6 +28,9 @@ if (!i18n.isInitialized) {
     lng: deviceLanguage(),
     react: { useSuspense: false },
   });
+  // The layout mirrors for right-to-left interface languages (direction.js).
+  syncDirection(i18n.language);
+  i18n.on("languageChanged", syncDirection);
 }
 
 export const t = (...args) => i18n.t(...args);

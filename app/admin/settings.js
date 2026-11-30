@@ -84,7 +84,7 @@ export default function AdminSettings() {
                 </Text>
               </View>
               <View className="flex-row items-center py-3 border-b border-base-200">
-                <View className="flex-1 min-w-0 mr-3">
+                <View className="flex-1 min-w-0 me-3">
                   <Text className="font-ui text-base text-base-content">{t("admin.appSettings.confirmEmail")}</Text>
                   <Text className="font-ui text-xs text-base-content/50 mt-0.5">
                     {t("admin.appSettings.confirmEmailHint")}
@@ -107,7 +107,7 @@ export default function AdminSettings() {
           ) : null}
 
           <Pressable onPress={openWeb} className="flex-row items-center mt-8" accessibilityRole="link">
-            <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/60 mr-2">
+            <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/60 me-2">
               {t("admin.appSettings.onWeb")}
             </Text>
             <ExternalLink size={12} color={ink(0.45)} strokeWidth={1.75} />

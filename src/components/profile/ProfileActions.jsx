@@ -28,6 +28,7 @@ import { useInk } from "../../lib/useInk.js";
 import { afterModalCloses } from "../../lib/afterModalCloses.js";
 import { toast } from "../../lib/toast.js";
 import { dirStyle } from "../../lib/textDirection.js";
+import { dropdownLeft, physicalLeft } from "../../lib/direction.js";
 export function ProfileActions({ client, account, targetId, name }) {
   const { t } = useTranslation();
   const ink = useInk();
@@ -105,7 +106,7 @@ export function ProfileActions({ client, account, targetId, name }) {
 
   function openMenu() {
     triggerRef.current?.measureInWindow((x, y, w, h) => {
-      setMenuPos({ top: y + h + 4, left: Math.max(8, x + w - 200) });
+      setMenuPos({ top: y + h + 4, left: dropdownLeft({ x, w, width: 200 }) });
       setMenuOpen(true);
     });
   }
@@ -192,7 +193,7 @@ export function ProfileActions({ client, account, targetId, name }) {
         <Pressable className="flex-1" onPress={() => setMenuOpen(false)} accessible={false}>
           <Pressable
             onPress={() => {}}
-            style={{ position: "absolute", top: menuPos.top, left: menuPos.left, width: 200 }}
+            style={{ position: "absolute", top: menuPos.top, ...physicalLeft(menuPos.left), width: 200 }}
             className="bg-base-100"
             accessible={false}
             accessibilityViewIsModal
@@ -204,7 +205,7 @@ export function ProfileActions({ client, account, targetId, name }) {
               accessibilityRole="menuitem"
             >
               <BellOff size={15} color={ink(0.85)} strokeWidth={1.75} />
-              <Text className="font-ui text-sm ml-3 text-base-content">{t("common.mute")}</Text>
+              <Text className="font-ui text-sm ms-3 text-base-content">{t("common.mute")}</Text>
             </Pressable>
             <Pressable
               onPress={confirmBlock}
@@ -213,7 +214,7 @@ export function ProfileActions({ client, account, targetId, name }) {
               accessibilityRole="menuitem"
             >
               <Ban size={15} color="#CC272E" strokeWidth={1.75} />
-              <Text className="font-ui text-sm ml-3 text-error">{t("common.block")}</Text>
+              <Text className="font-ui text-sm ms-3 text-error">{t("common.block")}</Text>
             </Pressable>
             <Pressable
               onPress={() => { setMenuOpen(false); afterModalCloses(() => setReportOpen(true)); }}
@@ -222,7 +223,7 @@ export function ProfileActions({ client, account, targetId, name }) {
               accessibilityRole="menuitem"
             >
               <Flag size={15} color={ink(0.85)} strokeWidth={1.75} />
-              <Text className="font-ui text-sm ml-3 text-base-content">{t("common.report")}</Text>
+              <Text className="font-ui text-sm ms-3 text-base-content">{t("common.report")}</Text>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -246,7 +247,7 @@ export function ProfileActions({ client, account, targetId, name }) {
         <SafeAreaView className="flex-1 bg-base-100" edges={["top", "bottom"]}>
           <View className="flex-row items-center justify-between px-5 py-4">
             <Text
-              className="font-ui text-lg text-base-content flex-1 mr-3"
+              className="font-ui text-lg text-base-content flex-1 me-3"
               numberOfLines={1}
               accessibilityRole="header"
             >
@@ -302,7 +303,7 @@ export function ProfileActions({ client, account, targetId, name }) {
                       accessibilityRole="button"
                       accessibilityState={{ checked: isAdded, busy: isAdding }}
                     >
-                      <View className="flex-1 min-w-0 mr-3">
+                      <View className="flex-1 min-w-0 me-3">
                         <Text
                           className={`font-ui text-base leading-tight ${
                             isAdded ? "text-base-content/50" : "text-base-content"

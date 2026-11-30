@@ -134,7 +134,7 @@ function ServerInfoSection({ client }) {
       {location?.name ? (
         <View className="flex-row items-center">
           <MapPin size={13} color={ink(0.55)} strokeWidth={1.75} />
-          <Text className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/55 ml-1.5 flex-1" style={dirStyle(location.name)}>
+          <Text className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/55 ms-1.5 flex-1" style={dirStyle(location.name)}>
             {location.name}
           </Text>
         </View>
@@ -171,7 +171,7 @@ function SearchBar({ onNavigate }) {
           returnKeyType="search"
           autoCapitalize="none"
           autoCorrect={false}
-          className="flex-1 font-ui text-sm text-base-content py-2.5 ml-2"
+          className="flex-1 font-ui text-sm text-base-content py-2.5 ms-2"
         />
         {query.length > 0 ? (
           <Pressable
@@ -248,7 +248,7 @@ function PagesMenuSection({ client, onNavigate }) {
                   )
                 }
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-                className="flex-1 mr-2"
+                className="flex-1 me-2"
                 accessibilityRole="link"
               >
                 <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/80" style={dirStyle(page.title || page.name)}>
@@ -288,7 +288,7 @@ function PagesMenuSection({ client, onNavigate }) {
             </View>
 
             {hasChildren && isOpen ? (
-              <View className="  ml-2 mb-1">
+              <View className="  ms-2 mb-1">
                 {page.children.map((child) => (
                   <Pressable
                     key={child.id}
@@ -298,7 +298,7 @@ function PagesMenuSection({ client, onNavigate }) {
                       )
                     }
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-                    className="py-1.5 pl-3"
+                    className="py-1.5 ps-3"
                     accessibilityRole="link"
                   >
                     <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/65" style={dirStyle(child.title || child.name)}>
@@ -377,7 +377,7 @@ function BookmarksMenuSection({ client }) {
               <Pressable
                 onPress={() => (isFolder ? toggle(item.id) : open(item.href))}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-                className="flex-1 mr-2"
+                className="flex-1 me-2"
                 accessibilityRole={isFolder ? "button" : "link"}
                 accessibilityState={isFolder ? { expanded: isOpen } : undefined}
               >
@@ -417,13 +417,13 @@ function BookmarksMenuSection({ client }) {
             </View>
 
             {hasChildren && isOpen ? (
-              <View className="  ml-2 mb-1">
+              <View className="  ms-2 mb-1">
                 {item.children.map((child) => (
                   <Pressable
                     key={child.id}
                     onPress={() => open(child.href)}
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-                    className="py-1.5 pl-3"
+                    className="py-1.5 ps-3"
                     accessibilityRole="link"
                   >
                     <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/65" style={dirStyle(child.title)}>
@@ -535,7 +535,7 @@ function DiscoverSection({ client, onNavigate }) {
               accessibilityRole="link"
             >
               <ItemAvatar item={circle} baseUrl={baseUrl} />
-              <View className="flex-1 ml-3 min-w-0">
+              <View className="flex-1 ms-3 min-w-0">
                 <Text
                   className="font-ui text-base text-base-content leading-tight"
                   numberOfLines={1}
@@ -580,7 +580,7 @@ function DiscoverSection({ client, onNavigate }) {
               accessibilityRole="link"
             >
               <ItemAvatar item={group} baseUrl={baseUrl} />
-              <View className="flex-1 ml-3 min-w-0">
+              <View className="flex-1 ms-3 min-w-0">
                 <Text
                   className="font-ui text-base text-base-content leading-tight"
                   numberOfLines={1}
@@ -625,7 +625,7 @@ export function SidebarBody({ client, onNavigate }) {
           accessibilityRole="link"
         >
           <Shield size={18} color={ink(0.7)} strokeWidth={1.75} />
-          <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content ml-2.5">
+          <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content ms-2.5">
             {t("nav.serverAdmin")}
           </Text>
         </Pressable>
@@ -694,7 +694,7 @@ export function LeftDrawer({ visible, onClose }) {
             className="bg-base-100 border-b border-base-200 px-5 pb-3 flex-row items-center"
             style={{ paddingTop: insets.top + 8 }}
           >
-            <View className="w-6 h-6 items-center justify-center overflow-hidden mr-2.5 bg-base-200">
+            <View className="w-6 h-6 items-center justify-center overflow-hidden me-2.5 bg-base-200">
               {serverIcon ? (
                 <Image
                   source={{ uri: serverIcon }}

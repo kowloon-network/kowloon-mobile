@@ -12,6 +12,7 @@ import { Alert, Modal, Pressable, Text } from "react-native";
 import { Ban, BellOff, MoreVertical } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useInk } from "../../lib/useInk.js";
+import { dropdownLeft, physicalLeft } from "../../lib/direction.js";
 
 const DROPDOWN_WIDTH = 220;
 const ICON_SIZE = 15;
@@ -46,7 +47,7 @@ export function ServerMoreMenu({ domain, client, account }) {
 
   function openMenu() {
     triggerRef.current?.measureInWindow((x, y, w, h) => {
-      const left = Math.max(8, x + w - DROPDOWN_WIDTH);
+      const left = dropdownLeft({ x, w, width: DROPDOWN_WIDTH });
       setDropPos({ top: y + h + 4, left });
       setOpen(true);
     });
@@ -193,7 +194,7 @@ export function ServerMoreMenu({ domain, client, account }) {
             style={{
               position: "absolute",
               top: dropPos.top,
-              left: dropPos.left,
+              ...physicalLeft(dropPos.left),
               width: DROPDOWN_WIDTH,
             }}
             className="bg-base-100  "
@@ -212,7 +213,7 @@ export function ServerMoreMenu({ domain, client, account }) {
                   strokeWidth={STROKE}
                 />
                 <Text
-                  className={`font-ui text-sm ml-3 ${item.danger ? "text-error" : "text-base-content"}`}
+                  className={`font-ui text-sm ms-3 ${item.danger ? "text-error" : "text-base-content"}`}
                 >
                   {item.label}
                 </Text>

@@ -95,7 +95,7 @@ export default function ToastStack() {
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: "absolute", top: insets.top + 8, left: 8, right: 8, zIndex: 300 }}
+      style={{ position: "absolute", top: insets.top + 8, start: 8, end: 8, zIndex: 300 }}
     >
       {items.map((t) => (
         <Toast key={t.id} toast={t} />

@@ -47,6 +47,7 @@ import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useStaffRole, MOD_ADMIN_ROUTES } from "../../src/lib/useIsAdmin.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { formatDuration } from "../../src/lib/time.js";
+import { Mirror } from "../../src/lib/direction.js";
 
 const REPORTS_SHOWN = 5;
 const GUIDE_URL = "https://kowloon.network/docs/admin/quick-start/";
@@ -122,11 +123,11 @@ function SectionTitle({ children, onAction, actionLabel, actionA11yLabel, first 
           accessibilityLabel={actionA11yLabel}
         >
           {actionLabel ? (
-            <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70 mr-1.5">
+            <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70 me-1.5">
               {actionLabel}
             </Text>
           ) : null}
-          <ArrowRight size={22} color={ink(0.75)} strokeWidth={1.75} />
+          <Mirror><ArrowRight size={22} color={ink(0.75)} strokeWidth={1.75} /></Mirror>
         </Pressable>
       ) : null}
     </View>
@@ -153,7 +154,7 @@ function Tile({ label, value, sub, onPress }) {
 function HealthRow({ label, value }) {
   return (
     <View className="flex-row items-baseline justify-between py-2 border-b border-base-200">
-      <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/50 mr-3">{label}</Text>
+      <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/50 me-3">{label}</Text>
       <Text numberOfLines={1} className="font-ui text-sm text-base-content flex-shrink text-right">
         {value ?? "--"}
       </Text>
@@ -270,7 +271,7 @@ export default function AdminHome() {
           {diskTight ? (
             <View className="flex-row items-start border-2 border-warning bg-warning/10 px-4 py-3 mt-4">
               <AlertTriangle size={18} color={ink(0.7)} strokeWidth={1.75} />
-              <Text className="font-ui text-sm text-base-content ml-3 flex-1">
+              <Text className="font-ui text-sm text-base-content ms-3 flex-1">
                 {t("admin.dash.diskFull", { pct: disk.usedPct })}
               </Text>
             </View>
@@ -354,7 +355,7 @@ export default function AdminHome() {
                   accessibilityRole="link"
                 >
                   <Icon size={20} color={ink(0.6)} strokeWidth={1.75} />
-                  <View className="flex-1 min-w-0 ml-3">
+                  <View className="flex-1 min-w-0 ms-3">
                     <Text className="font-ui text-base text-base-content">{t(label)}</Text>
                     <Text numberOfLines={1} className="font-ui text-xs text-base-content/50 mt-0.5">
                       {web ? t("admin.sections.opensOnWeb", { desc: t(desc) }) : t(desc)}
@@ -363,7 +364,7 @@ export default function AdminHome() {
                   {web ? (
                     <ExternalLink size={16} color={ink(0.35)} strokeWidth={1.75} />
                   ) : (
-                    <ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} />
+                    <Mirror><ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} /></Mirror>
                   )}
                 </Pressable>
               ))}
@@ -391,7 +392,7 @@ export default function AdminHome() {
               {healthOpen ? (
                 <ChevronDown size={18} color={ink(0.4)} strokeWidth={1.75} />
               ) : (
-                <ChevronRight size={18} color={ink(0.4)} strokeWidth={1.75} />
+                <Mirror><ChevronRight size={18} color={ink(0.4)} strokeWidth={1.75} /></Mirror>
               )}
             </Pressable>
             {healthOpen ? (

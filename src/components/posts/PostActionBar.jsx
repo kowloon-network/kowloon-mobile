@@ -44,7 +44,7 @@ function CountIcon({ Icon, count, onPress, label, size = "md", disabled }) {
     >
       <Icon size={iconSize} color={ink(0.55)} strokeWidth={ICON_STROKE} />
       {typeof count === "number" && count > 0 ? (
-        <Text className={`font-ui ${countSize} text-base-content/55 ml-1.5`}>
+        <Text className={`font-ui ${countSize} text-base-content/55 ms-1.5`}>
           {count}
         </Text>
       ) : null}

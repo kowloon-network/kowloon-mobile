@@ -12,7 +12,7 @@ export function Checkbox({ checked, onToggle, label, disabled = false }) {
       accessibilityState={{ checked: !!checked, disabled }}
     >
       <View
-        className={`w-6 h-6 mr-3 mt-[2px]   items-center justify-center ${
+        className={`w-6 h-6 me-3 mt-[2px]   items-center justify-center ${
           checked ? "bg-primary " : "bg-base-100"
         }`}
       >

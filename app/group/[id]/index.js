@@ -47,6 +47,7 @@ import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useInk } from "../../../src/lib/useInk.js";
 import { useIsStaff } from "../../../src/lib/useIsAdmin.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
+import { Mirror } from "../../../src/lib/direction.js";
 function memberView(m) {
   return {
     id: m?.id,
@@ -257,7 +258,7 @@ export default function GroupDetail() {
             <View className="px-5 pt-4 pb-5  ">
               <View className="flex-row items-center">
                 <GroupAvatar group={group} size={60} baseUrl={account?.baseUrl} />
-                <View className="flex-1 ml-4 min-w-0">
+                <View className="flex-1 ms-4 min-w-0">
                   <Text
                     accessibilityRole="header"
                     className="font-ui text-2xl text-base-content leading-tight"
@@ -283,7 +284,7 @@ export default function GroupDetail() {
               {group.location?.name ? (
                 <View className="flex-row items-center mt-3">
                   <MapPin size={13} color={ink(0.55)} strokeWidth={1.75} />
-                  <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/55 ml-1.5 flex-1" style={dirStyle(group.location.name)}>
+                  <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/55 ms-1.5 flex-1" style={dirStyle(group.location.name)}>
                     {group.location.name}
                   </Text>
                 </View>
@@ -300,7 +301,7 @@ export default function GroupDetail() {
                   className="flex-row items-center   px-3 py-2"
                 >
                   <Newspaper size={13} color={ink(0.85)} strokeWidth={1.75} />
-                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                     {t("group.viewFeed")}
                   </Text>
                 </Pressable>
@@ -313,7 +314,7 @@ export default function GroupDetail() {
                     className="flex-row items-center   px-3 py-2"
                   >
                     <Share2 size={13} color={ink(0.85)} strokeWidth={1.75} />
-                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                       {t("common.share")}
                     </Text>
                   </Pressable>
@@ -330,8 +331,8 @@ export default function GroupDetail() {
                       accessibilityRole="button"
                       className="flex-row items-center   px-3 py-2"
                     >
-                      <LogOut size={13} color={ink(0.85)} strokeWidth={1.75} />
-                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                      <Mirror><LogOut size={13} color={ink(0.85)} strokeWidth={1.75} /></Mirror>
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                         {busy ? "…" : t("group.leave")}
                       </Text>
                     </Pressable>
@@ -349,8 +350,8 @@ export default function GroupDetail() {
                       accessibilityState={{ disabled: busy, busy }}
                       className="flex-row items-center bg-primary   px-3 py-2"
                     >
-                      <LogIn size={13} color="#FAF4E8" strokeWidth={1.75} />
-                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content ml-1.5">
+                      <Mirror><LogIn size={13} color="#FAF4E8" strokeWidth={1.75} /></Mirror>
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content ms-1.5">
                         {busy ? "…" : needsApproval ? t("group.request") : t("group.join")}
                       </Text>
                     </Pressable>
@@ -368,7 +369,7 @@ export default function GroupDetail() {
                       className="flex-row items-center   px-3 py-2"
                     >
                       <Inbox size={13} color={ink(0.85)} strokeWidth={1.75} />
-                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                         {t("group.pending")}
                       </Text>
                     </Pressable>
@@ -381,7 +382,7 @@ export default function GroupDetail() {
                       className="flex-row items-center   px-3 py-2"
                     >
                       <Pencil size={13} color={ink(0.85)} strokeWidth={1.75} />
-                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                         {t("common.edit")}
                       </Text>
                     </Pressable>
@@ -393,7 +394,7 @@ export default function GroupDetail() {
                       className="flex-row items-center   px-3 py-2"
                     >
                       <Trash2 size={13} color="#CC272E" strokeWidth={1.75} />
-                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ml-1.5">
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ms-1.5">
                         {t("common.delete")}
                       </Text>
                     </Pressable>
@@ -408,7 +409,7 @@ export default function GroupDetail() {
                     className="flex-row items-center   px-3 py-2"
                   >
                     <Flag size={13} color={ink(0.85)} strokeWidth={1.75} />
-                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                       {t("common.report")}
                     </Text>
                   </Pressable>
@@ -422,7 +423,7 @@ export default function GroupDetail() {
                     className="flex-row items-center   px-3 py-2"
                   >
                     <Compass size={13} color={ink(0.85)} strokeWidth={1.75} />
-                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                       {t("post.addToDiscovery")}
                     </Text>
                   </Pressable>
@@ -458,7 +459,7 @@ export default function GroupDetail() {
                     className="flex-row items-center py-3  "
                   >
                     <Avatar actor={m} size={36} baseUrl={account?.baseUrl} />
-                    <View className="flex-1 ml-3 min-w-0">
+                    <View className="flex-1 ms-3 min-w-0">
                       <Text
                         className="font-ui text-sm font-bold text-base-content"
                         numberOfLines={1}
@@ -489,7 +490,7 @@ export default function GroupDetail() {
               `/compose?to=${encodeURIComponent(String(id))}&toName=${encodeURIComponent(group?.name || "")}`
             )
           }
-          style={{ bottom: (insets.bottom || 0) + 32, right: 20 }}
+          style={{ bottom: (insets.bottom || 0) + 32, end: 20 }}
           className="absolute w-14 h-14 bg-primary   items-center justify-center"
           android_ripple={{ color: "rgba(255,255,255,0.15)" }}
           accessibilityRole="button"

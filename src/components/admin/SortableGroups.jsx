@@ -94,7 +94,7 @@ export function SortableGroups({
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={t("adminContent.dragToReorder")}
-                  className="pr-3 py-2"
+                  className="pe-3 py-2"
                 >
                   <GripVertical size={18} color={ink(isActive ? 0.8 : 0.35)} strokeWidth={1.75} />
                 </Pressable>

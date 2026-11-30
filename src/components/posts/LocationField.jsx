@@ -161,7 +161,7 @@ export function LocationField({ value, onChange, iconOnly = false }) {
               : t("composer.addLocation")
           }
         >
-          <Text className="font-ui text-sm mr-2 text-base-content/70">📍</Text>
+          <Text className="font-ui text-sm me-2 text-base-content/70">📍</Text>
           {value ? (
             <>
               <Text
@@ -174,7 +174,7 @@ export function LocationField({ value, onChange, iconOnly = false }) {
               <Pressable
                 onPress={clearLocation}
                 hitSlop={8}
-                className="ml-2 px-1"
+                className="ms-2 px-1"
                 accessibilityRole="button"
                 accessibilityLabel={t("composer.a11y.clearLocation")}
               >
@@ -225,9 +225,9 @@ export function LocationField({ value, onChange, iconOnly = false }) {
                 {locating ? (
                   <ActivityIndicator />
                 ) : (
-                  <Text className="font-ui text-lg mr-3">📍</Text>
+                  <Text className="font-ui text-lg me-3">📍</Text>
                 )}
-                <Text className="font-ui text-base text-base-content flex-1 ml-1">
+                <Text className="font-ui text-base text-base-content flex-1 ms-1">
                   {t("composer.useCurrentLocation")}
                 </Text>
               </Pressable>

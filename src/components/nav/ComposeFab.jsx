@@ -66,7 +66,7 @@ export function ComposeFab() {
 
       <View
         className="absolute items-end"
-        style={{ bottom: 24, right: 20 }}
+        style={{ bottom: 24, end: 20 }}
         pointerEvents="box-none"
       >
         {open ? (
@@ -81,7 +81,7 @@ export function ComposeFab() {
                 style={SHADOW}
               >
                 <PostTypeIcon type={type} size={18} />
-                <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content ml-2.5">
+                <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content ms-2.5">
                   {t(`postTypes.${type}`, { defaultValue: POST_TYPES[type]?.label || type })}
                 </Text>
               </Pressable>

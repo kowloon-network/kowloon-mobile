@@ -54,7 +54,7 @@ function ServerRow({ server, baseUrl, onPress }) {
       className="flex-row items-center px-5 py-4   bg-base-100"
     >
       <ServerAvatar server={server} baseUrl={baseUrl} />
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}

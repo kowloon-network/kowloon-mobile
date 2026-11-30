@@ -117,11 +117,11 @@ export function AdminGroupForm({
             className="relative"
           >
             <GroupAvatar group={previewGroup} size={64} />
-            <View className="absolute -bottom-1 -right-1 bg-base-100 p-1">
+            <View className="absolute -bottom-1 -end-1 bg-base-100 p-1">
               <ImagePlus size={13} color={ink(0.85)} strokeWidth={1.75} />
             </View>
           </Pressable>
-          <View className="flex-1 ml-4">
+          <View className="flex-1 ms-4">
             <FieldLabel>{t("adminContent.field.name")}</FieldLabel>
             <TextInput
               value={name}
@@ -183,7 +183,7 @@ export function AdminGroupForm({
           onPress={onCancel}
           hitSlop={6}
           accessibilityRole="button"
-          className="px-4 py-2.5 mr-2"
+          className="px-4 py-2.5 me-2"
         >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
             {t("common.cancel")}

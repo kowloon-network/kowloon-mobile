@@ -149,7 +149,7 @@ export function Reply({
   return (
     <View>
       <View className="flex-row py-4  ">
-      <View className="shrink-0 mr-3">
+      <View className="shrink-0 me-3">
         <Avatar actor={actor} size={32} baseUrl={client?.http?.baseUrl} />
       </View>
       <View className="flex-1 min-w-0">
@@ -160,7 +160,7 @@ export function Reply({
           >
             {actor?.name || actor?.id || t("post.someone")}
           </Text>
-          <Text className="font-ui text-xs text-base-content/45 ml-2" accessibilityLabel={timeAgo(reply?.publishedAt || reply?.createdAt, "long")}>
+          <Text className="font-ui text-xs text-base-content/45 ms-2" accessibilityLabel={timeAgo(reply?.publishedAt || reply?.createdAt, "long")}>
             {timeAgo(reply?.publishedAt || reply?.createdAt)}
           </Text>
         </View>
@@ -178,7 +178,7 @@ export function Reply({
               className="  bg-field px-3 py-2 font-ui text-sm text-base-content min-h-20"
             />
             <View className="flex-row items-center justify-end mt-2">
-              <View className="mr-auto">
+              <View className="me-auto">
                 <ContentWarningButton value={draftCw} onPress={() => setCwSheet("edit")} size={18} />
               </View>
               <Pressable
@@ -189,7 +189,7 @@ export function Reply({
                   setError(null);
                 }}
                 hitSlop={6}
-                className="px-3 py-1.5 mr-1"
+                className="px-3 py-1.5 me-1"
                 accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/60">
@@ -239,7 +239,7 @@ export function Reply({
         {!editing ? (
           <View className="flex-row items-center mt-2">
             {currentUserId ? (
-              <View className="mr-4">
+              <View className="me-4">
                 <ReactButton client={client} post={reply} size="sm" />
               </View>
             ) : null}
@@ -247,7 +247,7 @@ export function Reply({
               <Pressable
                 onPress={() => onReplyPress?.(reply)}
                 hitSlop={6}
-                className="mr-4"
+                className="me-4"
                 accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/45">
@@ -256,7 +256,7 @@ export function Reply({
               </Pressable>
             ) : null}
             {showReply && replyCount > 0 ? (
-              <Text className="font-ui text-[10px] text-base-content/35 mr-4">
+              <Text className="font-ui text-[10px] text-base-content/35 me-4">
                 {t("post.threadReplyCount", { count: replyCount })}
               </Text>
             ) : null}
@@ -265,7 +265,7 @@ export function Reply({
                 <Pressable
                   onPress={() => setEditing(true)}
                   hitSlop={6}
-                  className="mr-4"
+                  className="me-4"
                   accessibilityRole="button"
                 >
                   <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/45">
@@ -288,7 +288,7 @@ export function Reply({
               <Pressable
                 onPress={() => setReportOpen(true)}
                 hitSlop={6}
-                className="mr-4"
+                className="me-4"
                 accessibilityRole="button"
                 accessibilityLabel={t("post.reportReply")}
               >
@@ -352,7 +352,7 @@ export function Reply({
       {/* Second-level thread — indented, capped at this depth (no reply
           affordance on children). */}
       {childReplies.length > 0 || childComposer ? (
-        <View className="ml-11 pl-3 border-l border-base-content/10">
+        <View className="ms-11 ps-3 border-s border-base-content/10">
           {childReplies.map((child, i) => (
             <View
               key={child.id}

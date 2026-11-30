@@ -36,6 +36,7 @@ import { ServerFeedIcon } from "./ServerFeedIcon.jsx";
 import { HexAvatar } from "../ui/HexAvatar.jsx";
 import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
 import { dirStyle } from "../../lib/textDirection.js";
+import { dropdownLeft, physicalLeft } from "../../lib/direction.js";
 const DROPDOWN_WIDTH = 240;
 
 export function FeedViewSelector({ value, onChange, subject }) {
@@ -193,8 +194,8 @@ export function FeedViewSelector({ value, onChange, subject }) {
         .catch(() => {});
     }
     refreshGroups?.();
-    triggerRef.current?.measureInWindow((x, y, _w, h) => {
-      setDropPos({ top: y + h, left: x });
+    triggerRef.current?.measureInWindow((x, y, w, h) => {
+      setDropPos({ top: y + h, left: dropdownLeft({ x, w, width: DROPDOWN_WIDTH, align: "start" }) });
       setOpen(true);
     });
   }
@@ -258,11 +259,11 @@ export function FeedViewSelector({ value, onChange, subject }) {
         accessibilityHint={t("feed.a11y.chooseFeed")}
         accessibilityState={{ expanded: open }}
       >
-        <View className="mr-2.5">{iconFor(value, 26)}</View>
+        <View className="me-2.5">{iconFor(value, 26)}</View>
         {/* shrink + numberOfLines so a long circle/group name truncates instead
             of expanding the trigger and overlapping the type filters (#68). */}
         <Text
-          className="font-ui text-base font-bold tracking-tight text-base-content mr-1.5 shrink min-w-0"
+          className="font-ui text-base font-bold tracking-tight text-base-content me-1.5 shrink min-w-0"
           numberOfLines={1}
         >
           {currentLabel}
@@ -285,7 +286,7 @@ export function FeedViewSelector({ value, onChange, subject }) {
             style={{
               position: "absolute",
               top: dropPos.top,
-              left: dropPos.left,
+              ...physicalLeft(dropPos.left),
               width: DROPDOWN_WIDTH,
               // Never extend past the bottom nav bar (clips the Discover footer).
               maxHeight: availableHeight,
@@ -415,7 +416,7 @@ export function FeedViewSelector({ value, onChange, subject }) {
               accessibilityRole="link"
               className="flex-row items-center px-4 py-3  "
             >
-              <View className="mr-3">
+              <View className="me-3">
                 <Compass size={20} color={ink(0.7)} strokeWidth={1.75} />
               </View>
               <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content">
@@ -441,7 +442,7 @@ function Row({ label, summary, selected, onPress, icon, pinned, onTogglePin }) {
         accessibilityState={{ selected: !!selected }}
         className="flex-row items-center flex-1 min-w-0 px-4 py-3"
       >
-        {icon ? <View className="mr-3">{icon}</View> : null}
+        {icon ? <View className="me-3">{icon}</View> : null}
         <View className="flex-1 min-w-0">
           <Text
             className={`font-ui uppercase tracking-[0.14em] text-xs ${

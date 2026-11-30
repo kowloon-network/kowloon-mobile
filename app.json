@@ -180,7 +180,8 @@
           "faceIDPermission": false
         }
       ],
-      "./plugins/withAllowBackupOverride"
+      "./plugins/withAllowBackupOverride",
+      "./plugins/withRtlSupport"
     ],
     "extra": {
       "router": {},

@@ -1128,7 +1128,7 @@ export default function Compose() {
               onPress={() => router.back()}
               disabled={posting}
               hitSlop={8}
-              className="p-2 mr-1"
+              className="p-2 me-1"
               accessibilityRole="button"
               accessibilityLabel={t("composer.close")}
               accessibilityState={{ disabled: posting }}
@@ -1208,21 +1208,21 @@ export default function Compose() {
                     {forcedFeaturedImage ? (
                       <Image
                         source={{ uri: forcedFeaturedImage }}
-                        className="w-16 h-16 mr-3   bg-base-200"
+                        className="w-16 h-16 me-3   bg-base-200"
                         resizeMode="cover"
                       />
                     ) : previewing ? (
-                      <View className="w-16 h-16 mr-3   bg-base-200 items-center justify-center">
+                      <View className="w-16 h-16 me-3   bg-base-200 items-center justify-center">
                         <ActivityIndicator />
                       </View>
                     ) : linkPreview?.image ? (
                       <Image
                         source={{ uri: linkPreview.image }}
-                        className="w-16 h-16 mr-3   bg-base-200"
+                        className="w-16 h-16 me-3   bg-base-200"
                         resizeMode="cover"
                       />
                     ) : (
-                      <View className="w-16 h-16 mr-3   bg-base-200" />
+                      <View className="w-16 h-16 me-3   bg-base-200" />
                     )}
                     <View className="flex-1">
                       <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/45 mb-0.5">
@@ -1310,7 +1310,7 @@ export default function Compose() {
                     accessibilityRole="button"
                     accessibilityLabel={t("composer.addMediaShort")}
                   >
-                    <Text className="text-xl text-base-content/45 leading-none mr-2">+</Text>
+                    <Text className="text-xl text-base-content/45 leading-none me-2">+</Text>
                     <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content/55">
                       {t("composer.addMediaShort")}
                     </Text>
@@ -1355,7 +1355,7 @@ export default function Compose() {
                             </View>
                           ) : null}
                           {att.kind !== "audio" && !att.alt?.trim() ? (
-                            <View className="absolute bottom-1 left-1 bg-black/55 px-1.5 py-0.5">
+                            <View className="absolute bottom-1 start-1 bg-black/55 px-1.5 py-0.5">
                               <Text className="font-ui text-[9px] tracking-wider text-white">
                                 {t("composer.altMissing")}
                               </Text>
@@ -1388,7 +1388,7 @@ export default function Compose() {
                         <Pressable
                           onPress={() => removeAttachment(i)}
                           hitSlop={8}
-                          className="absolute top-2 right-2 w-6 h-6 bg-black/60 items-center justify-center"
+                          className="absolute top-2 end-2 w-6 h-6 bg-black/60 items-center justify-center"
                           accessibilityRole="button"
                           accessibilityLabel={t("composer.a11y.removeAttachment")}
                         >
@@ -1434,7 +1434,7 @@ export default function Compose() {
                   <Pressable
                     onPress={() => setFeaturedImage(null)}
                     hitSlop={6}
-                    className="absolute top-1.5 right-1.5 bg-black/65 rounded-full p-1"
+                    className="absolute top-1.5 end-1.5 bg-black/65 rounded-full p-1"
                     accessibilityRole="button"
                     accessibilityLabel={t("composer.removeFeaturedImage")}
                   >
@@ -1633,7 +1633,7 @@ export default function Compose() {
                 post type); featured image only for Article/Event, matching
                 its own preview block above. */}
             <View className="flex-row items-center px-4 py-1.5 border-t border-base-300">
-              <View className="flex-1 mr-2">
+              <View className="flex-1 me-2">
                 <AudienceSelector
                   value={audience}
                   constrainTo={constrainAudience}

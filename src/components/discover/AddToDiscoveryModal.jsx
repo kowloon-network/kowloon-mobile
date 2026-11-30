@@ -125,7 +125,7 @@ export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }
           ) : (
             <View style={{ width: 56, height: 56 }} className="bg-base-300" />
           )}
-          <View className="ml-3 flex-1 min-w-0">
+          <View className="ms-3 flex-1 min-w-0">
             <Text className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">
               {t(`discovery.refTypes.${refType}`, refType)}
             </Text>

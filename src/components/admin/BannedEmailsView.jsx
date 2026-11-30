@@ -103,7 +103,7 @@ function Section({ section, items, onAdd, onRemove }) {
         <View className="border-t border-base-200">
           {items.map((it) => (
             <View key={it.value} className="flex-row items-center py-3 border-b border-base-200">
-              <View className="flex-1 min-w-0 mr-2">
+              <View className="flex-1 min-w-0 me-2">
                 <Text numberOfLines={1} className="font-ui text-sm text-base-content">
                   {it.value}
                 </Text>

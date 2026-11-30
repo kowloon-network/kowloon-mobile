@@ -194,7 +194,7 @@ export default function PageDetail() {
                     size={36}
                     baseUrl={client?.http?.baseUrl}
                   />
-                  <View className="ml-3 flex-1">
+                  <View className="ms-3 flex-1">
                     <Text
                       className="font-ui text-sm font-bold text-base-content"
                       numberOfLines={1}
@@ -224,7 +224,7 @@ export default function PageDetail() {
                   {page.tags.map((tag) => (
                     <Text
                       key={tag}
-                      className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/55 ml-2"
+                      className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/55 ms-2"
                     >
                       {tag}
                     </Text>
@@ -293,7 +293,7 @@ export default function PageDetail() {
                 className="flex-row items-center px-5 py-4"
               >
                 <Link2 size={18} color={ink(0.85)} strokeWidth={1.75} />
-                <Text className="font-ui text-base text-base-content ml-3">
+                <Text className="font-ui text-base text-base-content ms-3">
                   {t("pages.shareAsPost")}
                 </Text>
               </Pressable>
@@ -304,7 +304,7 @@ export default function PageDetail() {
                 className="flex-row items-center px-5 py-4"
               >
                 <Share2 size={18} color={ink(0.85)} strokeWidth={1.75} />
-                <Text className="font-ui text-base text-base-content ml-3">
+                <Text className="font-ui text-base text-base-content ms-3">
                   {t("pages.shareToApps")}
                 </Text>
               </Pressable>

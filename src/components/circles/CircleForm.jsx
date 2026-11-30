@@ -215,7 +215,7 @@ export function CircleForm({
               baseUrl={account?.baseUrl}
             />
             {!lockMetadata ? (
-              <View className="absolute -bottom-1 -right-1 bg-base-100   p-1">
+              <View className="absolute -bottom-1 -end-1 bg-base-100   p-1">
                 <ImagePlus
                   size={13}
                   color={ink(0.85)}
@@ -224,7 +224,7 @@ export function CircleForm({
               </View>
             ) : null}
           </Pressable>
-          <View className="flex-1 ml-4">
+          <View className="flex-1 ms-4">
             <FieldLabel>{t("circle.name")}</FieldLabel>
             {lockMetadata ? (
               <Text className="font-ui text-base text-base-content py-2.5" style={dirStyle(name)}>{name}</Text>
@@ -313,7 +313,7 @@ export function CircleForm({
                   className="flex-row items-center py-2  "
                 >
                   <Avatar actor={m} size={32} baseUrl={account?.baseUrl} />
-                  <View className="flex-1 ml-3 min-w-0">
+                  <View className="flex-1 ms-3 min-w-0">
                     <Text
                       className="font-ui text-sm text-base-content"
                       numberOfLines={1}
@@ -337,7 +337,7 @@ export function CircleForm({
                       color: "rgba(0,0,0,0.06)",
                       borderless: true,
                     }}
-                    className="ml-2 p-1"
+                    className="ms-2 p-1"
                   >
                     <X size={18} color={ink(0.45)} strokeWidth={1.75} />
                   </Pressable>
@@ -376,7 +376,7 @@ export function CircleForm({
                     className="flex-row items-center px-3 py-2.5  "
                   >
                     <Avatar actor={m} size={30} baseUrl={account?.baseUrl} />
-                    <View className="flex-1 ml-3 min-w-0">
+                    <View className="flex-1 ms-3 min-w-0">
                       <Text
                         className="font-ui text-sm text-base-content"
                         numberOfLines={1}
@@ -391,7 +391,7 @@ export function CircleForm({
                         {m.id}
                       </Text>
                     </View>
-                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ml-2">
+                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ms-2">
                       {already ? t("circle.added") : t("common.add")}
                     </Text>
                   </Pressable>
@@ -416,7 +416,7 @@ export function CircleForm({
           onPress={onCancel}
           hitSlop={6}
           accessibilityRole="button"
-          className="px-4 py-2.5 mr-2"
+          className="px-4 py-2.5 me-2"
         >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
             {t("common.cancel")}

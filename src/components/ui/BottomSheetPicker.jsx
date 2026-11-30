@@ -45,7 +45,7 @@ export function BottomSheetPicker({
         accessibilityRole="button"
       >
         {label ? (
-          <Text className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content/50 mr-2">
+          <Text className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content/50 me-2">
             {label}
           </Text>
         ) : null}
@@ -55,7 +55,7 @@ export function BottomSheetPicker({
         >
           {selected?.label || (placeholder ?? t("composer.choose"))}
         </Text>
-        <Text className="font-ui text-base-content/50 ml-1">▾</Text>
+        <Text className="font-ui text-base-content/50 ms-1">▾</Text>
       </Pressable>
 
       <Modal

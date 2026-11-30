@@ -60,7 +60,9 @@ export function FocusPicker({ uri, focus, onChange }) {
               ? t("composer.a11y.focusPosition", { x: Math.round(f.x * 100), y: Math.round(f.y * 100) })
               : t("composer.focusAutomatic"),
           }}
-          style={{ width: w || "100%", height: h || 160 }}
+          // The mark sits on the photo at x from its left edge: keep this box
+          // left-to-right in a mirrored interface (photos aren't mirrored).
+          style={{ width: w || "100%", height: h || 160, direction: "ltr" }}
         >
           <Image
             source={{ uri }}

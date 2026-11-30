@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 
 import { AudienceSelector } from "./AudienceSelector.jsx";
 import { useInk } from "../../lib/useInk.js";
+import { Mirror } from "../../lib/direction.js";
 
 export function ReplyReactScope({
   audience,
@@ -36,13 +37,13 @@ export function ReplyReactScope({
         {open ? (
           <ChevronDown size={14} color={ink(0.5)} strokeWidth={1.9} />
         ) : (
-          <ChevronRight size={14} color={ink(0.5)} strokeWidth={1.9} />
+          <Mirror><ChevronRight size={14} color={ink(0.5)} strokeWidth={1.9} /></Mirror>
         )}
-        <Text className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content/50 ml-1.5">
+        <Text className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content/50 ms-1.5">
           {t("post.advanced")}
         </Text>
         {customized ? (
-          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-primary ml-2">
+          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-primary ms-2">
             {t("post.customized")}
           </Text>
         ) : null}

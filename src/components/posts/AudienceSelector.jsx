@@ -134,7 +134,7 @@ export function AudienceSelector({
         accessibilityRole="button"
         accessibilityLabel={t("visibility.a11y.audience", { label: triggerLabel, value: currentLabel })}
       >
-        <Text className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content/50 mr-2">
+        <Text className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content/50 me-2">
           {triggerLabel}
         </Text>
         <Text
@@ -143,7 +143,7 @@ export function AudienceSelector({
         >
           {currentLabel}
         </Text>
-        <Text className="font-ui text-base-content/50 ml-1">▾</Text>
+        <Text className="font-ui text-base-content/50 ms-1">▾</Text>
       </Pressable>
 
       <Sheet visible={open} onClose={() => setOpen(false)} title={sheetTitle}>

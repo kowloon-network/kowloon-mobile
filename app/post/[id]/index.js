@@ -296,7 +296,7 @@ export default function PostDetail() {
                 className="flex-row items-center mb-5"
               >
                 <Avatar actor={actor} size={40} baseUrl={client?.http?.baseUrl} />
-                <View className="ml-3 flex-1">
+                <View className="ms-3 flex-1">
                   <Text
                     className="font-ui text-sm font-bold text-base-content"
                     numberOfLines={1}

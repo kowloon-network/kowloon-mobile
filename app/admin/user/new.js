@@ -122,7 +122,7 @@ export default function NewAdminUser() {
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={copied ? t("admin.userNew.passwordCopied") : t("admin.userNew.copyPassword")}
-                  className="pl-3"
+                  className="ps-3"
                 >
                   {copied ? (
                     <Check size={18} color={ink(0.55)} strokeWidth={1.75} />

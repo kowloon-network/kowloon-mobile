@@ -45,7 +45,7 @@ export function FeedHeader({
               subject={subject}
             />
           </View>
-          <View className="flex-shrink-0 ml-2">
+          <View className="flex-shrink-0 ms-2">
             <FeedViewAction kind={kind} subject={subject} isOwner={isOwner} />
           </View>
         </View>

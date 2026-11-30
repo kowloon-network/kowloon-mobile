@@ -10,6 +10,7 @@ import { PostTypeIcon } from "./PostTypeIcon.jsx";
 import { useInk } from "../../lib/useInk.js";
 import { usePostColor } from "../../lib/usePostColor.js";
 import { useTranslation } from "react-i18next";
+import { dropdownLeft, physicalLeft } from "../../lib/direction.js";
 
 const DROPDOWN_WIDTH = 200;
 
@@ -22,8 +23,8 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
   const [dropPos, setDropPos] = useState({ top: 0, left: 0 });
 
   function openDropdown() {
-    triggerRef.current?.measureInWindow((x, y, _w, h) => {
-      setDropPos({ top: y + h, left: x });
+    triggerRef.current?.measureInWindow((x, y, w, h) => {
+      setDropPos({ top: y + h, left: dropdownLeft({ x, w, width: DROPDOWN_WIDTH, align: "start" }) });
       setOpen(true);
     });
   }
@@ -57,7 +58,7 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
             (non-system) fontFamily from its parent and render blank, so we pin
             family/size/weight here rather than relying on inheritance. */}
         <Text
-          className="font-ui text-2xl font-bold tracking-tight text-base-content mr-1"
+          className="font-ui text-2xl font-bold tracking-tight text-base-content me-1"
           style={{ includeFontPadding: false }}
         >
           {prefix ? `${prefix} ` : ""}
@@ -88,7 +89,7 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
             style={{
               position: "absolute",
               top: dropPos.top,
-              left: dropPos.left,
+              ...physicalLeft(dropPos.left),
               width: DROPDOWN_WIDTH,
             }}
             className="bg-base-100  "
@@ -113,7 +114,7 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
                     color={selected ? "#FAF4E8" : postColor(type)}
                   />
                   <Text
-                    className={`font-ui uppercase tracking-[0.14em] text-xs ml-3 ${
+                    className={`font-ui uppercase tracking-[0.14em] text-xs ms-3 ${
                       selected ? "text-secondary-content" : "text-base-content"
                     }`}
                   >

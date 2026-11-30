@@ -37,7 +37,7 @@ function LinkSquare({ item, Icon, onPress }) {
     <Pressable onPress={onPress} accessibilityRole="link" style={sq} className="bg-base-100 border border-base-300 p-3">
       <View className="flex-row items-center mb-1.5">
         <Icon size={11} color={ink(0.45)} strokeWidth={1.75} />
-        <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ml-1.5">
+        <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ms-1.5">
           {t(`discovery.refTypes.${item.refType}`, item.refType)}
         </Text>
       </View>
@@ -73,7 +73,7 @@ function SquareCard({ item, baseUrl, router }) {
             <WarningTile label={warning.label} small />
             <View className="flex-row items-center px-3 pb-3">
               <Avatar actor={author} size={16} baseUrl={baseUrl} />
-              <Text className="font-ui text-[10px] text-base-content/60 ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
+              <Text className="font-ui text-[10px] text-base-content/60 ms-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
                 {author.name || author.id}
               </Text>
             </View>
@@ -89,8 +89,8 @@ function SquareCard({ item, baseUrl, router }) {
             className="bg-base-300 overflow-hidden"
           >
             <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessible={false} />
-            <View className="absolute left-0 right-0 bottom-0 h-24 bg-black/50" />
-            <View className="absolute left-0 right-0 bottom-0 p-2.5">
+            <View className="absolute start-0 end-0 bottom-0 h-24 bg-black/50" />
+            <View className="absolute start-0 end-0 bottom-0 p-2.5">
               {text ? (
                 <Text className="font-ui text-[11px] font-bold text-white leading-snug" numberOfLines={2}>
                   {text}
@@ -98,7 +98,7 @@ function SquareCard({ item, baseUrl, router }) {
               ) : null}
               <View className="flex-row items-center mt-1.5">
                 <Avatar actor={author} size={16} baseUrl={baseUrl} />
-                <Text className="font-ui text-[10px] text-white/90 ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
+                <Text className="font-ui text-[10px] text-white/90 ms-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
                   {author.name || author.id}
                 </Text>
               </View>
@@ -115,7 +115,7 @@ function SquareCard({ item, baseUrl, router }) {
         >
           <View className="flex-row items-center mb-1.5">
             <Newspaper size={11} color={ink(0.45)} strokeWidth={1.75} />
-            <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ml-1.5">
+            <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ms-1.5">
               {item.type || t("common.post")}
             </Text>
           </View>
@@ -124,7 +124,7 @@ function SquareCard({ item, baseUrl, router }) {
           </Text>
           <View className="flex-row items-center mt-2">
             <Avatar actor={author} size={16} baseUrl={baseUrl} />
-            <Text className="font-ui text-[10px] text-base-content/60 ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
+            <Text className="font-ui text-[10px] text-base-content/60 ms-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
               {author.name || author.id}
             </Text>
           </View>
@@ -253,7 +253,7 @@ export function FeedDiscoverRow({ refreshKey = 0 }) {
       <View className="flex-row items-center justify-between mb-2 px-5">
         <Text accessibilityRole="header" className="font-ui text-lg font-bold text-base-content">{t("nav.discover")}</Text>
         <Pressable onPress={() => router.push("/discover")} hitSlop={8} accessibilityRole="link" className="flex-row items-center">
-          <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/50 mr-0.5">
+          <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/50 me-0.5">
             {t("discovery.seeAll")}
           </Text>
           <ChevronRight size={12} color={ink(0.5)} />
@@ -265,7 +265,7 @@ export function FeedDiscoverRow({ refreshKey = 0 }) {
         contentContainerStyle={{ paddingHorizontal: 20 }}
       >
         {items.map((item, i) => (
-          <View key={`${item.refType}:${item.id}:${i}`} style={{ marginRight: 12 }}>
+          <View key={`${item.refType}:${item.id}:${i}`} style={{ marginEnd: 12 }}>
             <SquareCard item={item} baseUrl={baseUrl} router={router} />
           </View>
         ))}

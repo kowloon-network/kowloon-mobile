@@ -44,7 +44,7 @@ function MenuRow({ label, onPress, destructive = false, badge }) {
         {label}
       </Text>
       {hasBadge ? (
-        <View className="bg-primary min-w-[20px] h-5 items-center justify-center px-1.5 ml-2">
+        <View className="bg-primary min-w-[20px] h-5 items-center justify-center px-1.5 ms-2">
           <Text className="font-ui text-[10px] font-bold text-primary-content">
             {badge > 99 ? "99+" : badge}
           </Text>
@@ -122,7 +122,7 @@ export function UserMenu({ visible, onClose }) {
               Pressable swallows taps so they don't reach the backdrop. */}
           <Pressable
             onPress={() => {}}
-            className="self-end mr-3 mt-2 w-64   bg-base-100"
+            className="self-end me-3 mt-2 w-64   bg-base-100"
             accessible={false}
             accessibilityViewIsModal
           >
@@ -135,7 +135,7 @@ export function UserMenu({ visible, onClose }) {
               accessibilityLabel={t("a11y.openProfile", { name: me.name })}
             >
               <Avatar actor={me} size={44} baseUrl={account.baseUrl} />
-              <View className="flex-1 ml-3">
+              <View className="flex-1 ms-3">
                 <Text
                   className="font-ui text-base text-base-content"
                   numberOfLines={1}
@@ -169,7 +169,7 @@ export function UserMenu({ visible, onClose }) {
                   size={32}
                   baseUrl={a.baseUrl}
                 />
-                <View className="flex-1 ml-3 min-w-0">
+                <View className="flex-1 ms-3 min-w-0">
                   <Text className="font-ui text-sm text-base-content" numberOfLines={1} style={dirStyle(a.profile?.name || a.username)}>
                     {a.profile?.name || a.username}
                   </Text>
@@ -177,7 +177,7 @@ export function UserMenu({ visible, onClose }) {
                     {a.id}
                   </Text>
                 </View>
-                <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-primary ml-2">
+                <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-primary ms-2">
                   {t("nav.switchAccount")}
                 </Text>
               </Pressable>
@@ -191,7 +191,7 @@ export function UserMenu({ visible, onClose }) {
               <View className="w-8 h-8 items-center justify-center border border-base-300">
                 <Plus size={16} color={ink(0.6)} strokeWidth={2} />
               </View>
-              <Text className="font-ui text-sm text-base-content ml-3">
+              <Text className="font-ui text-sm text-base-content ms-3">
                 {t("nav.addAccount")}
               </Text>
             </Pressable>

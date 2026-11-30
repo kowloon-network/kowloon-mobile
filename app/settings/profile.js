@@ -35,6 +35,7 @@ import {
 } from "../../src/state/accountsSlice.js";
 import { uploadFile } from "../../src/lib/uploadFile.js";
 import { resolveImageUrl } from "../../src/lib/resolveImageUrl.js";
+import { FORWARD_GLYPH, FORWARD_STYLE } from "../../src/lib/direction.js";
 
 function Field({ label, children }) {
   return (
@@ -396,7 +397,7 @@ export default function ProfileSettings() {
                     accessibilityRole="button"
                     accessibilityLabel={t("profile.a11y.removeLink", { url })}
                   >
-                    <Text className="font-ui text-base text-base-content/40 pl-3">
+                    <Text className="font-ui text-base text-base-content/40 ps-3">
                       ×
                     </Text>
                   </Pressable>
@@ -441,7 +442,7 @@ export default function ProfileSettings() {
               accessibilityLabel={t("settings.preferences")}
               accessibilityHint={t("settings.preferencesHint")}
             >
-              <View className="flex-1 pr-3">
+              <View className="flex-1 pe-3">
                 <Text className="font-ui text-base text-base-content">
                   {t("settings.preferences")}
                 </Text>
@@ -449,7 +450,7 @@ export default function ProfileSettings() {
                   {t("settings.preferencesHint")}
                 </Text>
               </View>
-              <Text className="font-ui text-lg text-base-content/40">›</Text>
+              <Text className="font-ui text-lg text-base-content/40" style={FORWARD_STYLE}>{FORWARD_GLYPH}</Text>
             </Pressable>
           </View>
         </ScrollView>

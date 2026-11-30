@@ -268,7 +268,7 @@ export default function CircleDetail() {
                   size={60}
                   baseUrl={account?.baseUrl}
                 />
-                <View className="flex-1 ml-4 min-w-0">
+                <View className="flex-1 ms-4 min-w-0">
                   <Text
                     accessibilityRole="header"
                     className="font-ui text-2xl text-base-content leading-tight"
@@ -306,7 +306,7 @@ export default function CircleDetail() {
                   className="flex-row items-center mt-5"
                 >
                   <Avatar actor={owner} size={40} baseUrl={account?.baseUrl} />
-                  <View className="flex-1 ml-3 min-w-0">
+                  <View className="flex-1 ms-3 min-w-0">
                     <Text className="font-ui uppercase tracking-[0.18em] text-[10px] text-base-content/45 mb-0.5">
                       {t("group.owner")}
                     </Text>
@@ -347,7 +347,7 @@ export default function CircleDetail() {
                     color={ink(0.85)}
                     strokeWidth={1.75}
                   />
-                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                     {t("circle.viewFeed")}
                   </Text>
                 </Pressable>
@@ -368,7 +368,7 @@ export default function CircleDetail() {
                         color={ink(0.85)}
                         strokeWidth={1.75}
                       />
-                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                         {t("common.edit")}
                       </Text>
                     </Pressable>
@@ -382,7 +382,7 @@ export default function CircleDetail() {
                         className="flex-row items-center   px-3 py-2"
                       >
                         <Trash2 size={13} color="#CC272E" strokeWidth={1.75} />
-                        <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ml-1.5">
+                        <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ms-1.5">
                           {deleting ? t("common.deleting") : t("common.delete")}
                         </Text>
                       </Pressable>
@@ -403,7 +403,7 @@ export default function CircleDetail() {
                     className="flex-row items-center   px-3 py-2"
                   >
                     <Compass size={13} color={ink(0.85)} strokeWidth={1.75} />
-                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
+                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
                       {t("post.addToDiscovery")}
                     </Text>
                   </Pressable>
@@ -452,7 +452,7 @@ export default function CircleDetail() {
                           className="flex-row items-center px-3 py-2.5  "
                         >
                           <Avatar actor={m} size={30} baseUrl={account?.baseUrl} />
-                          <View className="flex-1 ml-3 min-w-0">
+                          <View className="flex-1 ms-3 min-w-0">
                             <Text
                               className="font-ui text-sm text-base-content"
                               numberOfLines={1}
@@ -470,7 +470,7 @@ export default function CircleDetail() {
                           {addingId === m.id ? (
                             <Spinner size="sm" />
                           ) : (
-                            <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ml-2">
+                            <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ms-2">
                               {already ? t("circle.added") : t("common.add")}
                             </Text>
                           )}
@@ -545,7 +545,7 @@ export default function CircleDetail() {
                       className="flex-1 flex-row items-center min-w-0"
                     >
                       <Avatar actor={m} size={36} baseUrl={account?.baseUrl} />
-                      <View className="flex-1 ml-3 min-w-0">
+                      <View className="flex-1 ms-3 min-w-0">
                         <Text
                           className="font-ui text-sm font-bold text-base-content"
                           numberOfLines={1}
@@ -576,7 +576,7 @@ export default function CircleDetail() {
                           color: "rgba(0,0,0,0.06)",
                           borderless: true,
                         }}
-                        className="ml-2 p-1"
+                        className="ms-2 p-1"
                       >
                         {removingId === m.id ? (
                           <Spinner size="sm" />
@@ -606,7 +606,7 @@ export default function CircleDetail() {
               `/compose?to=${encodeURIComponent(String(id))}&toName=${encodeURIComponent(circle?.name || "")}`
             )
           }
-          style={{ bottom: (insets.bottom || 0) + 32, right: 20 }}
+          style={{ bottom: (insets.bottom || 0) + 32, end: 20 }}
           className="absolute w-14 h-14 bg-primary   items-center justify-center"
           android_ripple={{ color: "rgba(255,255,255,0.15)" }}
           accessibilityRole="button"

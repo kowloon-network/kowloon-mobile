@@ -105,7 +105,7 @@ export default function Scan() {
       {/* Top header card — sits over the camera viewfinder. */}
       <SafeAreaView
         edges={["top"]}
-        className="absolute top-0 left-0 right-0"
+        className="absolute top-0 start-0 end-0"
         pointerEvents="box-none"
       >
         <View className="px-6 pt-3 pb-4 bg-black/55">
@@ -125,7 +125,7 @@ export default function Scan() {
       {/* Bottom: cancel + error toast. */}
       <SafeAreaView
         edges={["bottom"]}
-        className="absolute bottom-0 left-0 right-0"
+        className="absolute bottom-0 start-0 end-0"
       >
         <View className="px-6 pb-6">
           {error ? (

@@ -393,7 +393,7 @@ export function BlocklistView({ list }) {
             ) : (
               <>
                 <Plus size={14} color="#FAF4E8" strokeWidth={2} />
-                <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content ml-1.5">
+                <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content ms-1.5">
                   {t("common.add")}
                 </Text>
               </>
@@ -411,7 +411,7 @@ export function BlocklistView({ list }) {
           <>
             {list === "blocked" ? (
               <View className="flex-row items-center py-3 mb-2 border-y border-base-200">
-                <View className="flex-1 mr-3">
+                <View className="flex-1 me-3">
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content">
                     {data?.isPublic ? t("admin.public") : t("admin.private")}
                   </Text>

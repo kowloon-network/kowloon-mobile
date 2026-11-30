@@ -14,6 +14,7 @@ import { useActiveClient } from "../src/lib/useActiveClient.js";
 import { useInk } from "../src/lib/useInk.js";
 import { useTranslation } from "react-i18next";
 import { dirStyle } from "../src/lib/textDirection.js";
+import { Mirror } from "../src/lib/direction.js";
 function hostOf(url) {
   try {
     return new URL(url).hostname.replace(/^www\./i, "");
@@ -34,13 +35,13 @@ function Choice({ icon, title, subtitle, onPress }) {
       <View className="bg-secondary items-center justify-center" style={{ width: 44, height: 44 }}>
         {icon}
       </View>
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <Text className="font-ui text-base text-base-content font-bold" style={dirStyle(title)}>{title}</Text>
         <Text className="font-ui text-xs text-base-content/55 mt-0.5" numberOfLines={2}>
           {subtitle}
         </Text>
       </View>
-      <ChevronRight size={18} color={ink(0.35)} strokeWidth={2} />
+      <Mirror><ChevronRight size={18} color={ink(0.35)} strokeWidth={2} /></Mirror>
     </Pressable>
   );
 }

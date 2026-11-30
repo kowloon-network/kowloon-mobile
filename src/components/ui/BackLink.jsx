@@ -9,6 +9,7 @@ import { ChevronLeft } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
+import { Mirror } from "../../lib/direction.js";
 
 export function BackLink({ label, className = "" }) {
   const router = useRouter();
@@ -24,8 +25,8 @@ export function BackLink({ label, className = "" }) {
       accessibilityRole="button"
       accessibilityLabel={text}
     >
-      <View className="mr-1">
-        <ChevronLeft size={14} color={ink(0.65)} strokeWidth={1.75} />
+      <View className="me-1">
+        <Mirror><ChevronLeft size={14} color={ink(0.65)} strokeWidth={1.75} /></Mirror>
       </View>
       <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/65">
         {text}

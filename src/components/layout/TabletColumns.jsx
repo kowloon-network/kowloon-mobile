@@ -39,7 +39,7 @@ export function TabletColumns({ children, overlay = null, sidebar = true }) {
     <View className="flex-1 flex-row bg-base-100">
       <View
         style={{ flex: 3 }}
-        className={sidebar ? "border-r border-base-300" : ""}
+        className={sidebar ? "border-e border-base-300" : ""}
       >
         {sidebar ? (
           <SidebarBody client={client} onNavigate={(p) => router.push(p)} />
@@ -53,7 +53,7 @@ export function TabletColumns({ children, overlay = null, sidebar = true }) {
       {/* Right column reserved (empty for now — web parity). */}
       <View
         style={{ flex: 3 }}
-        className={sidebar ? "border-l border-base-300" : ""}
+        className={sidebar ? "border-s border-base-300" : ""}
       />
     </View>
   );

@@ -19,6 +19,7 @@ import { Eyebrow, Heading } from "../src/components/ui/Heading.jsx";
 import { DiscoveryShelf } from "../src/components/discover/DiscoveryShelf.jsx";
 import { useActiveClient } from "../src/lib/useActiveClient.js";
 import { selectActiveAccount } from "../src/state/accountsSlice.js";
+import { Mirror } from "../src/lib/direction.js";
 
 export default function GetStarted() {
   const router = useRouter();
@@ -63,10 +64,10 @@ export default function GetStarted() {
             android_ripple={{ color: "rgba(255,255,255,0.15)" }}
             className="flex-row items-center justify-center bg-primary px-5 py-3.5 mt-6"
           >
-            <Text className="font-ui uppercase tracking-[0.16em] text-xs text-primary-content mr-2">
+            <Text className="font-ui uppercase tracking-[0.16em] text-xs text-primary-content me-2">
               {t("auth.goToFeed")}
             </Text>
-            <ArrowRight size={15} color="#FAF4E8" strokeWidth={2} />
+            <Mirror><ArrowRight size={15} color="#FAF4E8" strokeWidth={2} /></Mirror>
           </Pressable>
         </View>
 

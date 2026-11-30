@@ -42,7 +42,7 @@ function FullscreenVideo({ uri, onClose }) {
           hitSlop={14}
           accessibilityRole="button"
           accessibilityLabel={t("common.close")}
-          className="absolute top-14 right-5 bg-black/55 p-2"
+          className="absolute top-14 end-5 bg-black/55 p-2"
           style={{ borderRadius: 20 }}
         >
           <X size={22} color="#fff" strokeWidth={2} />
@@ -110,10 +110,10 @@ export function DiscoverMediaTile({ item, size, baseUrl, showAuthor, marginRight
 
         {showAuthor ? (
           <>
-            <View className="absolute left-0 right-0 bottom-0 h-9 bg-black/50" />
-            <View className="absolute left-0 right-0 bottom-0 px-2 py-1.5 flex-row items-center">
+            <View className="absolute start-0 end-0 bottom-0 h-9 bg-black/50" />
+            <View className="absolute start-0 end-0 bottom-0 px-2 py-1.5 flex-row items-center">
               <Avatar actor={author} size={16} baseUrl={baseUrl} />
-              <Text className="font-ui text-[10px] text-white ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
+              <Text className="font-ui text-[10px] text-white ms-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
                 {author.name || author.id}
               </Text>
             </View>

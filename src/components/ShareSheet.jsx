@@ -41,6 +41,7 @@ import { useNavigatorReady } from "../lib/navigatorReady.js";
 import { selectAccounts, selectAccountsStatus } from "../state/accountsSlice.js";
 import { useInk } from "../lib/useInk.js";
 import { dirStyle } from "../lib/textDirection.js";
+import { Mirror } from "../lib/direction.js";
 const URL_RE = /https?:\/\/\S+/i;
 
 // What was shared, in one shape.
@@ -75,7 +76,7 @@ function Choice({ icon, title, subtitle, onPress, testID }) {
       <View className="bg-secondary items-center justify-center" style={{ width: 44, height: 44 }}>
         {icon}
       </View>
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <Text className="font-ui text-base text-base-content font-bold" style={dirStyle(title)}>{title}</Text>
         {subtitle ? (
           <Text className="font-ui text-xs text-base-content/55 mt-0.5" numberOfLines={2}>
@@ -83,7 +84,7 @@ function Choice({ icon, title, subtitle, onPress, testID }) {
           </Text>
         ) : null}
       </View>
-      <ChevronRight size={18} color={ink(0.35)} strokeWidth={2} />
+      <Mirror><ChevronRight size={18} color={ink(0.35)} strokeWidth={2} /></Mirror>
     </Pressable>
   );
 }

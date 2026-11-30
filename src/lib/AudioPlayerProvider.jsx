@@ -28,6 +28,7 @@ import {
   SkipForward,
   X,
 } from "lucide-react-native";
+import { IS_RTL, Mirror } from "./direction.js";
 
 // In an older dev-client build / Expo Go, expo-audio's native module can lag the
 // JS and make useAudioPlayer() throw ("Received 4 arguments, but 3 was
@@ -73,6 +74,9 @@ export function stopGlobalAudio() {
 const SEEK = 15; // seconds for rw/ff
 
 const HANDLE_W = 40;
+// The panel docks to the end edge (right; left in a mirrored interface) and
+// hides by sliding toward it.
+const HIDE_DIR = IS_RTL ? -1 : 1;
 
 // Right-edge slide-out player: a small audio tab clings to the right edge; tap
 // it and the full player slides out. Starts minimized (a fresh session always
@@ -85,7 +89,7 @@ function AudioBar({ api }) {
   const panelW = Math.min(340, width - 16);
   // Start minimized to the edge tab — less jarring than popping open.
   const [expanded, setExpanded] = useState(false);
-  const tx = useRef(new Animated.Value(panelW - HANDLE_W)).current;
+  const tx = useRef(new Animated.Value(HIDE_DIR * (panelW - HANDLE_W))).current;
   const hasCurrent = !!current;
   const hadCurrentRef = useRef(false);
 
@@ -100,7 +104,7 @@ function AudioBar({ api }) {
 
   useEffect(() => {
     Animated.timing(tx, {
-      toValue: expanded ? 0 : panelW - HANDLE_W,
+      toValue: expanded ? 0 : HIDE_DIR * (panelW - HANDLE_W),
       duration: 220,
       useNativeDriver: true,
     }).start();
@@ -117,7 +121,7 @@ function AudioBar({ api }) {
     <Animated.View
       style={{
         position: "absolute",
-        right: 0,
+        end: 0,
         top,
         width: panelW,
         flexDirection: "row",
@@ -126,7 +130,7 @@ function AudioBar({ api }) {
         shadowColor: "#000",
         shadowOpacity: 0.25,
         shadowRadius: 8,
-        shadowOffset: { width: -2, height: 2 },
+        shadowOffset: { width: -2 * HIDE_DIR, height: 2 },
       }}
     >
       {/* Handle — the always-visible tab on the right edge. */}
@@ -140,7 +144,7 @@ function AudioBar({ api }) {
         android_ripple={{ color: "rgba(255,255,255,0.12)" }}
       >
         {expanded ? (
-          <ChevronRight size={20} color="#FAF4E8" strokeWidth={2} />
+          <Mirror><ChevronRight size={20} color="#FAF4E8" strokeWidth={2} /></Mirror>
         ) : (
           <Music size={20} color="#FAF4E8" strokeWidth={1.75} />
         )}
@@ -168,14 +172,16 @@ function AudioBar({ api }) {
           <Pressable
             onPress={stop}
             hitSlop={10}
-            className="ml-2"
+            className="ms-2"
             accessibilityRole="button"
             accessibilityLabel={t("pics.audio.stop")}
           >
             <X size={18} color="rgba(255,244,224,0.85)" strokeWidth={2} />
           </Pressable>
         </View>
-        <View className="flex-row items-center justify-center mt-1.5" style={{ gap: 18 }}>
+        {/* Transport controls and progress stay left-to-right in a mirrored
+            interface (media controls describe playback, not reading order). */}
+        <View className="flex-row items-center justify-center mt-1.5" style={{ gap: 18, direction: "ltr" }}>
           <Pressable
             onPress={() => seekBy(-SEEK)}
             hitSlop={8}
@@ -225,7 +231,7 @@ function AudioBar({ api }) {
             <FastForward size={18} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
           </Pressable>
         </View>
-        <View className="h-0.5 bg-black/25 mt-2">
+        <View className="h-0.5 bg-black/25 mt-2" style={{ direction: "ltr" }}>
           <View className="h-0.5 bg-primary" style={{ width: `${pct}%` }} />
         </View>
       </View>

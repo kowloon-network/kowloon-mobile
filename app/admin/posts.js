@@ -20,6 +20,7 @@ import { ChevronRight } from "lucide-react-native";
 import { AppHeader, HeaderButton } from "../../src/components/nav/AppHeader.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useInk } from "../../src/lib/useInk.js";
+import { Mirror } from "../../src/lib/direction.js";
 
 const TABS = [
   { key: "active", labelKey: "adminContent.active" },
@@ -166,7 +167,7 @@ export default function AdminPosts() {
               className="flex-row items-center px-5 py-3.5 border-b border-base-200"
             >
               <View
-                className="w-2 h-2 mr-3"
+                className="w-2 h-2 me-3"
                 style={{ backgroundColor: TYPE_COLORS[post.type] || ink(0.3) }}
               />
               <View className="flex-1 min-w-0">
@@ -196,7 +197,7 @@ export default function AdminPosts() {
                   )}
                 </Pressable>
               ) : (
-                <ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} />
+                <Mirror><ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} /></Mirror>
               )}
             </Pressable>
           ))

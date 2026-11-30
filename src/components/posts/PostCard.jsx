@@ -229,7 +229,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
             accessibilityLabel={t("post.a11y.openProfile", { name: name || handle })}
           >
             <Avatar actor={actor} size={38} />
-            <View className="flex-1 ml-3">
+            <View className="flex-1 ms-3">
               {/* Byline is chrome, not reader content -- fixed font-ui
                   regardless of the reader's typography preference
                   (Card.md decision 1), matching web's PostMeta. */}
@@ -243,7 +243,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
           </Pressable>
           <Pressable
             onPress={open}
-            className="items-end ml-2"
+            className="items-end ms-2"
             accessibilityRole="link"
             accessibilityLabel={t("post.a11y.openPostTyped", {
               type: t(`postTypes.${post?.type || "Note"}`, { defaultValue: meta.label }),
@@ -384,11 +384,11 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
                 className="flex-row items-center mb-1"
               >
                 <Avatar actor={post.targetActor} size={20} />
-                <Text className="font-ui text-sm text-base-content ml-2 shrink" numberOfLines={1} style={dirStyle(post.targetActor.name ?? post.targetActor.id)}>
+                <Text className="font-ui text-sm text-base-content ms-2 shrink" numberOfLines={1} style={dirStyle(post.targetActor.name ?? post.targetActor.id)}>
                   {post.targetActor.name ?? post.targetActor.id}
                 </Text>
                 {/* No (domain) here — it's redundant, already inside the handle. */}
-                <Text className="font-ui text-xs text-base-content/45 ml-1.5 shrink" numberOfLines={1}>
+                <Text className="font-ui text-xs text-base-content/45 ms-1.5 shrink" numberOfLines={1}>
                   {post.targetActor.id}
                 </Text>
               </Pressable>

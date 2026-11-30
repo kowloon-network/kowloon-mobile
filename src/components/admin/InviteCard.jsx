@@ -44,7 +44,7 @@ export function InviteCard({ invite, onDeactivate, initiallyShowQr = false }) {
           {invite.type === "individual" ? t("admin.invites.type.individual") : t("admin.invites.type.open")}
         </Text>
         {!active ? (
-          <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-error bg-error/10 px-2 py-0.5 ml-2">
+          <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-error bg-error/10 px-2 py-0.5 ms-2">
             {t("admin.inactive")}
           </Text>
         ) : null}
@@ -88,11 +88,11 @@ export function InviteCard({ invite, onDeactivate, initiallyShowQr = false }) {
       <View className="flex-row items-center mt-3" style={{ gap: 8 }}>
         <Pressable onPress={copy} className="flex-row items-center bg-base-200 px-3 py-2" android_ripple={{ color: "rgba(0,0,0,0.08)" }} accessibilityRole="button">
           <Copy size={12} color={ink(0.7)} strokeWidth={1.75} />
-          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ml-1.5">{t("common.copy")}</Text>
+          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ms-1.5">{t("common.copy")}</Text>
         </Pressable>
         <Pressable onPress={share} className="flex-row items-center bg-base-200 px-3 py-2" android_ripple={{ color: "rgba(0,0,0,0.08)" }} accessibilityRole="button">
           <Share2 size={12} color={ink(0.7)} strokeWidth={1.75} />
-          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ml-1.5">{t("common.share")}</Text>
+          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ms-1.5">{t("common.share")}</Text>
         </Pressable>
         {invite.qrCode ? (
           <Pressable
@@ -103,7 +103,7 @@ export function InviteCard({ invite, onDeactivate, initiallyShowQr = false }) {
             accessibilityState={{ expanded: showQr }}
           >
             <QrCode size={12} color={ink(0.7)} strokeWidth={1.75} />
-            <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ml-1.5">
+            <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ms-1.5">
               {showQr ? t("admin.invites.hideQr") : t("admin.invites.qr")}
             </Text>
           </Pressable>

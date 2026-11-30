@@ -31,6 +31,7 @@ import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
 import { AudienceSelector } from "../../src/components/posts/AudienceSelector.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useIsAdmin } from "../../src/lib/useIsAdmin.js";
+import { FORWARD_GLYPH, FORWARD_STYLE } from "../../src/lib/direction.js";
 
 export default function PreferencesScreen() {
   const client = useActiveClient();
@@ -129,7 +130,7 @@ export default function PreferencesScreen() {
             <Text className="font-ui text-base text-base-content">
               {t("settings.readingTypography")}
             </Text>
-            <Text className="font-ui text-lg text-base-content/40">›</Text>
+            <Text className="font-ui text-lg text-base-content/40" style={FORWARD_STYLE}>{FORWARD_GLYPH}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -242,7 +243,7 @@ function PrefControl({ entry, value, onChange, isAdmin }) {
 function RowH({ label, hint, children }) {
   return (
     <View className="px-4 py-3 border-b border-base-200 flex-row items-center justify-between">
-      <View className="flex-1 pr-3">
+      <View className="flex-1 pe-3">
         <Text className="font-ui text-base text-base-content">{label}</Text>
         {hint ? (
           <Text className="font-ui text-xs text-base-content/50 mt-0.5">
@@ -282,7 +283,7 @@ function Pill({ label, active, onPress, compact = false, multi = false }) {
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.08)" }}
-      className={compact ? "ml-1" : "mr-2 mb-1"}
+      className={compact ? "ms-1" : "me-2 mb-1"}
       accessibilityRole={multi ? "checkbox" : "radio"}
       accessibilityLabel={label}
       accessibilityState={{ checked: active }}

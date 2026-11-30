@@ -141,7 +141,7 @@ export function BookmarkActionSheet({
                 <FileText size={16} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
               )}
               <Text
-                className="font-ui text-lg text-secondary-content ml-2 flex-1"
+                className="font-ui text-lg text-secondary-content ms-2 flex-1"
                 numberOfLines={1}
                 accessibilityRole="header"
               >
@@ -291,7 +291,7 @@ function EditModal({ node, client, onClose, onSaved }) {
             ) : null}
           </ScrollView>
           <View className="flex-row items-center justify-end px-5 py-3  ">
-            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2" accessibilityRole="button">
+            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 me-2" accessibilityRole="button">
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
                 {t("common.cancel")}
               </Text>
@@ -416,7 +416,7 @@ export function FolderCreateModal({ visible, client, onClose, onCreated }) {
             ) : null}
           </ScrollView>
           <View className="flex-row items-center justify-end px-5 py-3  ">
-            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2" accessibilityRole="button">
+            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 me-2" accessibilityRole="button">
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
                 {t("common.cancel")}
               </Text>
@@ -545,7 +545,7 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
                 color={ink(0.55)}
                 strokeWidth={1.75}
               />
-              <Text className="font-ui text-base text-base-content ml-2">
+              <Text className="font-ui text-base text-base-content ms-2">
                 {t("bookmark.topLevel")}
               </Text>
             </Pressable>
@@ -575,7 +575,7 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
                     strokeWidth={1.75}
                   />
                   <Text
-                    className="font-ui text-base text-base-content ml-2 flex-1"
+                    className="font-ui text-base text-base-content ms-2 flex-1"
                     numberOfLines={1}
                   >
                     {f.title || t("bookmark.untitledFolder")}
@@ -588,7 +588,7 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
             <Text className="font-ui text-xs text-error px-5 py-2">{error}</Text>
           ) : null}
           <View className="flex-row items-center justify-end px-5 py-3  ">
-            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2" accessibilityRole="button">
+            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 me-2" accessibilityRole="button">
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
                 {t("common.cancel")}
               </Text>

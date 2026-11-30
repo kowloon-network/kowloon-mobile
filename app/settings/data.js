@@ -87,7 +87,7 @@ export default function DownloadData() {
         {building ? (
           <View className="flex-row items-center mb-4" accessibilityLiveRegion="polite">
             <ActivityIndicator />
-            <Text className="font-ui text-sm text-base-content/60 ml-3">
+            <Text className="font-ui text-sm text-base-content/60 ms-3">
               {exp.stage
                 ? t("profile.dataExportBuildingStage", { stage: exp.stage })
                 : t("profile.dataExportBuilding")}
@@ -96,7 +96,7 @@ export default function DownloadData() {
         ) : null}
 
         {exp?.status === "done" ? (
-          <View className="bg-base-200 px-4 py-3 mb-4" style={{ borderLeftWidth: 4 }}>
+          <View className="bg-base-200 px-4 py-3 mb-4" style={{ borderStartWidth: 4 }}>
             <Text className="font-ui text-base text-base-content">
               {exp.sizeBytes
                 ? t("settings.dataReadySize", { size: formatSize(exp.sizeBytes) })

@@ -281,15 +281,15 @@ export default function Feed() {
             onPress={() => setDrawerOpen(true)}
             hitSlop={8}
             android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
-            className="-ml-1 mr-2 p-1"
+            className="-ms-1 me-2 p-1"
             accessibilityRole="button"
             accessibilityLabel={t("a11y.openMenu")}
             accessibilityState={{ expanded: drawerOpen }}
           >
             <Menu size={24} color={ink(0.85)} strokeWidth={1.9} />
           </Pressable>
-          <View className="flex-row items-center flex-1 min-w-0 mr-3">
-            <View className="w-6 h-6 items-center justify-center overflow-hidden mr-2.5 bg-base-200">
+          <View className="flex-row items-center flex-1 min-w-0 me-3">
+            <View className="w-6 h-6 items-center justify-center overflow-hidden me-2.5 bg-base-200">
               {serverIcon ? (
                 <Image
                   source={{ uri: serverIcon }}
@@ -311,7 +311,7 @@ export default function Feed() {
             onPress={() => router.push("/search")}
             hitSlop={8}
             android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
-            className="w-9 h-9 items-center justify-center mr-1"
+            className="w-9 h-9 items-center justify-center me-1"
             accessibilityRole="button"
             accessibilityLabel={t("common.search")}
           >
@@ -341,7 +341,7 @@ export default function Feed() {
                 baseUrl={account.baseUrl}
               />
               {unreadCount > 0 ? (
-                <View className="absolute -top-1 -right-1 bg-accent   min-w-[20px] h-5 items-center justify-center px-1">
+                <View className="absolute -top-1 -end-1 bg-accent   min-w-[20px] h-5 items-center justify-center px-1">
                   <Text className="font-ui text-[10px] font-bold text-accent-content">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </Text>

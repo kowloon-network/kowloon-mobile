@@ -37,6 +37,7 @@ import { selectActiveAccount } from "../../src/state/accountsSlice.js";
 import { resolveImageUrl } from "../../src/lib/resolveImageUrl.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { dirStyle } from "../../src/lib/textDirection.js";
+import { Mirror } from "../../src/lib/direction.js";
 const MIN_QUERY = 2;
 const ALL_PREVIEW = 4; // results shown per type on the "All" tab
 
@@ -528,7 +529,7 @@ function ServerResultCard({ server, baseUrl, onPress }) {
           <Globe size={20} color="rgba(255,244,224,0.7)" strokeWidth={1.75} />
         </View>
       )}
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}
@@ -593,7 +594,7 @@ function GoToResultCard({ item, baseUrl, onPress }) {
           <TypeIcon size={20} color="rgba(255,244,224,0.7)" strokeWidth={1.75} />
         </View>
       )}
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <Text className="font-ui text-lg text-base-content leading-tight" numberOfLines={1}>
           {label}
         </Text>
@@ -603,7 +604,7 @@ function GoToResultCard({ item, baseUrl, onPress }) {
           </Text>
         ) : null}
       </View>
-      <ArrowRight size={16} color="rgba(0,0,0,0.3)" strokeWidth={2} />
+      <Mirror><ArrowRight size={16} color="rgba(0,0,0,0.3)" strokeWidth={2} /></Mirror>
     </Pressable>
   );
 }
@@ -621,7 +622,7 @@ function UserResultRow({ user, baseUrl, onPress }) {
       accessibilityRole="link"
     >
       <Avatar actor={actor} size={44} baseUrl={baseUrl} />
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}

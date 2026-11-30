@@ -20,6 +20,7 @@ import { AppHeader, HeaderButton } from "../../src/components/nav/AppHeader.jsx"
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { SortableGroups, applyOrder } from "../../src/components/admin/SortableGroups.jsx";
+import { Mirror } from "../../src/lib/direction.js";
 
 const TABS = [
   { key: "active", labelKey: "adminContent.active" },
@@ -104,7 +105,7 @@ export default function AdminBookmarks() {
         className="flex-row items-center px-5 py-3.5 border-b border-base-200"
       >
         {handle}
-        <View className="mr-3">
+        <View className="me-3">
           {isFolder ? (
             <Folder size={18} color={ink(0.6)} strokeWidth={1.75} />
           ) : (
@@ -140,7 +141,7 @@ export default function AdminBookmarks() {
             )}
           </Pressable>
         ) : (
-          <ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} />
+          <Mirror><ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} /></Mirror>
         )}
       </Pressable>
     );

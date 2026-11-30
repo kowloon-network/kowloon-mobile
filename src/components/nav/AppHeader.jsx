@@ -15,6 +15,7 @@ import { ChevronLeft } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
+import { Mirror } from "../../lib/direction.js";
 
 export function AppHeader({
   title,
@@ -44,11 +45,11 @@ export function AppHeader({
             onPress={onBack || (() => router.back())}
             hitSlop={8}
             android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
-            className="mr-3"
+            className="me-3"
             accessibilityRole="button"
             accessibilityLabel={t("common.back")}
           >
-            <ChevronLeft size={26} color={iconColor} strokeWidth={1.75} />
+            <Mirror><ChevronLeft size={26} color={iconColor} strokeWidth={1.75} /></Mirror>
           </Pressable>
         ) : null}
 
@@ -86,7 +87,7 @@ export function HeaderButton({ label, icon, onPress }) {
       {icon || null}
       <Text
         className={`font-ui uppercase tracking-[0.16em] text-[11px] text-base-content ${
-          icon ? "ml-1.5" : ""
+          icon ? "ms-1.5" : ""
         }`}
       >
         {label}

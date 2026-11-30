@@ -22,6 +22,7 @@ import {
   setActiveAndPersist,
 } from "../../src/state/accountsSlice.js";
 import { dirStyle } from "../../src/lib/textDirection.js";
+import { FORWARD_GLYPH, FORWARD_STYLE } from "../../src/lib/direction.js";
 function SectionLabel({ children }) {
   return (
     <Text
@@ -51,7 +52,7 @@ function NavRow({ label, hint, onPress }) {
           </Text>
         ) : null}
       </View>
-      <Text className="font-ui text-2xl text-base-content/40">{"›"}</Text>
+      <Text className="font-ui text-2xl text-base-content/40" style={FORWARD_STYLE}>{FORWARD_GLYPH}</Text>
     </Pressable>
   );
 }
@@ -79,7 +80,7 @@ function AccountRow({ account, isActive, onSwitch, onSignOut }) {
     >
       <Avatar actor={actor} size={36} baseUrl={account.baseUrl} />
 
-      <View className="flex-1 ml-3">
+      <View className="flex-1 ms-3">
         <Text
           className={`font-ui text-sm font-semibold ${
             isActive ? "text-base-100" : "text-base-content"
@@ -99,7 +100,7 @@ function AccountRow({ account, isActive, onSwitch, onSignOut }) {
       </View>
 
       {isActive ? (
-        <Text className="font-ui text-xs text-base-100/60 mr-3 uppercase tracking-widest">
+        <Text className="font-ui text-xs text-base-100/60 me-3 uppercase tracking-widest">
           {t("settings.active")}
         </Text>
       ) : null}

@@ -21,6 +21,7 @@ import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
 import { Button } from "../../src/components/ui/Button.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useInk } from "../../src/lib/useInk.js";
+import { Mirror } from "../../src/lib/direction.js";
 
 const SWATCH_KEYS = ["base-100", "primary", "secondary", "accent", "base-content"];
 // Both swatch variants share this exact width so every row's title lines up,
@@ -162,7 +163,7 @@ export default function AdminThemes() {
                 className="flex-row items-center px-5 py-3.5 border-b border-base-200"
               >
                 <ThemeSwatches theme={theme} />
-                <View className="flex-1 min-w-0 ml-3">
+                <View className="flex-1 min-w-0 ms-3">
                   <View className="flex-row items-center gap-2">
                     <Text className="font-ui text-base text-base-content" numberOfLines={1}>
                       {theme.name}
@@ -185,7 +186,7 @@ export default function AdminThemes() {
                   <ActivityIndicator size="small" />
                 ) : isDefault ? (
                   <View
-                    className="flex-row items-center gap-1 mr-1"
+                    className="flex-row items-center gap-1 me-1"
                     accessible
                     accessibilityLabel={t("adminContent.a11y.isDefault", { name: theme.name })}
                   >
@@ -200,7 +201,7 @@ export default function AdminThemes() {
                     hitSlop={8}
                     accessibilityRole="button"
                     accessibilityLabel={t("adminContent.a11y.setDefaultFor", { name: theme.name })}
-                    className="px-3 py-1.5 border border-base-300 mr-1"
+                    className="px-3 py-1.5 border border-base-300 me-1"
                   >
                     <Text className="font-ui uppercase tracking-[0.1em] text-[10px] text-base-content/60">
                       {t("adminContent.themes.setDefault")}
@@ -209,7 +210,7 @@ export default function AdminThemes() {
                 )}
 
                 {!theme.isBuiltIn ? (
-                  <ChevronRight size={16} color={ink(0.3)} strokeWidth={1.75} />
+                  <Mirror><ChevronRight size={16} color={ink(0.3)} strokeWidth={1.75} /></Mirror>
                 ) : null}
               </Pressable>
             );

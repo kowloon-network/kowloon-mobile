@@ -13,6 +13,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
 import { t } from "../../lib/i18n.js";
+import { Mirror } from "../../lib/direction.js";
 
 const KNOWN_TYPES = new Set(["Reply", "Post", "Page", "Bookmark", "Group", "Circle", "User"]);
 
@@ -99,7 +100,7 @@ export function ReportsList({ flags, empty, showReason = false, showStatus = fal
             className="flex-row items-center py-3 border-b border-base-200"
             accessibilityRole="button"
           >
-            <View className="flex-1 min-w-0 mr-2">
+            <View className="flex-1 min-w-0 me-2">
               <Text
                 numberOfLines={1}
                 className={`font-reading text-base ${removed ? "line-through text-base-content/50" : "text-base-content"}`}
@@ -126,7 +127,7 @@ export function ReportsList({ flags, empty, showReason = false, showStatus = fal
                 />
               </Text>
             </View>
-            <ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} />
+            <Mirror><ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} /></Mirror>
           </Pressable>
         );
       })}

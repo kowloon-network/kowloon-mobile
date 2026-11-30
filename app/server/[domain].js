@@ -29,6 +29,7 @@ import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { resolveImageUrl } from "../../src/lib/resolveImageUrl.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { dirStyle } from "../../src/lib/textDirection.js";
+import { Mirror } from "../../src/lib/direction.js";
 // labelKey is a phrasebook key, resolved with t() at render time.
 const TABS = [
   { key: "posts",    labelKey: "server.publicPosts" },
@@ -69,7 +70,7 @@ function MediaStrip({ items, baseUrl, onDiscoverMore }) {
               android_ripple={{ color: "rgba(255,255,255,0.12)" }}
               accessibilityRole="button"
             >
-              <ChevronRight size={22} color="rgba(255,244,224,0.95)" strokeWidth={2} />
+              <Mirror><ChevronRight size={22} color="rgba(255,244,224,0.95)" strokeWidth={2} /></Mirror>
               <Text className="font-ui uppercase tracking-[0.12em] text-[9px] text-secondary-content text-center mt-1" numberOfLines={2}>
                 {t("server.discoverMore")}
               </Text>
@@ -166,7 +167,7 @@ function StatPill({ label, value }) {
   if (value == null) return null;
   const shown = typeof value === "number" ? value.toLocaleString() : value;
   return (
-    <View className="mr-5" accessible accessibilityLabel={t("server.a11y.stat", { value: shown, label })}>
+    <View className="me-5" accessible accessibilityLabel={t("server.a11y.stat", { value: shown, label })}>
       <Text className="font-ui text-xl text-base-content leading-tight">
         {shown}
       </Text>
@@ -205,7 +206,7 @@ function CachedRow({ item, baseUrl }) {
   return (
     <View className="flex-row items-center py-3 px-5  ">
       <ItemAvatar item={item} baseUrl={baseUrl} />
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <Text className="font-ui text-base text-base-content leading-tight" numberOfLines={1} style={dirStyle(item.name)}>
           {item.name}
         </Text>
@@ -249,10 +250,10 @@ function PageRow({ page, domain }) {
       accessibilityLabel={t("server.a11y.openPage", { title: page.title })}
       className="flex-row items-center justify-between py-3 px-5  "
     >
-      <Text className="font-ui text-base text-base-content flex-1 mr-3" numberOfLines={1} style={dirStyle(page.title)}>
+      <Text className="font-ui text-base text-base-content flex-1 me-3" numberOfLines={1} style={dirStyle(page.title)}>
         {page.title}
       </Text>
-      <ChevronRight size={16} color={ink(0.4)} strokeWidth={1.75} />
+      <Mirror><ChevronRight size={16} color={ink(0.4)} strokeWidth={1.75} /></Mirror>
     </Pressable>
   );
 }
@@ -541,7 +542,7 @@ export default function ServerProfile() {
           {server?.location?.name ? (
             <View className="flex-row items-center mt-3">
               <MapPin size={13} color={ink(0.5)} strokeWidth={1.75} />
-              <Text className="font-ui text-xs uppercase tracking-[0.14em] text-base-content/50 ml-1.5" style={dirStyle(server.location.name)}>
+              <Text className="font-ui text-xs uppercase tracking-[0.14em] text-base-content/50 ms-1.5" style={dirStyle(server.location.name)}>
                 {server.location.name}
               </Text>
             </View>
@@ -565,7 +566,7 @@ export default function ServerProfile() {
             className="flex-row items-center self-start   px-4 py-2.5 mt-4"
           >
             <PlusCircle size={14} color={ink(0.8)} strokeWidth={2} />
-            <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content ml-2">
+            <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content ms-2">
               {t("profile.addToCircle")}
             </Text>
           </Pressable>
@@ -769,7 +770,7 @@ export default function ServerProfile() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: isAdded, busy: isAdding, disabled: isAdded }}
                   >
-                    <View className="flex-1 min-w-0 mr-3">
+                    <View className="flex-1 min-w-0 me-3">
                       <Text
                         className={`font-ui text-base leading-tight ${isAdded ? "text-base-content/50" : "text-base-content"}`}
                         numberOfLines={1}

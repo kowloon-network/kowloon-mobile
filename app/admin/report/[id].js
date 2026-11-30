@@ -85,7 +85,7 @@ function ActionButton({ icon, label, hint, onPress, disabled, danger }) {
         danger ? "border-error/40" : "border-base-300"
       } ${disabled ? "opacity-40" : ""}`}
     >
-      <View className="mt-0.5 mr-3">{icon}</View>
+      <View className="mt-0.5 me-3">{icon}</View>
       <View className="flex-1 min-w-0">
         <Text
           className={`font-ui uppercase tracking-[0.14em] text-[11px] ${
@@ -204,7 +204,7 @@ export default function AdminReport() {
         </Text>
 
         {done ? (
-          <Text className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4">{done}</Text>
+          <Text className="font-ui text-sm text-success border-s-4 border-success ps-3 mb-4">{done}</Text>
         ) : null}
 
         {/* The reported thing */}
@@ -252,7 +252,7 @@ export default function AdminReport() {
               className="flex-row items-center mt-3"
               accessibilityRole="link"
             >
-              <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary mr-1.5">
+              <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary me-1.5">
                 {t("admin.report.seeInContext")}
               </Text>
               <ExternalLink size={12} color={ink(0.6)} strokeWidth={1.75} />

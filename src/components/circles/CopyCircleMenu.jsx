@@ -126,8 +126,8 @@ export function CopyCircleMenu({ circle, compact = false }) {
         <Text
           className={`font-ui uppercase text-base-content ${
             compact
-              ? "tracking-[0.12em] text-[10px] ml-1"
-              : "tracking-[0.14em] text-[11px] ml-1.5"
+              ? "tracking-[0.12em] text-[10px] ms-1"
+              : "tracking-[0.14em] text-[11px] ms-1.5"
           }`}
         >
           {t("common.save")}
@@ -175,7 +175,7 @@ export function CopyCircleMenu({ circle, compact = false }) {
                     strokeWidth={1.75}
                   />
                 )}
-                <Text className="font-ui text-base text-base-content ml-3">
+                <Text className="font-ui text-base text-base-content ms-3">
                   {t("circle.saveAsNew")}
                 </Text>
               </Pressable>

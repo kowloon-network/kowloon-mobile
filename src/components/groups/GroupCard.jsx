@@ -39,7 +39,7 @@ export function GroupCard({ group, serverDomain, baseUrl, onPress }) {
       className="flex-row items-center px-5 py-4   bg-base-100"
     >
       <GroupAvatar group={group} size={44} baseUrl={baseUrl} />
-      <View className="flex-1 ml-3 min-w-0">
+      <View className="flex-1 ms-3 min-w-0">
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}

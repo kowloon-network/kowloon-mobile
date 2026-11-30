@@ -71,7 +71,7 @@ export function HiddenPostLine({ label, onShow, compact = false }) {
   return (
     <View className={`flex-row items-center bg-base-100 ${compact ? "py-1" : "px-5 py-3"}`}>
       <EyeOff size={15} color={ink(0.45)} />
-      <Text className="flex-1 font-ui text-sm text-base-content/55 ml-2" numberOfLines={1}>
+      <Text className="flex-1 font-ui text-sm text-base-content/55 ms-2" numberOfLines={1}>
         {label || t("post.cw.postHidden")}
       </Text>
       <Pressable onPress={onShow} hitSlop={8} className="px-2 py-1" accessibilityRole="button">
@@ -89,7 +89,7 @@ export function WarningBar({ decision, onShow, noun = "post" }) {
     <View className="border border-base-300 bg-base-200 px-4 py-3 mb-2">
       <View className="flex-row items-start">
         <TriangleAlert size={16} color={ink(0.6)} style={{ marginTop: 2 }} />
-        <View className="flex-1 ml-2">
+        <View className="flex-1 ms-2">
           <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55">
             {t("post.cw.title")}
           </Text>
@@ -122,7 +122,7 @@ export function WarningChip({ decision }) {
   return (
     <View className="flex-row items-center mb-2">
       <TriangleAlert size={12} color={ink(0.5)} />
-      <Text className="font-ui text-xs text-base-content/55 ml-1.5 shrink" numberOfLines={2}>
+      <Text className="font-ui text-xs text-base-content/55 ms-1.5 shrink" numberOfLines={2}>
         {decision.byModerator
           ? t("post.cw.chipByModerator", { label: decision.label })
           : decision.label}
@@ -291,7 +291,7 @@ export function ContentWarningSheet({
               />
               {showSensitive ? (
                 <View className="flex-row items-center justify-between mt-4">
-                  <Text className="font-ui text-base text-base-content flex-1 mr-3">{t("post.cw.blur")}</Text>
+                  <Text className="font-ui text-base text-base-content flex-1 me-3">{t("post.cw.blur")}</Text>
                   <Switch value={blur} onValueChange={setBlur} accessibilityLabel={t("post.cw.blur")} />
                 </View>
               ) : null}
@@ -359,7 +359,7 @@ export function WarningTile({ label, small = false }) {
     <View className="flex-1 bg-base-200 p-3">
       <View className="flex-row items-center mb-1.5">
         <TriangleAlert size={small ? 11 : 13} color={ink(0.55)} />
-        <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/55 ml-1.5">
+        <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/55 ms-1.5">
           {t("post.cw.title")}
         </Text>
       </View>

@@ -21,6 +21,7 @@ import { AppHeader, HeaderButton } from "../../src/components/nav/AppHeader.jsx"
 import { CircleAvatar } from "../../src/components/circles/CircleAvatar.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useInk } from "../../src/lib/useInk.js";
+import { Mirror } from "../../src/lib/direction.js";
 
 const TABS = [
   { key: "active", labelKey: "adminContent.active" },
@@ -159,7 +160,7 @@ export default function AdminCircles() {
               className="flex-row items-center px-5 py-3.5 border-b border-base-200"
             >
               <CircleAvatar circle={circle} size={36} />
-              <View className="flex-1 min-w-0 ml-3">
+              <View className="flex-1 min-w-0 ms-3">
                 <Text className="font-ui text-base text-base-content" numberOfLines={1}>
                   {circle.name || t("adminContent.untitled")}
                 </Text>
@@ -186,7 +187,7 @@ export default function AdminCircles() {
                   )}
                 </Pressable>
               ) : (
-                <ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} />
+                <Mirror><ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} /></Mirror>
               )}
             </Pressable>
           ))

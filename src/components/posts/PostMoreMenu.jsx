@@ -38,6 +38,7 @@ import { useIsStaff } from "../../lib/useIsAdmin.js";
 import { requestFeedRefresh } from "../../lib/feedRefreshSignal.js";
 import { afterModalCloses } from "../../lib/afterModalCloses.js";
 import { ContentWarningSheet } from "./ContentWarning.jsx";
+import { dropdownLeft, physicalLeft } from "../../lib/direction.js";
 
 const DROPDOWN_WIDTH = 210;
 const ICON_SIZE = 15;
@@ -92,8 +93,8 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
 
   function openMenu() {
     triggerRef.current?.measureInWindow((x, y, w, h) => {
-      // Right-align the dropdown under the trigger; clamp so it doesn't clip the left edge.
-      const left = Math.max(8, x + w - DROPDOWN_WIDTH);
+      // End-align the dropdown under the trigger; clamp so it doesn't clip the far edge.
+      const left = dropdownLeft({ x, w, width: DROPDOWN_WIDTH });
       setDropPos({ top: y + h + 4, left });
       setOpen(true);
     });
@@ -361,7 +362,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
             style={{
               position: "absolute",
               top: dropPos.top,
-              left: dropPos.left,
+              ...physicalLeft(dropPos.left),
               width: DROPDOWN_WIDTH,
             }}
             className="bg-base-100  "
@@ -384,7 +385,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
                     strokeWidth={STROKE}
                   />
                   <Text
-                    className={`font-ui text-sm ml-3 ${
+                    className={`font-ui text-sm ms-3 ${
                       item.danger ? "text-error" : "text-base-content"
                     }`}
                   >

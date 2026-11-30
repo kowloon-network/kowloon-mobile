@@ -192,7 +192,7 @@ export function AdminPostForm({
                   onPress={() => { setImageAsset(null); setImageUrl(null); }}
                   accessibilityRole="button"
                   accessibilityLabel={t("adminContent.removeImage")}
-                  className="absolute top-2 right-2 bg-base-100/90 p-1"
+                  className="absolute top-2 end-2 bg-base-100/90 p-1"
                 >
                   <X size={14} color={ink(0.85)} strokeWidth={1.75} />
                 </Pressable>
@@ -205,7 +205,7 @@ export function AdminPostForm({
                 className="flex-row items-center justify-center py-6 border border-dashed border-base-300"
               >
                 <ImagePlus size={16} color={ink(0.45)} strokeWidth={1.75} />
-                <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ml-2">
+                <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ms-2">
                   {t("adminContent.uploadImage")}
                 </Text>
               </Pressable>
@@ -257,7 +257,7 @@ export function AdminPostForm({
           onPress={onCancel}
           hitSlop={6}
           accessibilityRole="button"
-          className="px-4 py-2.5 mr-2"
+          className="px-4 py-2.5 me-2"
         >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
             {t("common.cancel")}

@@ -186,7 +186,7 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
             style={{
               position: "absolute",
               bottom: "100%",
-              left: -4,
+              start: -4,
               marginBottom: 8,
               flexDirection: "row",
               width: emojis.length * PICKER_CELL,
@@ -263,7 +263,7 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
         <View
           pointerEvents="none"
           className="absolute"
-          style={{ top: -2, left: -2 }}
+          style={{ top: -2, start: -2 }}
         >
           <ActivityIndicator size="small" />
         </View>

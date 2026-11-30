@@ -192,11 +192,11 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
               })}
             >
               <Avatar actor={post.targetActor} size={22} />
-              <Text className="font-ui text-sm text-base-content ml-2 shrink" numberOfLines={1} style={dirStyle(post.targetActor.name ?? post.targetActor.id)}>
+              <Text className="font-ui text-sm text-base-content ms-2 shrink" numberOfLines={1} style={dirStyle(post.targetActor.name ?? post.targetActor.id)}>
                 {post.targetActor.name ?? post.targetActor.id}
               </Text>
               {/* No (domain) here — it's redundant, already inside the handle. */}
-              <Text className="font-ui text-xs text-base-content/55 ml-1.5 shrink" numberOfLines={1}>
+              <Text className="font-ui text-xs text-base-content/55 ms-1.5 shrink" numberOfLines={1}>
                 {post.targetActor.id}
               </Text>
             </Pressable>
@@ -226,7 +226,7 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
 
       {/* Event details — date/time block. */}
       {type === "Event" && eventRange ? (
-        <View className="  pl-4 mb-5">
+        <View className="  ps-4 mb-5">
           <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/55 mb-1">
             {t("post.when")}
           </Text>

@@ -267,7 +267,7 @@ export function AdminThemeForm({
           onPress={onCancel}
           hitSlop={6}
           accessibilityRole="button"
-          className="px-4 py-2.5 mr-2"
+          className="px-4 py-2.5 me-2"
         >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
             {t("common.cancel")}

@@ -101,7 +101,7 @@ export function ReplyComposer({
 
   return (
     <View className="flex-row pt-4">
-      <View className="shrink-0 mr-3">
+      <View className="shrink-0 me-3">
         <Avatar actor={currentUser} size={32} baseUrl={client?.http?.baseUrl} />
       </View>
       <View className="flex-1 min-w-0">
@@ -116,7 +116,7 @@ export function ReplyComposer({
           className="  bg-field px-3 py-2.5 font-ui text-[15px] text-base-content min-h-20"
         />
         <View className="flex-row items-center justify-end mt-2">
-          <View className="flex-row items-center mr-auto flex-1 min-w-0">
+          <View className="flex-row items-center me-auto flex-1 min-w-0">
             <ContentWarningButton value={cw} onPress={() => setCwOpen(true)} size={18} />
             {cw ? (
               <Text className="font-ui text-xs text-base-content/55 shrink" numberOfLines={1}>
@@ -125,7 +125,7 @@ export function ReplyComposer({
             ) : null}
           </View>
           {error ? (
-            <Text className="font-ui text-[11px] text-error mr-3 flex-1">
+            <Text className="font-ui text-[11px] text-error me-3 flex-1">
               {error}
             </Text>
           ) : null}

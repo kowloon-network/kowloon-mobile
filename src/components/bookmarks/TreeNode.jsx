@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 import { ChevronRight, Folder, MoreHorizontal } from "lucide-react-native";
+import { IS_RTL } from "../../lib/direction.js";
 
 import { useTranslation } from "react-i18next";
 
@@ -102,7 +103,7 @@ export function TreeNode({
           onPress={toggle}
           android_ripple={{ color: "rgba(0,0,0,0.05)" }}
           className="flex-row items-center py-3   bg-base-100"
-          style={{ paddingLeft: indent + 20, paddingRight: 16 }}
+          style={{ paddingStart: indent + 20, paddingEnd: 16 }}
           accessibilityRole="button"
           accessibilityLabel={folderTitle}
           accessibilityState={{ expanded }}
@@ -114,21 +115,21 @@ export function TreeNode({
           <ChevronRight
             size={14}
             color={ink(0.55)}
-            style={{ transform: [{ rotate: expanded ? "90deg" : "0deg" }] }}
+            style={{ transform: [{ rotate: expanded ? "90deg" : IS_RTL ? "180deg" : "0deg" }] }}
           />
           <Folder
             size={16}
             color="#5588B1"
             strokeWidth={1.75}
-            style={{ marginLeft: 8 }}
+            style={{ marginStart: 8 }}
           />
           <Text
-            className="font-ui text-base text-base-content ml-2 flex-1"
+            className="font-ui text-base text-base-content ms-2 flex-1"
             numberOfLines={1}
           >
             {folderTitle}
           </Text>
-          <View className="ml-2">
+          <View className="ms-2">
             <VisibilityChip to={node.to} compact />
           </View>
           {isOwner ? (
@@ -137,7 +138,7 @@ export function TreeNode({
               accessibilityRole="button"
               accessibilityLabel={t("bookmark.a11y.actions")}
               hitSlop={10}
-              className="ml-2"
+              className="ms-2"
               android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
             >
               <MoreHorizontal
@@ -153,14 +154,14 @@ export function TreeNode({
           loading ? (
             <View
               className="py-3"
-              style={{ paddingLeft: indent + INDENT_PX + 20 }}
+              style={{ paddingStart: indent + INDENT_PX + 20 }}
             >
               <ActivityIndicator size="small" />
             </View>
           ) : children && children.length === 0 ? (
             <Text
               className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/40 py-2"
-              style={{ paddingLeft: indent + INDENT_PX + 20 }}
+              style={{ paddingStart: indent + INDENT_PX + 20 }}
             >
               {t("bookmark.emptyFolder")}
             </Text>
@@ -213,7 +214,7 @@ export function TreeNode({
       onPress={openExternal}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row items-start py-3   bg-base-100"
-      style={{ paddingLeft: indent + 20, paddingRight: 16 }}
+      style={{ paddingStart: indent + 20, paddingEnd: 16 }}
       accessibilityRole="link"
       accessibilityLabel={[node?.title || node?.href, node?.summary, host]
         .filter(Boolean)
@@ -228,7 +229,7 @@ export function TreeNode({
           source={{ uri: image }}
           accessible={false}
           style={{ width: 44, height: 44 }}
-          className="  bg-base-200 mr-3"
+          className="  bg-base-200 me-3"
           resizeMode="cover"
         />
       ) : null}
@@ -255,7 +256,7 @@ export function TreeNode({
           </Text>
         ) : null}
       </View>
-      <View className="ml-2 mt-1">
+      <View className="ms-2 mt-1">
         <VisibilityChip to={node?.to} compact />
       </View>
       {isOwner ? (
@@ -264,7 +265,7 @@ export function TreeNode({
           accessibilityRole="button"
           accessibilityLabel={t("bookmark.a11y.actions")}
           hitSlop={10}
-          className="ml-2 mt-1"
+          className="ms-2 mt-1"
           android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
         >
           <MoreHorizontal

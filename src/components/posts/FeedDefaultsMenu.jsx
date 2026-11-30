@@ -39,7 +39,7 @@ export function FeedDefaultsMenu({
         onPress={openMenu}
         hitSlop={8}
         android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
-        className="ml-3"
+        className="ms-3"
         accessibilityRole="button"
         accessibilityLabel={t("feed.defaults")}
         accessibilityState={{ expanded: open }}
@@ -52,7 +52,7 @@ export function FeedDefaultsMenu({
           <Pressable
             onPress={() => {}}
             accessible={false}
-            style={{ position: "absolute", top: pos.top, right: pos.right, width: DROPDOWN_WIDTH }}
+            style={{ position: "absolute", top: pos.top, end: pos.right, width: DROPDOWN_WIDTH }}
             className="bg-base-100 border border-base-300"
           >
             <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/40 px-4 pt-3 pb-1">
@@ -99,7 +99,7 @@ function Row({ label, isDefault, onPress, last }) {
       {isDefault ? (
         <View className="flex-row items-center">
           <Check size={14} color="#5588B1" strokeWidth={2.5} />
-          <Text className="font-ui uppercase tracking-[0.12em] text-[9px] text-base-content/40 ml-1.5">
+          <Text className="font-ui uppercase tracking-[0.12em] text-[9px] text-base-content/40 ms-1.5">
             {t("feed.defaultLabel")}
           </Text>
         </View>

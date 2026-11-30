@@ -156,7 +156,7 @@ export default function PendingRequests() {
               className="flex-row items-center px-5 py-3  "
             >
               <Avatar actor={u} size={40} baseUrl={account?.baseUrl} />
-              <View className="flex-1 ml-3 min-w-0">
+              <View className="flex-1 ms-3 min-w-0">
                 <Text
                   className="font-ui text-sm font-bold text-base-content"
                   numberOfLines={1}
@@ -171,7 +171,7 @@ export default function PendingRequests() {
                   {u.id}
                 </Text>
               </View>
-              <View className="flex-row ml-2" style={{ gap: 6 }}>
+              <View className="flex-row ms-2" style={{ gap: 6 }}>
                 <Pressable
                   onPress={() => approve(u.id)}
                   disabled={busyId === u.id}
@@ -186,7 +186,7 @@ export default function PendingRequests() {
                   ) : (
                     <>
                       <Check size={13} color="#FAF4E8" strokeWidth={2} />
-                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content ml-1.5">
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content ms-1.5">
                         {t("group.approve")}
                       </Text>
                     </>
@@ -202,7 +202,7 @@ export default function PendingRequests() {
                   className="flex-row items-center   px-3 py-2"
                 >
                   <X size={13} color="#CC272E" strokeWidth={1.75} />
-                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ml-1.5">
+                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ms-1.5">
                     {t("group.reject")}
                   </Text>
                 </Pressable>

@@ -22,6 +22,7 @@ import { SortableGroups, applyOrder } from "../../src/components/admin/SortableG
 import { Spinner } from "../../src/components/ui/Spinner.jsx";
 import { EmptyState } from "../../src/components/ui/EmptyState.jsx";
 import { ErrorState } from "../../src/components/ui/ErrorState.jsx";
+import { Mirror } from "../../src/lib/direction.js";
 
 const TABS = [
   { key: "active", labelKey: "adminContent.active" },
@@ -106,7 +107,7 @@ export default function AdminPages() {
         className="flex-row items-center px-5 py-3.5 border-b border-base-200"
       >
         {handle}
-        <View className="mr-3">
+        <View className="me-3">
           {isFolder ? (
             <Folder size={18} color={ink(0.6)} strokeWidth={1.75} />
           ) : (
@@ -142,7 +143,7 @@ export default function AdminPages() {
             )}
           </Pressable>
         ) : (
-          <ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} />
+          <Mirror><ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} /></Mirror>
         )}
       </Pressable>
     );

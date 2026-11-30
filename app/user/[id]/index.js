@@ -188,7 +188,7 @@ export default function UserProfile() {
         <View className="px-5 pt-2 pb-5  ">
           <View className="flex-row items-start">
             <Avatar actor={me} size={72} baseUrl={account?.baseUrl} />
-            <View className="flex-1 ml-4 min-w-0">
+            <View className="flex-1 ms-4 min-w-0">
               <Text
                 className="font-ui text-2xl text-base-content leading-tight"
                 numberOfLines={1}
@@ -219,7 +219,7 @@ export default function UserProfile() {
                     strokeWidth={1.75}
                   />
                   <Text
-                    className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55 ml-1.5 flex-1"
+                    className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55 ms-1.5 flex-1"
                     numberOfLines={1}
                     style={dirStyle(location.name)}
                   >
@@ -342,7 +342,7 @@ export default function UserProfile() {
               <Pressable
                 onPress={() => setComposingBookmark(true)}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-                className="px-3 py-1.5   mr-2 bg-base-100"
+                className="px-3 py-1.5   me-2 bg-base-100"
                 accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70">
@@ -461,7 +461,7 @@ export default function UserProfile() {
                   >
                     <Link size={16} color="#5588B1" strokeWidth={1.9} />
                     <Text
-                      className="flex-1 font-ui text-sm text-base-content ml-3"
+                      className="flex-1 font-ui text-sm text-base-content ms-3"
                       numberOfLines={1}
                     >
                       {url}

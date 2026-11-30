@@ -22,7 +22,7 @@ export function ErrorState({ message, onRetry }) {
     <View
       accessibilityRole="alert"
       accessibilityLiveRegion="assertive"
-      className="items-center gap-4 py-16 px-6 border-l-4 border-error"
+      className="items-center gap-4 py-16 px-6 border-s-4 border-error"
     >
       <Text className="font-ui text-sm uppercase tracking-widest text-error text-center">
         {message}

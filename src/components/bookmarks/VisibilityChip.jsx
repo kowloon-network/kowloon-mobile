@@ -45,7 +45,7 @@ export function VisibilityChip({ to, compact = false }) {
     >
       <Icon size={size} color={ink(0.55)} strokeWidth={1.75} />
       {compact ? null : (
-        <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55 ml-1">
+        <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55 ms-1">
           {label}
         </Text>
       )}
