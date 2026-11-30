@@ -1,6 +1,6 @@
 // Group detail — a profile page: hero, info, actions, and the member list.
-// The group's posts live in the Feed screen ("View Feed"); this screen is
-// about the group itself. The FAB posts to the group when the viewer can.
+// The group's posts live in the Feed screen ("View Feed", members only); this
+// screen is about the group itself. The FAB posts to the group when the viewer can.
 
 import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -292,19 +292,22 @@ export default function GroupDetail() {
 
               {/* Actions */}
               <View className="flex-row items-center mt-5 flex-wrap" style={{ gap: 10 }}>
-                <Pressable
-                  onPress={() =>
-                    router.push(`/feed?view=${encodeURIComponent(String(id))}`)
-                  }
-                  android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-                  accessibilityRole="button"
-                  className="flex-row items-center   px-3 py-2"
-                >
-                  <Newspaper size={13} color={ink(0.85)} strokeWidth={1.75} />
-                  <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
-                    {t("group.viewFeed")}
-                  </Text>
-                </Pressable>
+                {/* A group's feed is for its members only (owner rule). */}
+                {canPost ? (
+                  <Pressable
+                    onPress={() =>
+                      router.push(`/feed?view=${encodeURIComponent(String(id))}`)
+                    }
+                    android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                    accessibilityRole="button"
+                    className="flex-row items-center   px-3 py-2"
+                  >
+                    <Newspaper size={13} color={ink(0.85)} strokeWidth={1.75} />
+                    <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
+                      {t("group.viewFeed")}
+                    </Text>
+                  </Pressable>
+                ) : null}
 
                 {shareUrl ? (
                   <Pressable

@@ -10,7 +10,7 @@ import { Image, Pressable, Text, View } from "react-native";
 import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
-import { Bookmark as BookmarkIcon, Copy, ExternalLink, Globe, Newspaper, Play, Users } from "lucide-react-native";
+import { Bookmark as BookmarkIcon, Copy, ExternalLink, Globe, Newspaper, Play } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../posts/Avatar.jsx";
@@ -239,8 +239,10 @@ function CircleCard({ item, baseUrl, onView }) {
   );
 }
 
-function GroupCard({ item, baseUrl, onView, onPosts }) {
-  const ink = useInk();
+// Discover opens the group PAGE only -- that's where people find and join a
+// group. Its posts belong in your feeds only once you're a member, so there's
+// no "Posts" shortcut into the main feed here.
+function GroupCard({ item, baseUrl, onView }) {
   const { t } = useTranslation();
   return (
     <View
@@ -267,7 +269,6 @@ function GroupCard({ item, baseUrl, onView, onPosts }) {
       ) : null}
       <View className="flex-row mt-3" style={{ gap: 8 }}>
         <MiniButton label={t("discovery.view")} onPress={onView} />
-        <MiniButton label={t("discovery.posts")} onPress={onPosts} icon={<Users size={11} color={ink(0.7)} strokeWidth={1.75} />} />
       </View>
     </View>
   );
@@ -431,7 +432,6 @@ export function DiscoveryCard({ item, baseUrl }) {
           item={item}
           baseUrl={baseUrl}
           onView={() => router.push(`/group/${enc(item.id)}`)}
-          onPosts={() => router.push(`/feed?view=${enc(item.id)}`)}
         />
       );
     case "Bookmark":

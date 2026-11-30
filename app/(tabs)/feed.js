@@ -30,6 +30,7 @@ import { ComposeFab } from "../../src/components/nav/ComposeFab.jsx";
 import { FeedDiscoverRow } from "../../src/components/discover/FeedDiscoverRow.jsx";
 import { Globe, Menu, Search } from "lucide-react-native";
 import { useFeed } from "../../src/lib/useFeed.js";
+import { fetchJoinedGroups } from "../../src/lib/useJoinedGroups.js";
 import { consumeFeedRefresh } from "../../src/lib/feedRefreshSignal.js";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { sharedInit } from "../../src/lib/client.js";
@@ -152,6 +153,44 @@ export default function Feed() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.view, hydrated]);
 
+  // A group's feed shows in the main feed only for its MEMBERS (owner rule;
+  // the server keeps group posts out of every other feed). Before a group
+  // view loads, membership is checked fresh against the viewer's Groups
+  // circle -- fresh, not a cached list, so a group you just joined works
+  // right away. Not a member (a stale saved view for a group you left, or a
+  // /feed?view=group:... link) -> fall back to Community Posts, and if you
+  // arrived via the link, open the group's page instead.
+  const isGroupView = typeof viewKey === "string" && viewKey.startsWith("group:");
+  const [groupGate, setGroupGate] = useState({ key: null, ok: false });
+  const groupConfirmed = isGroupView && groupGate.key === viewKey && groupGate.ok;
+  useEffect(() => {
+    // Re-checked every time the view switches to a group (deps below).
+    if (!isGroupView) {
+      setGroupGate((g) => (g.key ? { key: null, ok: false } : g));
+      return;
+    }
+    if (!hydrated || !client) return;
+    let cancelled = false;
+    const key = viewKey;
+    fetchJoinedGroups(client)
+      .then((groups) => {
+        if (cancelled) return;
+        if (groups.some((g) => g.id === key)) {
+          setGroupGate({ key, ok: true });
+          return;
+        }
+        const fromLink = viewOverrideRef.current === key;
+        setViewKey(defaultView && defaultView !== key ? defaultView : "all");
+        if (fromLink) router.push(`/group/${encodeURIComponent(key)}`);
+      })
+      // Couldn't check (offline): show nothing rather than guess.
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, client, viewKey, isGroupView]);
+
   // Changing the view/filter is ephemeral — it no longer touches the saved
   // default. Only the explicit "set as default" actions persist.
   function handleViewChange(v) {
@@ -197,7 +236,7 @@ export default function Feed() {
     accountId: account?.id,
     // Don't fetch until the persisted filter has loaded -- an early "all"
     // fetch used to land in the restored circle/group view.
-    enabled: hydrated,
+    enabled: hydrated && (!isGroupView || groupConfirmed),
   });
 
   // Stable renderItem: removePost is a stable useCallback in useFeed, and
