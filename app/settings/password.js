@@ -21,6 +21,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../../src/components/ui/Button.jsx";
 import { Field } from "../../src/components/ui/Field.jsx";
@@ -31,6 +32,7 @@ const MIN_LENGTH = 8;
 
 export default function ChangePassword() {
   const router = useRouter();
+  const { t } = useTranslation();
   const client = useActiveClient();
 
   const [current, setCurrent] = useState("");
@@ -57,7 +59,7 @@ export default function ChangePassword() {
       });
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't change password.");
+      setError(e?.message || t("profile.changePasswordFailed"));
     } finally {
       setSaving(false);
     }
@@ -68,7 +70,7 @@ export default function ChangePassword() {
       className="flex-1 bg-base-100"
       edges={["left", "right", "bottom"]}
     >
-      <AppHeader back title="Password" />
+      <AppHeader back title={t("profile.password")} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -79,12 +81,11 @@ export default function ChangePassword() {
           keyboardShouldPersistTaps="handled"
         >
           <Text className="font-ui text-xs text-base-content/50 mb-6">
-            You'll stay signed in on this device. Changing your password signs
-            you out everywhere else.
+            {t("profile.passwordHint")}
           </Text>
 
           <Field
-            label="Current password"
+            label={t("profile.currentPassword")}
             value={current}
             onChangeText={setCurrent}
             secureTextEntry
@@ -92,22 +93,22 @@ export default function ChangePassword() {
           />
 
           <Field
-            label="New password"
+            label={t("profile.newPassword")}
             value={next}
             onChangeText={setNext}
             secureTextEntry
             autoCapitalize="none"
-            error={tooShort ? `At least ${MIN_LENGTH} characters.` : undefined}
-            hint={tooShort ? undefined : `At least ${MIN_LENGTH} characters.`}
+            error={tooShort ? t("profile.passwordTooShort", { count: MIN_LENGTH }) : undefined}
+            hint={tooShort ? undefined : t("profile.passwordTooShort", { count: MIN_LENGTH })}
           />
 
           <Field
-            label="Confirm new password"
+            label={t("profile.confirmPassword")}
             value={confirm}
             onChangeText={setConfirm}
             secureTextEntry
             autoCapitalize="none"
-            error={mismatch ? "These don't match." : undefined}
+            error={mismatch ? t("profile.passwordMismatch") : undefined}
           />
         </ScrollView>
 
@@ -122,16 +123,19 @@ export default function ChangePassword() {
             className="bg-primary items-center justify-center h-12 mb-3"
             android_ripple={{ color: "rgba(255,255,255,0.15)" }}
             style={{ opacity: canSave ? 1 : 0.5 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("profile.changePassword")}
+            accessibilityState={{ disabled: !canSave, busy: saving }}
           >
             {saving ? (
               <ActivityIndicator color="#FAF4E8" />
             ) : (
               <Text className="font-ui uppercase tracking-[0.14em] text-sm text-primary-content">
-                Change Password
+                {t("profile.changePassword")}
               </Text>
             )}
           </Pressable>
-          <Button label="Cancel" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.cancel")} variant="ghost" onPress={() => router.back()} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

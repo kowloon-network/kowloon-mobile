@@ -8,6 +8,7 @@
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Trans, useTranslation } from "react-i18next";
 
 import { Button } from "../../src/components/ui/Button.jsx";
 import { Eyebrow, Heading } from "../../src/components/ui/Heading.jsx";
@@ -22,30 +23,25 @@ import {
   fontName,
 } from "../../src/lib/typography.js";
 
-const SIZE_OPTIONS = FONT_SIZE_ORDER.map((v) => ({
-  value: v,
-  label: v.toUpperCase(),
-}));
-const SPACING_OPTIONS = LINE_SPACING_ORDER.map((v) => ({
-  value: v,
-  label: v,
-}));
-const MARGIN_OPTIONS = COLUMN_WIDTH_ORDER.map((v) => ({
-  value: v,
-  label: v,
-}));
-
-// Sample text — reads like an actual Kowloon post, and exercises bold +
-// italic so the preview shows all three variants of the chosen face.
-const PREVIEW_LEAD =
-  "The city was never built to hold this many stories. Every circle you draw pulls another voice into the light — ";
-const PREVIEW_ITALIC = "a neighbour, a stranger, a friend you haven't met yet.";
-const PREVIEW_MID = " What you read here, you chose. ";
-const PREVIEW_BOLD =
-  "Nothing is sorted by a machine that profits from your attention.";
+// Sample text (settings.previewText) reads like an actual Kowloon post, and
+// exercises bold + italic so the preview shows all three variants of the
+// chosen face.
 
 export default function TypographySettings() {
   const router = useRouter();
+  const { t } = useTranslation();
+  const SIZE_OPTIONS = FONT_SIZE_ORDER.map((v) => ({
+    value: v,
+    label: t(`settings.fontSizes.${v}`),
+  }));
+  const SPACING_OPTIONS = LINE_SPACING_ORDER.map((v) => ({
+    value: v,
+    label: t(`settings.lineSpacings.${v}`),
+  }));
+  const MARGIN_OPTIONS = COLUMN_WIDTH_ORDER.map((v) => ({
+    value: v,
+    label: t(`settings.columnWidths.${v}`),
+  }));
   const { typography, resolved, setTypography, flushTypography } =
     useTypography();
 
@@ -57,18 +53,17 @@ export default function TypographySettings() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right", "bottom"]}>
-      <AppHeader back title="Typography" />
+      <AppHeader back title={t("settings.typography")} />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <View className="px-6 pt-6">
           <Text className="font-ui text-base text-base-content/70 leading-6 mb-6">
-            Tune how Kowloon reads. Changes follow your account across every
-            device.
+            {t("settings.typographyIntro")}
           </Text>
         </View>
 
         {/* Live preview */}
         <View className="px-6 mb-8">
-          <Eyebrow className="mb-2">Preview</Eyebrow>
+          <Eyebrow className="mb-2">{t("settings.preview")}</Eyebrow>
           <View className="  bg-base-100 py-5">
             <Text
               style={{
@@ -79,21 +74,20 @@ export default function TypographySettings() {
                 color: "#1A1A20",
               }}
             >
-              {PREVIEW_LEAD}
-              <Text style={{ fontFamily: resolved.italicFamily }}>
-                {PREVIEW_ITALIC}
-              </Text>
-              {PREVIEW_MID}
-              <Text style={{ fontFamily: resolved.boldFamily }}>
-                {PREVIEW_BOLD}
-              </Text>
+              <Trans
+                i18nKey="settings.previewText"
+                components={{
+                  i: <Text style={{ fontFamily: resolved.italicFamily }} />,
+                  b: <Text style={{ fontFamily: resolved.boldFamily }} />,
+                }}
+              />
             </Text>
           </View>
         </View>
 
         {/* Typeface picker */}
         <View className="mb-8">
-          <Eyebrow className="px-6 mb-3">Typeface</Eyebrow>
+          <Eyebrow className="px-6 mb-3">{t("profile.typeface")}</Eyebrow>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -107,6 +101,8 @@ export default function TypographySettings() {
                   onPress={() => setTypography({ fontFamily: font.key })}
                   className="mr-3 w-40"
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active }}
                 >
                   {/* Background on an inner View so it repaints when selection
                       changes — a bg on the ripple-owning Pressable node sticks. */}
@@ -125,7 +121,7 @@ export default function TypographySettings() {
                       {font.label}
                     </Text>
                     <Text className="font-ui text-[10px] uppercase tracking-[0.16em] text-base-content/50 mt-2">
-                      {font.classification}
+                      {t(`settings.fontClass.${font.classification}`)}
                     </Text>
                   </View>
                 </Pressable>
@@ -136,7 +132,7 @@ export default function TypographySettings() {
 
         {/* Size */}
         <View className="px-6 mb-7">
-          <Eyebrow className="mb-2">Size</Eyebrow>
+          <Eyebrow className="mb-2">{t("settings.size")}</Eyebrow>
           <SegmentedControl
             options={SIZE_OPTIONS}
             value={typography.fontSize}
@@ -146,7 +142,7 @@ export default function TypographySettings() {
 
         {/* Line spacing */}
         <View className="px-6 mb-7">
-          <Eyebrow className="mb-2">Line spacing</Eyebrow>
+          <Eyebrow className="mb-2">{t("profile.lineSpacing")}</Eyebrow>
           <SegmentedControl
             options={SPACING_OPTIONS}
             value={typography.lineSpacing}
@@ -156,7 +152,7 @@ export default function TypographySettings() {
 
         {/* Margins (columnWidth) */}
         <View className="px-6 mb-8">
-          <Eyebrow className="mb-2">Margins</Eyebrow>
+          <Eyebrow className="mb-2">{t("settings.margins")}</Eyebrow>
           <SegmentedControl
             options={MARGIN_OPTIONS}
             value={typography.columnWidth}
@@ -165,7 +161,7 @@ export default function TypographySettings() {
         </View>
 
         <View className="px-6">
-          <Button label="Done" variant="ghost" onPress={handleDone} />
+          <Button label={t("common.done")} variant="ghost" onPress={handleDone} />
         </View>
       </ScrollView>
     </SafeAreaView>

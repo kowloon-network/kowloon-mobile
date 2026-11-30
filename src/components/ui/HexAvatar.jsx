@@ -42,7 +42,8 @@ export function HexAvatar({
   const points = hexPoints(size);
 
   return (
-    <View style={{ width: size, height: size }}>
+    // Decorative: callers show the circle/group name beside it.
+    <View style={{ width: size, height: size }} accessible={false} importantForAccessibility="no-hide-descendants">
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Defs>
           <ClipPath id={clipId}>

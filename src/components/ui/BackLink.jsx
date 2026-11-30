@@ -6,11 +6,14 @@
 import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
 
-export function BackLink({ label = "Back", className = "" }) {
+export function BackLink({ label, className = "" }) {
   const router = useRouter();
+  const { t } = useTranslation();
+  const text = label ?? t("common.back");
   const ink = useInk();
   return (
     <Pressable
@@ -18,12 +21,14 @@ export function BackLink({ label = "Back", className = "" }) {
       hitSlop={8}
       android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
       className={`flex-row items-center self-start ${className}`}
+      accessibilityRole="button"
+      accessibilityLabel={text}
     >
       <View className="mr-1">
         <ChevronLeft size={14} color={ink(0.65)} strokeWidth={1.75} />
       </View>
       <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/65">
-        {label}
+        {text}
       </Text>
     </Pressable>
   );

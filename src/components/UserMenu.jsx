@@ -9,6 +9,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
 import { Plus } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "./posts/Avatar.jsx";
 import { useUnreadCount } from "../lib/UnreadCountContext.js";
@@ -22,11 +23,18 @@ import {
 } from "../state/accountsSlice.js";
 
 function MenuRow({ label, onPress, destructive = false, badge }) {
+  const { t } = useTranslation();
+  const hasBadge = typeof badge === "number" && badge > 0;
   return (
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
       className="px-4 py-3.5   flex-row items-center"
+      accessibilityRole="menuitem"
+      accessibilityLabel={label}
+      accessibilityValue={
+        hasBadge ? { text: t("a11y.notificationCount", { count: badge }) } : undefined
+      }
     >
       <Text
         className={`font-ui text-sm uppercase tracking-[0.14em] flex-1 ${
@@ -35,7 +43,7 @@ function MenuRow({ label, onPress, destructive = false, badge }) {
       >
         {label}
       </Text>
-      {typeof badge === "number" && badge > 0 ? (
+      {hasBadge ? (
         <View className="bg-primary min-w-[20px] h-5 items-center justify-center px-1.5 ml-2">
           <Text className="font-ui text-[10px] font-bold text-primary-content">
             {badge > 99 ? "99+" : badge}
@@ -48,6 +56,7 @@ function MenuRow({ label, onPress, destructive = false, badge }) {
 
 export function UserMenu({ visible, onClose }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const account = useSelector(selectActiveAccount);
   const accounts = useSelector(selectAccounts);
@@ -101,19 +110,29 @@ export function UserMenu({ visible, onClose }) {
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <Pressable className="flex-1 bg-black/40" onPress={onClose}>
+      <Pressable
+        className="flex-1 bg-black/40"
+        onPress={onClose}
+        // Not a single accessible element, or screen readers can't reach the
+        // rows inside it.
+        accessible={false}
+      >
         <SafeAreaView edges={["top"]}>
           {/* Panel — anchored top-right under the masthead. The inner
               Pressable swallows taps so they don't reach the backdrop. */}
           <Pressable
             onPress={() => {}}
             className="self-end mr-3 mt-2 w-64   bg-base-100"
+            accessible={false}
+            accessibilityViewIsModal
           >
             {/* Header → own profile */}
             <Pressable
               onPress={() => go(`/user/${encodeURIComponent(account.id)}`)}
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               className="flex-row items-center p-4"
+              accessibilityRole="menuitem"
+              accessibilityLabel={t("a11y.openProfile", { name: me.name })}
             >
               <Avatar actor={me} size={44} baseUrl={account.baseUrl} />
               <View className="flex-1 ml-3">
@@ -139,6 +158,10 @@ export function UserMenu({ visible, onClose }) {
                 onPress={() => switchTo(a.id)}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                 className="flex-row items-center px-4 py-3 border-t border-base-200"
+                accessibilityRole="menuitem"
+                accessibilityLabel={t("settings.a11y.switchToAccount", {
+                  name: a.profile?.name || a.username,
+                })}
               >
                 <Avatar
                   actor={{ name: a.profile?.name || a.username, icon: a.profile?.icon }}
@@ -154,7 +177,7 @@ export function UserMenu({ visible, onClose }) {
                   </Text>
                 </View>
                 <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-primary ml-2">
-                  Switch
+                  {t("nav.switchAccount")}
                 </Text>
               </Pressable>
             ))}
@@ -162,34 +185,37 @@ export function UserMenu({ visible, onClose }) {
               onPress={addAccount}
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               className="flex-row items-center px-4 py-3 border-t border-base-200"
+              accessibilityRole="menuitem"
             >
               <View className="w-8 h-8 items-center justify-center border border-base-300">
                 <Plus size={16} color={ink(0.6)} strokeWidth={2} />
               </View>
-              <Text className="font-ui text-sm text-base-content ml-3">Add account</Text>
+              <Text className="font-ui text-sm text-base-content ml-3">
+                {t("nav.addAccount")}
+              </Text>
             </Pressable>
 
             <View className="h-2 bg-base-200" />
 
             <MenuRow
-              label="Profile"
+              label={t("nav.myProfile")}
               onPress={() => go(`/user/${encodeURIComponent(account.id)}`)}
             />
             <MenuRow
-              label="Notifications"
+              label={t("nav.notifications")}
               onPress={() => go("/notifications")}
               badge={unreadCount}
             />
-            <MenuRow label="Discover" onPress={() => go("/discover")} />
-            <MenuRow label="Search" onPress={() => go("/search")} />
-            <MenuRow label="Circles" onPress={() => go("/circles")} />
-            <MenuRow label="Groups" onPress={() => go("/groups")} />
+            <MenuRow label={t("nav.discover")} onPress={() => go("/discover")} />
+            <MenuRow label={t("nav.search")} onPress={() => go("/search")} />
+            <MenuRow label={t("nav.circles")} onPress={() => go("/circles")} />
+            <MenuRow label={t("nav.groups")} onPress={() => go("/groups")} />
             {isAdmin ? (
-              <MenuRow label="Server Admin" onPress={() => go("/admin")} />
+              <MenuRow label={t("nav.serverAdmin")} onPress={() => go("/admin")} />
             ) : null}
-            <MenuRow label="Settings" onPress={() => go("/settings")} />
+            <MenuRow label={t("nav.settings")} onPress={() => go("/settings")} />
             <MenuRow
-              label="Log out"
+              label={t("nav.logout")}
               destructive
               onPress={handleSignOut}
             />

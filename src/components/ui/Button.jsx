@@ -36,6 +36,8 @@ export function Button({
   disabled = false,
   loading = false,
   className = "",
+  // Any accessibility* props (role, label, hint, state) override the defaults below.
+  ...rest
 }) {
   const isDisabled = disabled || loading;
   const contentColor = useContentColor(variant);
@@ -70,6 +72,10 @@ export function Button({
     <Pressable
       onPress={isDisabled ? undefined : onPress}
       className={`${bg} ${sizePad} ${className}`}
+      accessibilityRole="button"
+      accessibilityLabel={typeof label === "string" ? label : undefined}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      {...rest}
       android_ripple={{ color: "rgba(0,0,0,0.08)" }}
     >
       <View className="flex-row items-center justify-center">

@@ -12,6 +12,7 @@ import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
 
@@ -24,6 +25,7 @@ export function AppHeader({
   transparent = false, // float over a hero (e.g. Discover): no bg, white content
 }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const ink = useInk();
   const iconColor = transparent ? "#FFFFFF" : ink(0.85);
   return (
@@ -43,6 +45,8 @@ export function AppHeader({
             hitSlop={8}
             android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
             className="mr-3"
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
           >
             <ChevronLeft size={26} color={iconColor} strokeWidth={1.75} />
           </Pressable>
@@ -54,6 +58,7 @@ export function AppHeader({
               transparent ? "text-white" : "text-base-content"
             }`}
             numberOfLines={1}
+            accessibilityRole="header"
           >
             {title}
           </Text>
@@ -75,6 +80,8 @@ export function HeaderButton({ label, icon, onPress }) {
       hitSlop={6}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
       className="flex-row items-center   px-3 py-1.5"
+      accessibilityRole="button"
+      accessibilityLabel={typeof label === "string" ? label : undefined}
     >
       {icon || null}
       <Text

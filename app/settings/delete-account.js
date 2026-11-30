@@ -20,6 +20,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../../src/components/ui/Button.jsx";
 import { Field } from "../../src/components/ui/Field.jsx";
@@ -33,6 +34,7 @@ import {
 
 export default function DeleteAccount() {
   const router = useRouter();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const client = useActiveClient();
   const activeId = useSelector(selectActiveId);
@@ -55,7 +57,7 @@ export default function DeleteAccount() {
       await dispatch(signOutAccount(activeId));
       router.replace(willHaveAccounts ? "/feed" : "/welcome");
     } catch (e) {
-      setError(e?.message || "Couldn't delete your account.");
+      setError(e?.message || t("profile.deleteFailed"));
       setSaving(false);
     }
   }
@@ -65,7 +67,7 @@ export default function DeleteAccount() {
       className="flex-1 bg-base-100"
       edges={["left", "right", "bottom"]}
     >
-      <AppHeader back title="Delete Account" />
+      <AppHeader back title={t("settings.deleteAccount")} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -76,16 +78,14 @@ export default function DeleteAccount() {
           keyboardShouldPersistTaps="handled"
         >
           <Text className="font-ui text-sm text-error mb-2">
-            This permanently deletes your account.
+            {t("settings.deleteWarning")}
           </Text>
           <Text className="font-ui text-xs text-base-content/50 mb-6">
-            Your posts, replies, reactions, bookmarks, and uploaded files are
-            removed. Any Group you own is reassigned to a server admin rather
-            than left ownerless. This cannot be undone.
+            {t("settings.deleteDetail")}
           </Text>
 
           <Field
-            label="Confirm your password"
+            label={t("settings.confirmYourPassword")}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -104,16 +104,19 @@ export default function DeleteAccount() {
             className="bg-error items-center justify-center h-12 mb-3"
             android_ripple={{ color: "rgba(255,255,255,0.15)" }}
             style={{ opacity: canDelete ? 1 : 0.5 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("settings.deleteMyAccount")}
+            accessibilityState={{ disabled: !canDelete, busy: saving }}
           >
             {saving ? (
               <ActivityIndicator color="#FAF4E8" />
             ) : (
               <Text className="font-ui uppercase tracking-[0.14em] text-sm text-error-content">
-                Delete My Account
+                {t("settings.deleteMyAccount")}
               </Text>
             )}
           </Pressable>
-          <Button label="Cancel" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.cancel")} variant="ghost" onPress={() => router.back()} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

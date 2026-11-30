@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../../src/components/ui/Button.jsx";
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
@@ -26,6 +27,7 @@ const dateFmt = (d) =>
 
 export default function DownloadData() {
   const router = useRouter();
+  const { t } = useTranslation();
   const client = useActiveClient();
 
   const [exp, setExp] = useState(undefined); // undefined = loading, null = none
@@ -54,7 +56,7 @@ export default function DownloadData() {
     try {
       setExp(await client.auth.requestDataExport());
     } catch (e) {
-      setError(e?.message || "Couldn't start the download.");
+      setError(e?.message || t("profile.dataExportStartFailed"));
     } finally {
       setBusy(false);
     }
@@ -68,28 +70,27 @@ export default function DownloadData() {
       setExp(fresh);
       if (fresh?.downloadUrl) await Linking.openURL(fresh.downloadUrl);
     } catch (e) {
-      setError(e?.message || "Couldn't open the download.");
+      setError(e?.message || t("profile.dataExportOpenFailed"));
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right", "bottom"]}>
-      <AppHeader back title="Your Data" />
+      <AppHeader back title={t("settings.yourData")} />
       <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
         <Text className="font-ui text-base text-base-content/80 leading-6 mb-6">
-          Get a copy of everything you've made here, as a zip file: your profile, posts,
-          replies, circles, bookmarks, reactions and every photo, video and file you
-          uploaded. Your posts come as a page you can read in any browser. It can take a
-          few minutes; we'll email you when it's ready.
+          {t("profile.dataExportBody")}
         </Text>
 
-        {exp === undefined ? <ActivityIndicator /> : null}
+        {exp === undefined ? <ActivityIndicator accessibilityLabel={t("common.loading")} /> : null}
 
         {building ? (
-          <View className="flex-row items-center mb-4">
+          <View className="flex-row items-center mb-4" accessibilityLiveRegion="polite">
             <ActivityIndicator />
             <Text className="font-ui text-sm text-base-content/60 ml-3">
-              Preparing your copy{exp.stage ? `: ${exp.stage}` : "…"}
+              {exp.stage
+                ? t("profile.dataExportBuildingStage", { stage: exp.stage })
+                : t("profile.dataExportBuilding")}
             </Text>
           </View>
         ) : null}
@@ -97,17 +98,24 @@ export default function DownloadData() {
         {exp?.status === "done" ? (
           <View className="bg-base-200 px-4 py-3 mb-4" style={{ borderLeftWidth: 4 }}>
             <Text className="font-ui text-base text-base-content">
-              Ready{exp.sizeBytes ? ` (${formatSize(exp.sizeBytes)})` : ""}
+              {exp.sizeBytes
+                ? t("settings.dataReadySize", { size: formatSize(exp.sizeBytes) })
+                : t("settings.dataReady")}
             </Text>
             <Text className="font-ui text-xs text-base-content/60 mt-1">
-              Made {dateFmt(exp.readyAt)}. Available until {dateFmt(exp.expiresAt)}.
+              {t("profile.dataExportReady", {
+                made: dateFmt(exp.readyAt),
+                until: dateFmt(exp.expiresAt),
+              })}
             </Text>
           </View>
         ) : null}
 
         {exp?.status === "failed" ? (
           <Text className="font-ui text-sm text-error mb-4">
-            The last copy couldn't be made.{exp.error ? ` (${exp.error})` : ""}
+            {exp.error
+              ? t("profile.dataExportFailedDetail", { error: exp.error })
+              : t("profile.dataExportFailed")}
           </Text>
         ) : null}
       </ScrollView>
@@ -119,9 +127,10 @@ export default function DownloadData() {
             onPress={download}
             className="bg-primary items-center justify-center h-12 mb-3"
             android_ripple={{ color: "rgba(255,255,255,0.15)" }}
+            accessibilityRole="button"
           >
             <Text className="font-ui uppercase tracking-[0.14em] text-sm text-primary-content">
-              Download
+              {t("profile.dataExportDownload")}
             </Text>
           </Pressable>
         ) : null}
@@ -131,6 +140,11 @@ export default function DownloadData() {
             disabled={busy}
             className={`${exp?.status === "done" ? "border border-base-content/30" : "bg-primary"} items-center justify-center h-12 mb-3`}
             style={{ opacity: busy ? 0.5 : 1 }}
+            accessibilityRole="button"
+            accessibilityLabel={
+              exp?.status === "done" ? t("profile.dataExportAgain") : t("profile.dataExportStart")
+            }
+            accessibilityState={{ disabled: busy, busy }}
           >
             {busy ? (
               <ActivityIndicator />
@@ -138,12 +152,12 @@ export default function DownloadData() {
               <Text
                 className={`font-ui uppercase tracking-[0.14em] text-sm ${exp?.status === "done" ? "text-base-content" : "text-primary-content"}`}
               >
-                {exp?.status === "done" ? "Make a New Copy" : "Prepare My Download"}
+                {exp?.status === "done" ? t("profile.dataExportAgain") : t("profile.dataExportStart")}
               </Text>
             )}
           </Pressable>
         ) : null}
-        <Button label="Done" variant="ghost" onPress={() => router.back()} />
+        <Button label={t("common.done")} variant="ghost" onPress={() => router.back()} />
       </View>
     </SafeAreaView>
   );

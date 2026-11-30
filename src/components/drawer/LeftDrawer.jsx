@@ -23,6 +23,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   ChevronDown,
   ChevronRight,
@@ -44,7 +45,10 @@ const DRAWER_WIDTH_PCT = 0.85;
 
 function SectionHeader({ children }) {
   return (
-    <Text className="font-ui text-2xl text-base-content leading-none mb-3">
+    <Text
+      className="font-ui text-2xl text-base-content leading-none mb-3"
+      accessibilityRole="header"
+    >
       {children}
     </Text>
   );
@@ -142,6 +146,7 @@ function ServerInfoSection({ client }) {
 // ── SearchBar ────────────────────────────────────────────────────────────────
 
 function SearchBar({ onNavigate }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const ink = useInk();
 
@@ -160,7 +165,8 @@ function SearchBar({ onNavigate }) {
           value={query}
           onChangeText={setQuery}
           onSubmitEditing={handleSubmit}
-          placeholder="Search this server…"
+          placeholder={t("sidebar.searchServer")}
+          accessibilityLabel={t("a11y.searchServer")}
           placeholderTextColor={ink(0.35)}
           returnKeyType="search"
           autoCapitalize="none"
@@ -168,7 +174,12 @@ function SearchBar({ onNavigate }) {
           className="flex-1 font-ui text-sm text-base-content py-2.5 ml-2"
         />
         {query.length > 0 ? (
-          <Pressable onPress={() => setQuery("")} hitSlop={8}>
+          <Pressable
+            onPress={() => setQuery("")}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.clearSearch")}
+          >
             <X size={15} color={ink(0.4)} strokeWidth={1.75} />
           </Pressable>
         ) : null}
@@ -182,6 +193,7 @@ function SearchBar({ onNavigate }) {
 // Tapping the page title navigates; tapping the chevron toggles the children.
 
 function PagesMenuSection({ client, onNavigate }) {
+  const { t } = useTranslation();
   const [pages, setPages] = useState([]);
   const [expanded, setExpanded] = useState(new Set());
   const ink = useInk();
@@ -220,7 +232,7 @@ function PagesMenuSection({ client, onNavigate }) {
 
   return (
     <View className="  pb-5 mb-5">
-      <SectionHeader>Pages</SectionHeader>
+      <SectionHeader>{t("sidebar.pages")}</SectionHeader>
       {pages.map((page) => {
         const hasChildren = page.children?.length > 0;
         const isOpen = expanded.has(page.id);
@@ -237,6 +249,7 @@ function PagesMenuSection({ client, onNavigate }) {
                 }
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                 className="flex-1 mr-2"
+                accessibilityRole="link"
               >
                 <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/80">
                   {page.title || page.name}
@@ -247,6 +260,11 @@ function PagesMenuSection({ client, onNavigate }) {
                 <Pressable
                   onPress={() => toggle(page.id)}
                   hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(isOpen ? "a11y.collapse" : "a11y.expand", {
+                    name: page.title || page.name,
+                  })}
+                  accessibilityState={{ expanded: isOpen }}
                   android_ripple={{
                     color: "rgba(0,0,0,0.06)",
                     borderless: true,
@@ -281,6 +299,7 @@ function PagesMenuSection({ client, onNavigate }) {
                     }
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                     className="py-1.5 pl-3"
+                    accessibilityRole="link"
                   >
                     <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/65">
                       {child.title || child.name}
@@ -302,6 +321,7 @@ function PagesMenuSection({ client, onNavigate }) {
 // browser, same mechanism personal bookmarks use (TreeNode.jsx).
 
 function BookmarksMenuSection({ client }) {
+  const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [expanded, setExpanded] = useState(new Set());
   const ink = useInk();
@@ -345,7 +365,7 @@ function BookmarksMenuSection({ client }) {
 
   return (
     <View className="  pb-5 mb-5">
-      <SectionHeader>Bookmarks</SectionHeader>
+      <SectionHeader>{t("sidebar.bookmarks")}</SectionHeader>
       {items.map((item) => {
         const hasChildren = item.children?.length > 0;
         const isOpen = expanded.has(item.id);
@@ -358,6 +378,8 @@ function BookmarksMenuSection({ client }) {
                 onPress={() => (isFolder ? toggle(item.id) : open(item.href))}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                 className="flex-1 mr-2"
+                accessibilityRole={isFolder ? "button" : "link"}
+                accessibilityState={isFolder ? { expanded: isOpen } : undefined}
               >
                 <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/80">
                   {item.title}
@@ -367,6 +389,11 @@ function BookmarksMenuSection({ client }) {
                 <Pressable
                   onPress={() => toggle(item.id)}
                   hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(isOpen ? "a11y.collapse" : "a11y.expand", {
+                    name: item.title,
+                  })}
+                  accessibilityState={{ expanded: isOpen }}
                   android_ripple={{
                     color: "rgba(0,0,0,0.06)",
                     borderless: true,
@@ -397,6 +424,7 @@ function BookmarksMenuSection({ client }) {
                     onPress={() => open(child.href)}
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                     className="py-1.5 pl-3"
+                    accessibilityRole="link"
                   >
                     <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/65">
                       {child.title}
@@ -421,6 +449,7 @@ function ItemAvatar({ item, baseUrl }) {
     return (
       <Image
         source={{ uri: icon }}
+        accessible={false}
         style={{ width: 36, height: 36 }}
         className="  bg-base-200"
         onError={() => setFailed(true)}
@@ -451,6 +480,7 @@ function MoreLink({ label, onPress }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
       className="mt-2 mb-1"
+      accessibilityRole="link"
     >
       <Text className="font-ui text-[11px] uppercase tracking-[0.18em] text-primary">
         {label}
@@ -460,6 +490,7 @@ function MoreLink({ label, onPress }) {
 }
 
 function DiscoverSection({ client, onNavigate }) {
+  const { t } = useTranslation();
   const [circles, setCircles] = useState([]);
   const [groups, setGroups] = useState([]);
   const baseUrl = client?.http?.baseUrl;
@@ -488,11 +519,11 @@ function DiscoverSection({ client, onNavigate }) {
 
   return (
     <View className="pb-2">
-      <SectionHeader>Discover</SectionHeader>
+      <SectionHeader>{t("sidebar.discover")}</SectionHeader>
 
       {circles.length > 0 ? (
         <View className="mb-5">
-          <SubHeading>Circles</SubHeading>
+          <SubHeading>{t("sidebar.circles")}</SubHeading>
           {circles.map((circle) => (
             <Pressable
               key={circle.id}
@@ -501,6 +532,7 @@ function DiscoverSection({ client, onNavigate }) {
               }
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               className="flex-row items-start py-3  "
+              accessibilityRole="link"
             >
               <ItemAvatar item={circle} baseUrl={baseUrl} />
               <View className="flex-1 ml-3 min-w-0">
@@ -512,7 +544,7 @@ function DiscoverSection({ client, onNavigate }) {
                 </Text>
                 {circle.memberCount > 0 ? (
                   <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55 mt-0.5">
-                    {circle.memberCount} members
+                    {t("sidebar.memberCount", { count: circle.memberCount })}
                   </Text>
                 ) : null}
                 {circle.summary ? (
@@ -526,13 +558,13 @@ function DiscoverSection({ client, onNavigate }) {
               </View>
             </Pressable>
           ))}
-          <MoreLink label="More Circles…" onPress={() => onNavigate("/browse-circles")} />
+          <MoreLink label={t("sidebar.moreCircles")} onPress={() => onNavigate("/browse-circles")} />
         </View>
       ) : null}
 
       {groups.length > 0 ? (
         <View>
-          <SubHeading>Groups</SubHeading>
+          <SubHeading>{t("sidebar.groups")}</SubHeading>
           {/* Dedupe by id — the source can list the same group twice, which
               collides React keys. */}
           {Array.from(new Map(groups.map((g) => [g.id, g])).values()).map((group) => (
@@ -543,6 +575,7 @@ function DiscoverSection({ client, onNavigate }) {
               }
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               className="flex-row items-start py-3  "
+              accessibilityRole="link"
             >
               <ItemAvatar item={group} baseUrl={baseUrl} />
               <View className="flex-1 ml-3 min-w-0">
@@ -553,12 +586,12 @@ function DiscoverSection({ client, onNavigate }) {
                   {group.name}
                 </Text>
                 <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55 mt-0.5">
-                  {(group.memberCount || 0).toLocaleString()} members
+                  {t("sidebar.memberCount", { count: group.memberCount || 0 })}
                 </Text>
               </View>
             </Pressable>
           ))}
-          <MoreLink label="More Groups…" onPress={() => onNavigate("/groups?tab=browse")} />
+          <MoreLink label={t("sidebar.moreGroups")} onPress={() => onNavigate("/groups?tab=browse")} />
         </View>
       ) : null}
     </View>
@@ -571,6 +604,7 @@ function DiscoverSection({ client, onNavigate }) {
 // left column (#tablet-layout). `onNavigate` lets the drawer close-then-navigate
 // while the tablet column just navigates.
 export function SidebarBody({ client, onNavigate }) {
+  const { t } = useTranslation();
   const isAdmin = useIsStaff(); // admins and moderators
   const ink = useInk();
   return (
@@ -585,10 +619,11 @@ export function SidebarBody({ client, onNavigate }) {
           onPress={() => onNavigate("/admin")}
           android_ripple={{ color: "rgba(0,0,0,0.05)" }}
           className="flex-row items-center mt-4 pt-4 border-t border-base-200"
+          accessibilityRole="link"
         >
           <Shield size={18} color={ink(0.7)} strokeWidth={1.75} />
           <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content ml-2.5">
-            Server Admin
+            {t("nav.serverAdmin")}
           </Text>
         </Pressable>
       ) : null}
@@ -597,6 +632,7 @@ export function SidebarBody({ client, onNavigate }) {
 }
 
 export function LeftDrawer({ visible, onClose }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
@@ -646,6 +682,7 @@ export function LeftDrawer({ visible, onClose }) {
           edges={["left", "bottom"]}
           style={{ width: panelWidth }}
           className="bg-base-100  "
+          accessibilityViewIsModal
         >
           {/* Header — white, with the server icon + title (matching the app top
               bar's size/formatting, in black). paddingTop fills the status-bar
@@ -668,13 +705,16 @@ export function LeftDrawer({ visible, onClose }) {
             <Text
               className="font-ui text-xl tracking-tight text-base-content flex-1"
               numberOfLines={1}
+              accessibilityRole="header"
             >
-              {account?.serverName || account?.server || "Menu"}
+              {account?.serverName || account?.server || t("common.menu")}
             </Text>
             <Pressable
               onPress={onClose}
               hitSlop={8}
               android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
+              accessibilityRole="button"
+              accessibilityLabel={t("a11y.closeMenu")}
             >
               <X size={20} color={ink(0.7)} strokeWidth={1.75} />
             </Pressable>
@@ -684,7 +724,12 @@ export function LeftDrawer({ visible, onClose }) {
         </SafeAreaView>
 
         {/* Backdrop */}
-        <Pressable onPress={onClose} className="flex-1 bg-black/40" />
+        <Pressable
+          onPress={onClose}
+          className="flex-1 bg-black/40"
+          accessibilityRole="button"
+          accessibilityLabel={t("a11y.closeMenu")}
+        />
       </View>
     </Modal>
   );

@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 import * as ImagePicker from "expo-image-picker";
 
 import { Avatar } from "../../src/components/posts/Avatar.jsx";
@@ -51,6 +52,7 @@ const INPUT_CLASS =
 
 export default function ProfileSettings() {
   const router = useRouter();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
@@ -132,7 +134,7 @@ export default function ProfileSettings() {
         mimeType: asset.mimeType || "image/jpeg",
       });
     } catch (e) {
-      setError(e?.message || "Couldn't open the photo library.");
+      setError(e?.message || t("profile.photoLibraryFailed"));
     }
   }
 
@@ -152,7 +154,7 @@ export default function ProfileSettings() {
         mimeType: asset.mimeType || "image/jpeg",
       });
     } catch (e) {
-      setError(e?.message || "Couldn't open the photo library.");
+      setError(e?.message || t("profile.photoLibraryFailed"));
     }
   }
 
@@ -246,7 +248,7 @@ export default function ProfileSettings() {
 
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't save profile.");
+      setError(e?.message || t("profile.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -259,7 +261,7 @@ export default function ProfileSettings() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right", "bottom"]}>
-      <AppHeader back title="Edit Profile" />
+      <AppHeader back title={t("profile.editTitle")} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -270,23 +272,24 @@ export default function ProfileSettings() {
         >
           <View className="px-6 pt-6">
             {/* Avatar */}
-            <Field label="Avatar">
+            <Field label={t("profile.avatar")}>
               <View className="flex-row items-center gap-4">
                 <Avatar actor={avatarActor} size={72} baseUrl={account?.baseUrl} />
                 <Pressable
                   onPress={pickAvatar}
                   className="  px-4 py-2"
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                  accessibilityRole="button"
                 >
                   <Text className="font-ui text-xs uppercase tracking-widest text-base-content">
-                    Change photo
+                    {t("profile.changePhoto")}
                   </Text>
                 </Pressable>
               </View>
             </Field>
 
             {/* Cover image */}
-            <Field label="Cover image">
+            <Field label={t("profile.coverImage")}>
               {(() => {
                 const src =
                   featuredPick?.uri ||
@@ -298,14 +301,17 @@ export default function ProfileSettings() {
                       style={{ width: "100%", aspectRatio: 3 }}
                       className="  bg-base-200"
                       resizeMode="cover"
+                      accessible={false}
                     />
                     <Pressable
                       onPress={pickFeatured}
                       className="  px-4 py-2 mt-2 self-start"
                       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("profile.a11y.changeCover")}
                     >
                       <Text className="font-ui text-xs uppercase tracking-widest text-base-content">
-                        Change cover
+                        {t("profile.changeCover")}
                       </Text>
                     </Pressable>
                   </View>
@@ -315,9 +321,10 @@ export default function ProfileSettings() {
                     className="  bg-field items-center justify-center"
                     style={{ width: "100%", aspectRatio: 3 }}
                     android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                    accessibilityRole="button"
                   >
                     <Text className="font-ui text-xs uppercase tracking-widest text-base-content/55">
-                      + Add cover image
+                      {t("profile.addCover")}
                     </Text>
                   </Pressable>
                 );
@@ -325,24 +332,26 @@ export default function ProfileSettings() {
             </Field>
 
             {/* Display name */}
-            <Field label="Display name">
+            <Field label={t("profile.displayName")}>
               <TextInput
                 className={INPUT_CLASS}
                 value={displayName}
                 onChangeText={(v) => { touched.current = true; setDisplayName(v); }}
-                placeholder="Your name"
+                placeholder={t("profile.displayNamePlaceholder")}
+                accessibilityLabel={t("profile.displayName")}
                 placeholderTextColor={ink(0.35)}
                 autoCorrect={false}
               />
             </Field>
 
             {/* Bio */}
-            <Field label="Bio">
+            <Field label={t("profile.bio")}>
               <TextInput
                 className={INPUT_CLASS}
                 value={bio}
                 onChangeText={(v) => { touched.current = true; setBio(v); }}
-                placeholder="A little about yourself…"
+                placeholder={t("profile.bioPlaceholder")}
+                accessibilityLabel={t("profile.bio")}
                 placeholderTextColor={ink(0.35)}
                 multiline
                 numberOfLines={3}
@@ -351,24 +360,25 @@ export default function ProfileSettings() {
             </Field>
 
             {/* Pronouns */}
-            <Field label="Pronouns">
+            <Field label={t("profile.pronouns")}>
               <TextInput
                 className={INPUT_CLASS}
                 value={pronouns}
                 onChangeText={(v) => { touched.current = true; setPronouns(v); }}
-                placeholder="e.g. they/them"
+                placeholder={t("profile.pronounsPlaceholder")}
+                accessibilityLabel={t("profile.pronouns")}
                 placeholderTextColor={ink(0.35)}
                 autoCorrect={false}
               />
             </Field>
 
             {/* Location */}
-            <Field label="Location">
+            <Field label={t("profile.location")}>
               <LocationField value={location} onChange={(v) => { touched.current = true; setLocation(v); }} />
             </Field>
 
             {/* URLs */}
-            <Field label={`Links (${urls.length}/3)`}>
+            <Field label={t("profile.linksCount", { n: urls.length, max: 3 })}>
               {urls.map((url) => (
                 <View
                   key={url}
@@ -380,7 +390,12 @@ export default function ProfileSettings() {
                   >
                     {url}
                   </Text>
-                  <Pressable onPress={() => removeUrl(url)} hitSlop={8}>
+                  <Pressable
+                    onPress={() => removeUrl(url)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("profile.a11y.removeLink", { url })}
+                  >
                     <Text className="font-ui text-base text-base-content/40 pl-3">
                       ×
                     </Text>
@@ -394,7 +409,8 @@ export default function ProfileSettings() {
                     value={urlInput}
                     onChangeText={(v) => { touched.current = true; setUrlInput(v); }}
                     onSubmitEditing={addUrl}
-                    placeholder="https://example.com"
+                    placeholder={t("profile.linkPlaceholderExample")}
+                    accessibilityLabel={t("profile.a11y.newLink")}
                     placeholderTextColor={ink(0.35)}
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -405,6 +421,8 @@ export default function ProfileSettings() {
                     onPress={addUrl}
                     className="  px-3 items-center justify-center"
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("profile.a11y.addLink")}
                   >
                     <Text className="font-ui text-xl text-base-content leading-none">
                       +
@@ -419,13 +437,16 @@ export default function ProfileSettings() {
               onPress={() => router.push("/settings/preferences")}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
               className="mt-4 py-4 flex-row items-center justify-between border-t border-base-200"
+              accessibilityRole="button"
+              accessibilityLabel={t("settings.preferences")}
+              accessibilityHint={t("settings.preferencesHint")}
             >
               <View className="flex-1 pr-3">
                 <Text className="font-ui text-base text-base-content">
-                  Preferences
+                  {t("settings.preferences")}
                 </Text>
                 <Text className="font-ui text-xs text-base-content/50 mt-0.5">
-                  Composing, feed, notifications, time zone
+                  {t("settings.preferencesHint")}
                 </Text>
               </View>
               <Text className="font-ui text-lg text-base-content/40">›</Text>
@@ -444,16 +465,19 @@ export default function ProfileSettings() {
             className="bg-primary items-center justify-center h-12 mb-3"
             android_ripple={{ color: "rgba(255,255,255,0.15)" }}
             style={{ opacity: saving ? 0.5 : 1 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.save")}
+            accessibilityState={{ disabled: saving, busy: saving }}
           >
             {saving ? (
               <ActivityIndicator color="#FAF4E8" />
             ) : (
               <Text className="font-ui uppercase tracking-[0.14em] text-sm text-primary-content">
-                Save
+                {t("common.save")}
               </Text>
             )}
           </Pressable>
-          <Button label="Cancel" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.cancel")} variant="ghost" onPress={() => router.back()} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

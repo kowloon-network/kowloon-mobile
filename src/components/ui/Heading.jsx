@@ -10,6 +10,7 @@ export function Heading({ children, className = "", ...props }) {
   return (
     <Text
       className={`font-ui text-base-content ${className}`}
+      accessibilityRole="header"
       {...props}
     >
       {children}

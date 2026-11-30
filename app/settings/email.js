@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../../src/components/ui/Button.jsx";
 import { Field } from "../../src/components/ui/Field.jsx";
@@ -27,6 +28,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ChangeEmail() {
   const router = useRouter();
+  const { t } = useTranslation();
   const client = useActiveClient();
   const me = client?.auth?.getUser?.() || null;
 
@@ -58,7 +60,7 @@ export default function ChangeEmail() {
       setDone(res);
       setPassword("");
     } catch (e) {
-      setError(e?.message || "Couldn't change your email.");
+      setError(e?.message || t("profile.changeEmailFailed"));
     } finally {
       setSaving(false);
     }
@@ -66,7 +68,7 @@ export default function ChangeEmail() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right", "bottom"]}>
-      <AppHeader back title="Email" />
+      <AppHeader back title={t("profile.email")} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -79,28 +81,28 @@ export default function ChangeEmail() {
           {done ? (
             <Text className="font-ui text-base text-base-content/80 leading-6">
               {done.verificationSent
-                ? `Your email is now ${done.email}. We sent a link there to confirm it.`
-                : `Your email is now ${done.email}, but the confirmation email couldn't be sent. Ask your server's admin to check its email settings.`}
+                ? t("settings.emailNowIs", { email: done.email })
+                : t("settings.emailNowIsNoMail", { email: done.email })}
             </Text>
           ) : (
             <>
               <Text className="font-ui text-xs text-base-content/50 mb-6">
-                Only you and your server's admins can see this. Password resets are sent here.
+                {t("profile.emailHint")}
               </Text>
               {me?.email ? (
                 <View className="mb-5">
                   <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-1">
-                    Current email
+                    {t("profile.currentEmail")}
                   </Text>
                   <Text className="font-ui text-base text-base-content">{me.email}</Text>
                   {me.emailVerified === false ? (
                     <>
                       <Text className="font-ui text-xs text-base-content/50 mt-1">
                         {resend === "sent"
-                          ? "Sent. Check your inbox (and spam) for the new link."
+                          ? t("settings.verificationResent")
                           : resend === "failed"
-                          ? "Couldn't send it. Check your connection and try again."
-                          : "Not verified yet. Check your inbox for the link."}
+                          ? t("settings.verificationResendFailed")
+                          : t("profile.emailUnverified")}
                       </Text>
                       {resend !== "sent" ? (
                         <Pressable
@@ -111,7 +113,7 @@ export default function ChangeEmail() {
                           accessibilityRole="button"
                         >
                           <Text className="font-ui text-sm text-primary">
-                            {resend === "sending" ? "Sending..." : "Send the link again"}
+                            {resend === "sending" ? t("settings.sendingLink") : t("settings.resendLink")}
                           </Text>
                         </Pressable>
                       ) : null}
@@ -120,14 +122,14 @@ export default function ChangeEmail() {
                 </View>
               ) : null}
               <Field
-                label="New email"
+                label={t("profile.newEmail")}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
               />
               <Field
-                label="Current password"
+                label={t("profile.currentPassword")}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
@@ -140,7 +142,7 @@ export default function ChangeEmail() {
         <View className="px-6 pt-3 pb-2 bg-base-100">
           {error ? <Text className="font-ui text-sm text-error mb-3">{error}</Text> : null}
           {done ? (
-            <Button label="Done" onPress={() => router.back()} />
+            <Button label={t("common.done")} onPress={() => router.back()} />
           ) : (
             <>
               <Pressable
@@ -149,16 +151,19 @@ export default function ChangeEmail() {
                 className="bg-primary items-center justify-center h-12 mb-3"
                 android_ripple={{ color: "rgba(255,255,255,0.15)" }}
                 style={{ opacity: canSave ? 1 : 0.5 }}
+                accessibilityRole="button"
+                accessibilityLabel={t("profile.changeEmail")}
+                accessibilityState={{ disabled: !canSave, busy: saving }}
               >
                 {saving ? (
                   <ActivityIndicator color="#FAF4E8" />
                 ) : (
                   <Text className="font-ui uppercase tracking-[0.14em] text-sm text-primary-content">
-                    Change Email
+                    {t("profile.changeEmail")}
                   </Text>
                 )}
               </Pressable>
-              <Button label="Cancel" variant="ghost" onPress={() => router.back()} />
+              <Button label={t("common.cancel")} variant="ghost" onPress={() => router.back()} />
             </>
           )}
         </View>

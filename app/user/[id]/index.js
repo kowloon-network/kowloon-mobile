@@ -20,6 +20,7 @@ import {
 import { openExternalUrl } from "../../../src/lib/parseKowloonUrl.js";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link, MapPin } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../../../src/components/posts/Avatar.jsx";
 import { AppHeader, HeaderButton } from "../../../src/components/nav/AppHeader.jsx";
@@ -39,17 +40,15 @@ import { resolveImageUrl } from "../../../src/lib/resolveImageUrl.js";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useInk } from "../../../src/lib/useInk.js";
 
-const TABS = [
-  { key: "posts", label: "Posts" },
-  { key: "circles", label: "Circles" },
-  { key: "bookmarks", label: "Bookmarks" },
-];
+const TABS = ["posts", "circles", "bookmarks"];
 
 function TabButton({ label, active, onPress }) {
   return (
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
       className={`flex-1 py-3 items-center ${
         active ? "  -mb-[2px]" : ""
       }`}
@@ -67,6 +66,7 @@ function TabButton({ label, active, onPress }) {
 
 export default function UserProfile() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
@@ -114,13 +114,13 @@ export default function UserProfile() {
         // Bookmarks load lazily inside BookmarkTree; pull-to-refresh
         // (below) tells the tree to reload the root level separately.
       } catch (e) {
-        setError(e?.message || "Couldn't load this profile.");
+        setError(e?.message || t("profile.loadFailed"));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, userId]
+    [client, userId, t]
   );
 
   useFocusEffect(
@@ -147,7 +147,7 @@ export default function UserProfile() {
   const topHeader = (
     <AppHeader
       back
-      title="Profile"
+      title={t("profile.screenTitle")}
       right={
         <View className="flex-row items-center" style={{ gap: 8 }}>
           {urls.length > 0 ? (
@@ -156,13 +156,15 @@ export default function UserProfile() {
               hitSlop={8}
               android_ripple={{ color: "rgba(255,255,255,0.18)", borderless: true }}
               className="  w-9 h-9 items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel={t("profile.a11y.showLinks")}
             >
               <Link size={16} color="#FFFFFF" strokeWidth={1.9} />
             </Pressable>
           ) : null}
           {isSelf ? (
             <HeaderButton
-              label="Edit"
+              label={t("common.edit")}
               onPress={() => router.push("/settings/profile")}
             />
           ) : null}
@@ -180,6 +182,7 @@ export default function UserProfile() {
             style={{ width: "100%", aspectRatio: 3 }}
             className="bg-base-200"
             resizeMode="cover"
+            accessible={false}
           />
         ) : null}
         <View className="px-5 pt-2 pb-5  ">
@@ -189,6 +192,7 @@ export default function UserProfile() {
               <Text
                 className="font-ui text-2xl text-base-content leading-tight"
                 numberOfLines={1}
+                accessibilityRole="header"
               >
                 {name}
               </Text>
@@ -242,13 +246,13 @@ export default function UserProfile() {
         ) : null}
 
         {/* Tabs */}
-        <View className="flex-row  ">
-          {TABS.map((t) => (
+        <View className="flex-row  " accessibilityRole="tablist">
+          {TABS.map((key) => (
             <TabButton
-              key={t.key}
-              label={t.label}
-              active={tab === t.key}
-              onPress={() => setTab(t.key)}
+              key={key}
+              label={t(`profile.tabs.${key}`)}
+              active={tab === key}
+              onPress={() => setTab(key)}
             />
           ))}
         </View>
@@ -265,10 +269,8 @@ export default function UserProfile() {
         data: posts,
         keyExtractor: (p) => p.id,
         renderItem: ({ item }) => <PostCard post={item} />,
-        emptyTitle: "No posts yet.",
-        emptyBody: isSelf
-          ? "Anything you post lands here."
-          : "When this person posts something, you'll see it here.",
+        emptyTitle: t("profile.noPosts"),
+        emptyBody: isSelf ? t("profile.noPostsSelf") : t("profile.noPostsOther"),
       };
     }
     return {
@@ -284,10 +286,10 @@ export default function UserProfile() {
           }
         />
       ),
-      emptyTitle: isSelf ? "No circles yet." : "Private.",
+      emptyTitle: isSelf ? t("profile.noCirclesSelf") : t("profile.circlesPrivate"),
       emptyBody: isSelf
-        ? "Circles you create show up here."
-        : "Someone's circles are visible only to themselves.",
+        ? t("profile.noCirclesSelfBody")
+        : t("profile.circlesPrivateBody"),
     };
   })();
 
@@ -317,7 +319,7 @@ export default function UserProfile() {
           <Text className="font-ui text-base text-error text-center mb-4">
             {error}
           </Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       </SafeAreaView>
     );
@@ -339,18 +341,20 @@ export default function UserProfile() {
                 onPress={() => setComposingBookmark(true)}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                 className="px-3 py-1.5   mr-2 bg-base-100"
+                accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70">
-                  + Bookmark
+                  {t("profile.addBookmark")}
                 </Text>
               </Pressable>
               <Pressable
                 onPress={() => setComposingFolder(true)}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                 className="px-3 py-1.5   bg-base-100"
+                accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70">
-                  + Folder
+                  {t("profile.addFolder")}
                 </Text>
               </Pressable>
             </View>
@@ -434,12 +438,13 @@ export default function UserProfile() {
         <Pressable
           className="flex-1 bg-black/40 justify-end"
           onPress={() => setLinksOpen(false)}
+          accessible={false}
         >
-          <Pressable onPress={() => {}}>
+          <Pressable onPress={() => {}} accessible={false} accessibilityViewIsModal>
             <SafeAreaView edges={["bottom"]} className="bg-base-100">
               <View className=" ">
                 <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 px-5 pt-4 pb-2">
-                  Links
+                  {t("profile.links")}
                 </Text>
                 {urls.map((url) => (
                   <Pressable
@@ -450,6 +455,7 @@ export default function UserProfile() {
                     }}
                     android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                     className="flex-row items-center px-5 py-3  "
+                    accessibilityRole="link"
                   >
                     <Link size={16} color="#5588B1" strokeWidth={1.9} />
                     <Text

@@ -17,8 +17,16 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 
-import { PREFS, PREF_GROUPS, getPrefValue } from "@kowloon/client";
+import {
+  PREFS,
+  PREF_GROUPS,
+  getPrefValue,
+  prefGroupText,
+  prefText,
+  prefOptionLabel,
+} from "@kowloon/client";
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
 import { AudienceSelector } from "../../src/components/posts/AudienceSelector.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
@@ -27,6 +35,7 @@ import { useIsAdmin } from "../../src/lib/useIsAdmin.js";
 export default function PreferencesScreen() {
   const client = useActiveClient();
   const router = useRouter();
+  const { t } = useTranslation();
   const isAdmin = useIsAdmin();
   const [prefs, setPrefs] = useState(() => ({
     ...(client?.auth?.getUser?.()?.prefs || {}),
@@ -69,19 +78,23 @@ export default function PreferencesScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["top"]}>
-      <AppHeader back title="Preferences" />
+      <AppHeader back title={t("settings.preferences")} />
       <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
         {PREF_GROUPS.map((group) => {
           const entries = PREFS.filter((p) => p.group === group.key);
           if (!entries.length) return null;
+          const groupHint = prefGroupText(t, group, "hint");
           return (
             <View key={group.key} className="mt-5">
-              <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content/55 px-4 pb-2">
-                {group.label}
+              <Text
+                className="font-ui uppercase tracking-[0.14em] text-xs text-base-content/55 px-4 pb-2"
+                accessibilityRole="header"
+              >
+                {prefGroupText(t, group, "label")}
               </Text>
-              {group.hint ? (
+              {groupHint ? (
                 <Text className="font-ui text-xs text-base-content/50 px-4 pb-2">
-                  {group.hint}
+                  {groupHint}
                 </Text>
               ) : null}
               <View className="bg-field">
@@ -101,16 +114,20 @@ export default function PreferencesScreen() {
 
         {/* Reading typography — its own screen (live preview + typeface picker). */}
         <View className="mt-5">
-          <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content/55 px-4 pb-2">
-            Reading
+          <Text
+            className="font-ui uppercase tracking-[0.14em] text-xs text-base-content/55 px-4 pb-2"
+            accessibilityRole="header"
+          >
+            {t("profile.reading")}
           </Text>
           <Pressable
             onPress={() => router.push("/settings/typography")}
             android_ripple={{ color: "rgba(0,0,0,0.05)" }}
             className="bg-field px-4 py-4 flex-row items-center justify-between"
+            accessibilityRole="button"
           >
             <Text className="font-ui text-base text-base-content">
-              Reading typography
+              {t("settings.readingTypography")}
             </Text>
             <Text className="font-ui text-lg text-base-content/40">›</Text>
           </Pressable>
@@ -121,11 +138,19 @@ export default function PreferencesScreen() {
 }
 
 function PrefControl({ entry, value, onChange, isAdmin }) {
+  const { t } = useTranslation();
+  const label = prefText(t, entry, "label");
+  const hint = prefText(t, entry, "hint");
   switch (entry.type) {
     case "toggle":
       return (
-        <RowH entry={entry}>
-          <Switch value={!!value} onValueChange={onChange} />
+        <RowH label={label} hint={hint}>
+          <Switch
+            value={!!value}
+            onValueChange={onChange}
+            accessibilityLabel={label}
+            accessibilityHint={hint}
+          />
         </RowH>
       );
     case "select": {
@@ -135,12 +160,12 @@ function PrefControl({ entry, value, onChange, isAdmin }) {
       // left, choices on the right, so the group stays compact.
       if (entry.group === "contentWarnings") {
         return (
-          <RowH entry={entry}>
-            <View className="flex-row">
+          <RowH label={label} hint={hint}>
+            <View className="flex-row" accessibilityRole="radiogroup" accessibilityLabel={label}>
               {options.map((o) => (
                 <Pill
                   key={o.value}
-                  label={o.label}
+                  label={prefOptionLabel(t, entry, o)}
                   active={value === o.value}
                   onPress={() => onChange(o.value)}
                   compact
@@ -151,12 +176,12 @@ function PrefControl({ entry, value, onChange, isAdmin }) {
         );
       }
       return (
-        <RowV entry={entry}>
-          <View className="flex-row flex-wrap">
+        <RowV label={label} hint={hint}>
+          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={label}>
             {options.map((o) => (
               <Pill
                 key={o.value}
-                label={o.label}
+                label={prefOptionLabel(t, entry, o)}
                 active={value === o.value}
                 onPress={() => onChange(o.value)}
               />
@@ -168,15 +193,16 @@ function PrefControl({ entry, value, onChange, isAdmin }) {
     case "multiselect": {
       const arr = Array.isArray(value) ? value : [];
       return (
-        <RowV entry={entry}>
-          <View className="flex-row flex-wrap">
+        <RowV label={label} hint={hint}>
+          <View className="flex-row flex-wrap" accessibilityLabel={label}>
             {entry.options.map((o) => {
               const active = arr.includes(o.value);
               return (
                 <Pill
                   key={o.value}
-                  label={o.label}
+                  label={prefOptionLabel(t, entry, o)}
                   active={active}
+                  multi
                   onPress={() => {
                     const next = active
                       ? arr.filter((x) => x !== o.value)
@@ -194,15 +220,15 @@ function PrefControl({ entry, value, onChange, isAdmin }) {
     case "audience":
       return (
         <View className="px-4 py-3 border-b border-base-200">
-          {entry.hint ? (
+          {hint ? (
             <Text className="font-ui text-xs text-base-content/50 mb-2">
-              {entry.hint}
+              {hint}
             </Text>
           ) : null}
           <AudienceSelector
             value={value}
             onChange={onChange}
-            label={entry.label}
+            label={label}
             allowPrivate
           />
         </View>
@@ -213,14 +239,14 @@ function PrefControl({ entry, value, onChange, isAdmin }) {
 }
 
 // Horizontal row: label (+hint) left, control right.
-function RowH({ entry, children }) {
+function RowH({ label, hint, children }) {
   return (
     <View className="px-4 py-3 border-b border-base-200 flex-row items-center justify-between">
       <View className="flex-1 pr-3">
-        <Text className="font-ui text-base text-base-content">{entry.label}</Text>
-        {entry.hint ? (
+        <Text className="font-ui text-base text-base-content">{label}</Text>
+        {hint ? (
           <Text className="font-ui text-xs text-base-content/50 mt-0.5">
-            {entry.hint}
+            {hint}
           </Text>
         ) : null}
       </View>
@@ -230,15 +256,15 @@ function RowH({ entry, children }) {
 }
 
 // Vertical row: label (+hint) on top, control below.
-function RowV({ entry, children }) {
+function RowV({ label, hint, children }) {
   return (
     <View className="px-4 py-3 border-b border-base-200">
       <Text className="font-ui text-base text-base-content mb-0.5">
-        {entry.label}
+        {label}
       </Text>
-      {entry.hint ? (
+      {hint ? (
         <Text className="font-ui text-xs text-base-content/50 mb-2">
-          {entry.hint}
+          {hint}
         </Text>
       ) : (
         <View className="mb-2" />
@@ -248,7 +274,7 @@ function RowV({ entry, children }) {
   );
 }
 
-function Pill({ label, active, onPress, compact = false }) {
+function Pill({ label, active, onPress, compact = false, multi = false }) {
   // Colors via inline style, not NativeWind classes: a conditional `className`
   // background doesn't reliably repaint on Android (same reason the feed filter
   // toggles icon COLOR, not a background). Inline color values always re-apply.
@@ -257,6 +283,9 @@ function Pill({ label, active, onPress, compact = false }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.08)" }}
       className={compact ? "ml-1" : "mr-2 mb-1"}
+      accessibilityRole={multi ? "checkbox" : "radio"}
+      accessibilityLabel={label}
+      accessibilityState={{ checked: active }}
     >
       {/* key flips with `active` so the View remounts on toggle — guarantees a
           background repaint even where in-place restyle is unreliable. */}

@@ -9,6 +9,7 @@
 // in the header.
 
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Home, Hexagon, Users, Bookmark, Compass, Bell } from "lucide-react-native";
 
@@ -18,18 +19,20 @@ import { useIsWide } from "../layout/TabletColumns.jsx";
 
 // Route name (file name under app/(tabs)) -> label + icon. Routes without an
 // entry here (e.g. "search") stay mounted but are hidden from the bar.
+// The bar is icon-only, so the label is what screen readers announce.
 const META = {
-  feed: { label: "Feeds", Icon: Home },
-  circles: { label: "Circles", Icon: Hexagon },
-  groups: { label: "Groups", Icon: Users },
-  bookmarks: { label: "Bookmarks", Icon: Bookmark },
-  discover: { label: "Discover", Icon: Compass },
-  notifications: { label: "Notify", Icon: Bell },
+  feed: { labelKey: "nav.feed", Icon: Home },
+  circles: { labelKey: "nav.circles", Icon: Hexagon },
+  groups: { labelKey: "nav.groups", Icon: Users },
+  bookmarks: { labelKey: "nav.bookmarks", Icon: Bookmark },
+  discover: { labelKey: "nav.discover", Icon: Compass },
+  notifications: { labelKey: "nav.notifications", Icon: Bell },
 };
 
 const ACTIVE = "#5588B1"; // primary
 
 export function BottomTabBar({ state, navigation }) {
+  const { t } = useTranslation();
   const { count } = useUnreadCount();
   const ink = useInk();
   const wide = useIsWide();
@@ -42,7 +45,7 @@ export function BottomTabBar({ state, navigation }) {
       // centered (25% margin each side = the 3:6:3 center band).
       style={wide ? { marginHorizontal: "25%" } : undefined}
     >
-      <View className="flex-row">
+      <View className="flex-row" accessibilityRole="tablist">
         {state.routes.map((route, index) => {
           const meta = META[route.name];
           if (!meta) return null;
@@ -67,7 +70,10 @@ export function BottomTabBar({ state, navigation }) {
               onPress={onPress}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
               accessibilityRole="tab"
-              accessibilityLabel={meta.label}
+              accessibilityLabel={t(meta.labelKey)}
+              accessibilityValue={
+                showBadge ? { text: t("a11y.notificationCount", { count }) } : undefined
+              }
               accessibilityState={{ selected: on }}
               className="flex-1 items-center justify-center py-3"
             >

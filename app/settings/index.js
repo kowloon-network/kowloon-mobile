@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
 import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../../src/components/posts/Avatar.jsx";
 import { Button } from "../../src/components/ui/Button.jsx";
@@ -23,7 +24,10 @@ import {
 
 function SectionLabel({ children }) {
   return (
-    <Text className="font-ui text-[10px] font-semibold tracking-[0.12em] uppercase text-base-content/40 mb-2">
+    <Text
+      className="font-ui text-[10px] font-semibold tracking-[0.12em] uppercase text-base-content/40 mb-2"
+      accessibilityRole="header"
+    >
       {children}
     </Text>
   );
@@ -35,6 +39,9 @@ function NavRow({ label, hint, onPress }) {
       onPress={onPress}
       className="  bg-base-100 px-4 py-4 mb-3 flex-row items-center justify-between"
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
     >
       <View className="flex-1">
         <Text className="font-ui text-lg text-base-content">{label}</Text>
@@ -50,6 +57,8 @@ function NavRow({ label, hint, onPress }) {
 }
 
 function AccountRow({ account, isActive, onSwitch, onSignOut }) {
+  const { t } = useTranslation();
+  const displayName = account.profile?.name || account.username;
   const actor = {
     name: account.profile?.name || account.username,
     icon: account.profile?.icon,
@@ -64,6 +73,9 @@ function AccountRow({ account, isActive, onSwitch, onSignOut }) {
           : " bg-base-100"
       }`}
       android_ripple={isActive ? undefined : { color: "rgba(0,0,0,0.05)" }}
+      // Not one grouped element: the sign-out button inside must stay
+      // reachable by screen readers.
+      accessible={false}
     >
       <Avatar actor={actor} size={36} baseUrl={account.baseUrl} />
 
@@ -87,13 +99,15 @@ function AccountRow({ account, isActive, onSwitch, onSignOut }) {
 
       {isActive ? (
         <Text className="font-ui text-xs text-base-100/60 mr-3 uppercase tracking-widest">
-          Active
+          {t("settings.active")}
         </Text>
       ) : null}
 
       <Pressable
         onPress={onSignOut}
         hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={t("settings.a11y.signOutAccount", { name: displayName })}
         className={`w-7 h-7 items-center justify-center  ${
           isActive ? "" : ""
         }`}
@@ -112,6 +126,7 @@ function AccountRow({ account, isActive, onSwitch, onSignOut }) {
 
 export default function Settings() {
   const router = useRouter();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { pref: themePref, setPref: setThemePref } = useTheme();
   const activeId = useSelector(selectActiveId);
@@ -134,18 +149,18 @@ export default function Settings() {
 
   function confirmSignOutEverywhere() {
     Alert.alert(
-      "Sign out everywhere else?",
-      "This signs this account out on every other phone, tablet and browser. You stay signed in here.",
+      t("settings.signOutEverywhereTitle"),
+      t("settings.signOutEverywhereBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Sign Out Others",
+          text: t("settings.signOutOthers"),
           onPress: async () => {
             try {
               await client.auth.signOutEverywhere();
-              Alert.alert("Done", "Every other device has been signed out.");
+              Alert.alert(t("settings.signOutOthersDone"), t("settings.signOutOthersDoneBody"));
             } catch (e) {
-              Alert.alert("Couldn't sign out other devices", e?.message || "Try again.");
+              Alert.alert(t("profile.signOutEverywhereFailed"), e?.message || t("settings.tryAgain"));
             }
           },
         },
@@ -155,12 +170,12 @@ export default function Settings() {
 
   function confirmDeleteAccount() {
     Alert.alert(
-      "Delete your account?",
-      "This permanently removes your account and your content. This cannot be undone.",
+      t("settings.deleteAccountTitle"),
+      t("settings.deleteAccountBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Continue",
+          text: t("common.continue"),
           style: "destructive",
           onPress: () => router.push("/settings/delete-account"),
         },
@@ -170,11 +185,11 @@ export default function Settings() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right", "bottom"]}>
-      <AppHeader back title="Settings" />
+      <AppHeader back title={t("settings.title")} />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <View className="px-6 pt-6">
           {/* ── Accounts ── */}
-          <SectionLabel>Accounts</SectionLabel>
+          <SectionLabel>{t("settings.accounts")}</SectionLabel>
           {accounts.map((account) => (
             <AccountRow
               key={account.id}
@@ -188,6 +203,8 @@ export default function Settings() {
             onPress={() => router.push("/login")}
             className="  bg-base-100 px-4 py-3 mb-8 flex-row items-center gap-3"
             android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+            accessibilityRole="button"
+            accessibilityLabel={t("settings.addAnotherAccount")}
           >
             <View className="w-9 h-9   items-center justify-center">
               <Text className="font-ui text-xl text-base-content/40 leading-none">
@@ -195,56 +212,59 @@ export default function Settings() {
               </Text>
             </View>
             <Text className="font-ui text-sm text-base-content/60">
-              Add another account
+              {t("settings.addAnotherAccount")}
             </Text>
           </Pressable>
 
           {/* ── This Account ── */}
-          <SectionLabel>This Account</SectionLabel>
+          <SectionLabel>{t("settings.thisAccount")}</SectionLabel>
           <NavRow
-            label="Profile"
-            hint="Avatar, display name, bio, links"
+            label={t("settings.profile")}
+            hint={t("settings.profileHint")}
             onPress={() => router.push("/settings/profile")}
           />
           <NavRow
-            label="Preferences"
-            hint="Composing, feed, notifications, time zone"
+            label={t("settings.preferences")}
+            hint={t("settings.preferencesHint")}
             onPress={() => router.push("/settings/preferences")}
           />
           <NavRow
-            label="Typography"
-            hint="Reading font, size, spacing, margins"
+            label={t("settings.typography")}
+            hint={t("settings.typographyHint")}
             onPress={() => router.push("/settings/typography")}
           />
           <NavRow
-            label="Email"
-            hint="Where password resets are sent"
+            label={t("profile.email")}
+            hint={t("settings.emailHint")}
             onPress={() => router.push("/settings/email")}
           />
           <NavRow
-            label="Password"
-            hint="Change the password for this account"
+            label={t("profile.password")}
+            hint={t("settings.passwordHint")}
             onPress={() => router.push("/settings/password")}
           />
           <NavRow
-            label="Sign Out Everywhere Else"
-            hint="End this account's sessions on other devices"
+            label={t("profile.signOutEverywhere")}
+            hint={t("settings.signOutEverywhereHint")}
             onPress={confirmSignOutEverywhere}
           />
           <NavRow
-            label="Download Your Data"
-            hint="A copy of everything you've made here"
+            label={t("settings.downloadData")}
+            hint={t("settings.downloadDataHint")}
             onPress={() => router.push("/settings/data")}
           />
           <Pressable
             onPress={confirmDeleteAccount}
             className="  bg-base-100 px-4 py-4 mb-3 flex-row items-center justify-between"
             android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+            accessibilityRole="button"
+            accessibilityLabel={t("settings.deleteAccount")}
+            accessibilityHint={t("settings.deleteAccountHint")}
           >
             <View className="flex-1">
-              <Text className="font-ui text-lg text-error">Delete Account</Text>
+              <Text className="font-ui text-lg text-error">{t("settings.deleteAccount")}</Text>
               <Text className="font-ui text-xs text-base-content/40 mt-0.5">
-                Permanently remove this account and its content
+                {t("settings.deleteAccountHint")}
               </Text>
             </View>
           </Pressable>
@@ -252,14 +272,14 @@ export default function Settings() {
 
         {/* ── Appearance (app-level, per device) ── */}
         <View className="px-6 mt-2">
-          <SectionLabel>Appearance</SectionLabel>
+          <SectionLabel>{t("profile.appearance")}</SectionLabel>
           <View className="bg-base-100 px-4 py-4 mb-3">
-            <Text className="font-ui text-base text-base-content mb-3">Theme</Text>
+            <Text className="font-ui text-base text-base-content mb-3">{t("profile.theme")}</Text>
             <SegmentedControl
               options={[
-                { value: "light", label: "Light" },
-                { value: "dark", label: "Dark" },
-                { value: "system", label: "Auto" },
+                { value: "light", label: t("settings.themes.light") },
+                { value: "dark", label: t("settings.themes.dark") },
+                { value: "system", label: t("settings.themes.system") },
               ]}
               value={themePref}
               onChange={setThemePref}
@@ -271,36 +291,36 @@ export default function Settings() {
              server's own pages (each server writes its own); the app's
              privacy policy and support live on kowloon.network. -- */}
         <View className="px-6 mt-2">
-          <SectionLabel>Legal and Help</SectionLabel>
+          <SectionLabel>{t("settings.legal")}</SectionLabel>
           <NavRow
-            label="Terms of Service"
-            hint="Your server's terms"
+            label={t("settings.terms")}
+            hint={t("settings.termsHint")}
             onPress={() => router.push("/pages/terms")}
           />
           <NavRow
-            label="Privacy Policy"
-            hint="How your server handles your data"
+            label={t("settings.privacy")}
+            hint={t("settings.privacyHint")}
             onPress={() => router.push("/pages/privacy")}
           />
           <NavRow
-            label="Community Rules"
-            hint="What's allowed on your server"
+            label={t("settings.rules")}
+            hint={t("settings.rulesHint")}
             onPress={() => router.push("/pages/rules")}
           />
           <NavRow
-            label="App Privacy Policy"
-            hint="What the Kowloon app itself collects"
+            label={t("settings.appPrivacy")}
+            hint={t("settings.appPrivacyHint")}
             onPress={() => Linking.openURL("https://kowloon.network/privacy").catch(() => {})}
           />
           <NavRow
-            label="Help and Support"
-            hint="kowloon.network/support"
+            label={t("settings.help")}
+            hint={t("settings.helpHint")}
             onPress={() => Linking.openURL("https://kowloon.network/support").catch(() => {})}
           />
         </View>
 
         <View className="px-6 mt-4">
-          <Button label="Done" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.done")} variant="ghost" onPress={() => router.back()} />
         </View>
       </ScrollView>
     </SafeAreaView>

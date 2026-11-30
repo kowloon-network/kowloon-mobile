@@ -17,6 +17,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useColorScheme } from "nativewind";
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import palette from "@kowloon/design/tokens/palette.json";
 
 import { dismissToast } from "../../state/toastSlice.js";
@@ -29,6 +30,7 @@ const KIND_META = {
 };
 
 function Toast({ toast }) {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const ink = useInk();
   const { colorScheme } = useColorScheme();
@@ -65,13 +67,19 @@ function Toast({ toast }) {
             close();
           }}
           hitSlop={8}
+          accessibilityRole="button"
         >
           <Text className="font-ui text-xs uppercase tracking-widest text-primary">
             {toast.action.label}
           </Text>
         </Pressable>
       ) : null}
-      <Pressable onPress={close} hitSlop={8} accessibilityLabel="Dismiss">
+      <Pressable
+        onPress={close}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={t("a11y.dismiss")}
+      >
         <X size={14} color={ink(0.4)} strokeWidth={1.75} />
       </Pressable>
     </Animated.View>
