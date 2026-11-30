@@ -11,6 +11,7 @@
 import { Pressable, Text, View } from "react-native";
 import { X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+import { notificationText } from "@kowloon/client";
 
 import { Avatar } from "../posts/Avatar.jsx";
 import { NOTIF_TYPES } from "../../lib/notifications.js";
@@ -41,7 +42,7 @@ export function NotificationRow({
   };
   const unread = !notification?.read;
   const when = timeAgo(notification?.createdAt);
-  const summary = notification?.summary || meta.label;
+  const summary = notificationText(notification, t) || meta.label;
   // The row is one control for screen readers (open + mark read); dismiss is
   // offered as a custom action so it isn't swallowed by the row on iOS.
   const rowLabel = t(unread ? "notif.a11y.rowUnread" : "notif.a11y.row", {
