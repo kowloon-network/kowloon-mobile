@@ -20,10 +20,12 @@ import { useTranslation } from "react-i18next";
 import {
   Compass,
   Flag,
+  Ban,
   Inbox,
   LogIn,
   LogOut,
   MapPin,
+  MoreHorizontal,
   Newspaper,
   Pencil,
   Share2,
@@ -34,6 +36,7 @@ import { AppHeader } from "../../../src/components/nav/AppHeader.jsx";
 import { Avatar } from "../../../src/components/posts/Avatar.jsx";
 import { Button } from "../../../src/components/ui/Button.jsx";
 import { GroupAvatar } from "../../../src/components/groups/GroupAvatar.jsx";
+import { GroupMemberSheet } from "../../../src/components/groups/GroupMemberSheet.jsx";
 import { AddToDiscoveryModal } from "../../../src/components/discover/AddToDiscoveryModal.jsx";
 import { ReportSheet } from "../../../src/components/posts/FlagSheet.jsx";
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
@@ -53,6 +56,10 @@ function memberView(m) {
     id: m?.id,
     name: m?.name || m?.displayName || m?.id,
     icon: m?.icon || m?.profile?.icon || null,
+    // role (owner/admin/moderator/member) and the moderation actions the
+    // viewer may take on them -- both decided by the server.
+    role: m?.role || "member",
+    actions: Array.isArray(m?.actions) ? m.actions : [],
   };
 }
 
@@ -77,11 +84,14 @@ export default function GroupDetail() {
   const [busy, setBusy] = useState(false);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [viewerCanReview, setViewerCanReview] = useState(false);
+  const [managing, setManaging] = useState(null); // member whose menu is open
   const isAdmin = useIsStaff(); // admins and moderators can feature on Discover
 
-  const load = useCallback(async () => {
+  // quiet: refresh after a moderation action without the full-screen spinner.
+  const load = useCallback(async ({ quiet = false } = {}) => {
     if (!client || !id) return;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const [groupRes, membersRes] = await Promise.all([
@@ -95,6 +105,7 @@ export default function GroupDetail() {
         membersRes?.members ||
         [];
       setMembers(mlist.map(memberView));
+      setViewerCanReview(!!membersRes?.viewerCanReview);
     } catch (e) {
       setError(e?.message || t("group.loadFailed"));
     } finally {
@@ -361,7 +372,7 @@ export default function GroupDetail() {
                   )
                 ) : null}
 
-                {isOwner ? (
+                {viewerCanReview ? (
                   <>
                     <Pressable
                       onPress={() =>
@@ -376,6 +387,24 @@ export default function GroupDetail() {
                         {t("group.pending")}
                       </Text>
                     </Pressable>
+                    <Pressable
+                      onPress={() =>
+                        router.push(`/group/${encodeURIComponent(String(id))}/blocked`)
+                      }
+                      android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                      accessibilityRole="button"
+                      className="flex-row items-center   px-3 py-2"
+                    >
+                      <Ban size={13} color={ink(0.85)} strokeWidth={1.75} />
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ms-1.5">
+                        {t("group.mod.blocked")}
+                      </Text>
+                    </Pressable>
+                  </>
+                ) : null}
+
+                {isOwner ? (
+                  <>
                     <Pressable
                       onPress={() =>
                         router.push(`/group/${encodeURIComponent(String(id))}/edit`)
@@ -450,35 +479,60 @@ export default function GroupDetail() {
                   {t("group.noMembers")}
                 </Text>
               ) : (
-                members.map((m) => (
-                  <Pressable
-                    key={m.id}
-                    onPress={() =>
-                      router.push(`/user/${encodeURIComponent(m.id)}`)
-                    }
-                    android_ripple={{ color: "rgba(0,0,0,0.04)" }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("group.a11y.openMember", { name: m.name })}
-                    className="flex-row items-center py-3  "
-                  >
-                    <Avatar actor={m} size={36} baseUrl={account?.baseUrl} />
-                    <View className="flex-1 ms-3 min-w-0">
-                      <Text
-                        className="font-ui text-sm font-bold text-base-content"
-                        numberOfLines={1}
-                        style={dirStyle(m.name)}
+                members.map((m) => {
+                  const roleLabel = m.role !== "member" ? t(`group.role.${m.role}`) : null;
+                  return (
+                    <View key={m.id} className="flex-row items-center">
+                      <Pressable
+                        onPress={() =>
+                          router.push(`/user/${encodeURIComponent(m.id)}`)
+                        }
+                        android_ripple={{ color: "rgba(0,0,0,0.04)" }}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          roleLabel
+                            ? t("group.a11y.openMemberWithRole", { name: m.name, role: roleLabel })
+                            : t("group.a11y.openMember", { name: m.name })
+                        }
+                        className="flex-1 flex-row items-center py-3 min-w-0"
                       >
-                        {m.name}
-                      </Text>
-                      <Text
-                        className="font-ui text-xs text-base-content/55"
-                        numberOfLines={1}
-                      >
-                        {m.id}
-                      </Text>
+                        <Avatar actor={m} size={36} baseUrl={account?.baseUrl} />
+                        <View className="flex-1 ms-3 min-w-0">
+                          <Text
+                            className="font-ui text-sm font-bold text-base-content"
+                            numberOfLines={1}
+                            style={dirStyle(m.name)}
+                          >
+                            {m.name}
+                          </Text>
+                          <Text
+                            className="font-ui text-xs text-base-content/55"
+                            numberOfLines={1}
+                          >
+                            {m.id}
+                          </Text>
+                        </View>
+                        {roleLabel ? (
+                          <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/50 ms-2">
+                            {roleLabel}
+                          </Text>
+                        ) : null}
+                      </Pressable>
+                      {m.actions.length ? (
+                        <Pressable
+                          onPress={() => setManaging(m)}
+                          android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("group.a11y.memberActions", { name: m.name })}
+                          hitSlop={8}
+                          className="ps-3 py-3"
+                        >
+                          <MoreHorizontal size={18} color={ink(0.6)} strokeWidth={2} />
+                        </Pressable>
+                      ) : null}
                     </View>
-                  </Pressable>
-                ))
+                  );
+                })
               )}
             </View>
           </>
@@ -507,6 +561,16 @@ export default function GroupDetail() {
           </Text>
         </Pressable>
       ) : null}
+
+      <GroupMemberSheet
+        visible={!!managing}
+        onClose={() => setManaging(null)}
+        client={client}
+        groupId={String(id)}
+        member={managing}
+        viewerId={account?.id}
+        onDone={() => load({ quiet: true })}
+      />
 
       {group ? (
         <ReportSheet

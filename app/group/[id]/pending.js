@@ -1,6 +1,6 @@
 // Group moderation — pending join requests.
 //
-// Group admins approve or reject pending join requests here. The list comes
+// The owner, admins and moderators approve or reject join requests here. The list comes
 // from GET /groups/:id/pending (an admins-only endpoint we exposed on the
 // server). Approve fires an Add activity; Reject fires a Reject activity.
 
