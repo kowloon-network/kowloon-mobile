@@ -65,3 +65,73 @@ export function notificationRoute(notification) {
       return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Push-tap decision logic. Pure (no React, no expo) so it can be unit-tested
+// with plain node; PushProvider.jsx does the side effects.
+
+// Stable identity for one tap. On a cold start expo-notifications hands the
+// same response to BOTH addNotificationResponseReceivedListener and
+// getLastNotificationResponseAsync(), and the "last response" survives
+// remounts/fast refresh -- so every path must dedupe on this key.
+export function pushResponseKey(response) {
+  const req = response?.notification?.request;
+  if (req?.identifier) return `req:${req.identifier}`;
+  const nid = req?.content?.data?.notificationId;
+  if (nid) return `notif:${nid}`;
+  return null;
+}
+
+// Returns true the FIRST time a given response is seen (and records it in
+// `seen`, a Set), false for every repeat. A response with no identity at all
+// can't be deduped; it is let through.
+export function claimPushResponse(seen, response) {
+  const key = pushResponseKey(response);
+  if (!key) return true;
+  const nid = response?.notification?.request?.content?.data?.notificationId;
+  const notifKey = nid ? `notif:${nid}` : null;
+  if (seen.has(key) || (notifKey && seen.has(notifKey))) return false;
+  seen.add(key);
+  if (notifKey) seen.add(notifKey);
+  return true;
+}
+
+// What to do next with a pending push tap, given the current app state.
+//   { kind: "wait" }                     -- accounts still hydrating, or the
+//                                           navigator isn't mounted yet
+//   { kind: "switch", accountId }        -- make this account active first
+//   { kind: "navigate", accountId, path } -- open `path` under accountId
+//   { kind: "default" }                  -- open nothing account-specific
+//                                           (the push is for an account that
+//                                           isn't signed in on this device)
+// Re-evaluated whenever state changes, so "switch" is followed by
+// "navigate" once the switch has taken effect.
+export function pushTapPlan({ data, accountsStatus, accountIds, activeId, navReady }) {
+  if (accountsStatus === "idle" || accountsStatus === "loading") {
+    return { kind: "wait" };
+  }
+  const ids = Array.isArray(accountIds) ? accountIds : [];
+  // Account ids are "@name@server"; compare without regard to case (a
+  // sign-in typed with capitals must still match the server's lowercase id),
+  // but hand back the id exactly as this device stores it.
+  const norm = (v) => String(v || "").toLowerCase();
+  const recipientId = data?.recipientId
+    ? ids.find((id) => norm(id) === norm(data.recipientId)) || data.recipientId
+    : null;
+  let accountId;
+  if (recipientId) {
+    if (!ids.includes(recipientId)) return { kind: "default" };
+    if (recipientId !== activeId) return { kind: "switch", accountId: recipientId };
+    accountId = recipientId;
+  } else {
+    // Older servers didn't send a recipient: open under the active account.
+    if (!activeId || !ids.includes(activeId)) return { kind: "default" };
+    accountId = activeId;
+  }
+  if (!navReady) return { kind: "wait" };
+  return {
+    kind: "navigate",
+    accountId,
+    path: notificationRoute(data) || "/notifications",
+  };
+}
