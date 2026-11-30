@@ -112,10 +112,12 @@ export function AdminBookmarkForm({
     const to = visibility === "server" && serverDomain ? `@${serverDomain}` : "@public";
     onSubmit?.({
       title: title.trim(),
-      summary: summary.trim() || undefined,
+      summary: summary.trim(),
       type,
       href: type === "Bookmark" ? href.trim() : undefined,
-      parentFolder: type === "Bookmark" ? parentFolder || undefined : undefined,
+      // null = top level (undefined was dropped, so a bookmark could never
+      // be moved out of a folder -- 2026-11-29 audit).
+      parentFolder: type === "Bookmark" ? parentFolder || null : undefined,
       to,
     });
   }

@@ -80,7 +80,7 @@ export function AdminCircleForm({
     const to = visibility === "server" && serverDomain ? `@${serverDomain}` : "@public";
     onSubmit?.({
       name: name.trim(),
-      summary: summary.trim() || undefined,
+      summary: summary.trim(),
       to,
       iconAsset,
       iconUrl,

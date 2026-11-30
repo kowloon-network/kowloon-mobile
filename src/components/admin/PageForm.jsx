@@ -113,7 +113,7 @@ export function PageForm({
     onSubmit?.({
       title: title.trim(),
       slug: slug.trim() || slugify(title),
-      summary: summary.trim() || undefined,
+      summary: summary.trim(),
       to,
       source: { content: markdown, mediaType: "text/markdown" },
     });

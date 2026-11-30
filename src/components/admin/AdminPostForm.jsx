@@ -135,7 +135,7 @@ export function AdminPostForm({
     const to = visibility === "server" && serverDomain ? `@${serverDomain}` : "@public";
     onSubmit?.({
       type,
-      title: type !== "Note" ? title.trim() || undefined : undefined,
+      title: type !== "Note" ? title.trim() : undefined,
       source: { content: markdown, mediaType: "text/markdown" },
       tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
       to,

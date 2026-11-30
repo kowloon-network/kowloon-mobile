@@ -83,7 +83,7 @@ export function AdminGroupForm({
     const to = visibility === "server" && serverDomain ? `@${serverDomain}` : "@public";
     onSubmit?.({
       name: name.trim(),
-      summary: summary.trim() || undefined,
+      summary: summary.trim(),
       rsvpPolicy,
       to,
       iconAsset,
