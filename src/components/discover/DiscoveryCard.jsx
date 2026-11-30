@@ -11,6 +11,7 @@ import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import { Bookmark as BookmarkIcon, Copy, ExternalLink, Globe, Newspaper, Play, Users } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../posts/Avatar.jsx";
 import { useDiscoverWarning, WarningTile } from "../posts/ContentWarning.jsx";
@@ -43,11 +44,14 @@ function NoteBlock({ note }) {
   );
 }
 
-function MiniButton({ label, onPress, filled, disabled, icon }) {
+function MiniButton({ label, onPress, filled, disabled, icon, a11yLabel }) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
+      accessibilityState={{ disabled: !!disabled }}
       android_ripple={{ color: "rgba(0,0,0,0.08)" }}
       className={`flex-1 flex-row items-center justify-center px-2 py-2  ${
         filled ? "bg-primary " : "bg-base-200 "
@@ -68,17 +72,20 @@ function MiniButton({ label, onPress, filled, disabled, icon }) {
 const POST_H = 200; // uniform post-card height across the row
 function PostCard({ item, baseUrl, onPress }) {
   const ink = useInk();
+  const { t } = useTranslation();
   const warning = useDiscoverWarning(item);
   const img = warning.noImage ? null : resolveImageUrl(item.featuredImage, baseUrl);
   const author = item.actor || {};
   const title = item.title || null;
   const preview = item.preview || item.summary || "";
   const overlayText = title || preview;
+  const authorName = author.name || author.id || "";
   if (warning.covered) {
     return (
       <Pressable
         onPress={onPress}
         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+        accessibilityRole="link"
         style={{ width: CARD_W }}
         className="bg-base-200 mr-3"
       >
@@ -100,11 +107,12 @@ function PostCard({ item, baseUrl, onPress }) {
       <Pressable
         onPress={onPress}
         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+        accessibilityRole="link"
         style={{ width: POST_W }}
         className="bg-base-300 mr-3"
       >
         <View style={{ height: POST_H }}>
-          <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+          <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessible={false} />
           {/* Bottom scrim for legibility */}
           <View className="absolute left-0 right-0 bottom-0 h-28 bg-black/45" />
           <View className="absolute left-0 right-0 bottom-0 p-3">
@@ -129,6 +137,7 @@ function PostCard({ item, baseUrl, onPress }) {
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="link"
       style={{ width: CARD_W }}
       className="bg-base-200 mr-3"
     >
@@ -136,7 +145,7 @@ function PostCard({ item, baseUrl, onPress }) {
         <View className="flex-row items-center mb-2">
           <Newspaper size={12} color={ink(0.5)} strokeWidth={1.75} />
           <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ml-1.5">
-            {item.type || "Post"}
+            {item.type || t("common.post")}
           </Text>
         </View>
         <View className="flex-1">
@@ -153,7 +162,7 @@ function PostCard({ item, baseUrl, onPress }) {
               {preview}
             </Text>
           ) : !title ? (
-            <Text className="font-ui text-sm text-base-content/40 italic">No preview.</Text>
+            <Text className="font-ui text-sm text-base-content/40 italic">{t("discovery.noPreview")}</Text>
           ) : null}
         </View>
         <View className="flex-row items-center mt-2">
@@ -171,6 +180,7 @@ function PostCard({ item, baseUrl, onPress }) {
 function CircleCard({ item, baseUrl, onView }) {
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
+  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -183,7 +193,7 @@ function CircleCard({ item, baseUrl, onView }) {
       await saveCircle(client, item.id);
       setSaved(true);
     } catch (e) {
-      toast.error("Couldn't save", { detail: e?.message });
+      toast.error(t("discovery.saveFailed"), { detail: e?.message });
     } finally {
       setSaving(false);
     }
@@ -202,7 +212,7 @@ function CircleCard({ item, baseUrl, onView }) {
           </Text>
           {typeof item.memberCount === "number" && item.memberCount > 0 ? (
             <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/45 mt-0.5">
-              {item.memberCount} {item.memberCount === 1 ? "member" : "members"}
+              {t("common.members", { count: item.memberCount })}
             </Text>
           ) : null}
         </View>
@@ -213,10 +223,11 @@ function CircleCard({ item, baseUrl, onView }) {
         </Text>
       ) : null}
       <View className="flex-row mt-3" style={{ gap: 8 }}>
-        <MiniButton label="View" onPress={onView} />
+        <MiniButton label={t("discovery.view")} onPress={onView} />
         {isOwn ? null : (
           <MiniButton
-            label={saved ? "Saved" : saving ? "..." : "Save"}
+            label={saved ? t("common.saved") : saving ? "..." : t("common.save")}
+            a11yLabel={saving ? t("common.saving") : undefined}
             onPress={handleSave}
             disabled={saving || saved}
             filled={!saved}
@@ -230,6 +241,7 @@ function CircleCard({ item, baseUrl, onView }) {
 
 function GroupCard({ item, baseUrl, onView, onPosts }) {
   const ink = useInk();
+  const { t } = useTranslation();
   return (
     <View
       style={{ width: CARD_W }}
@@ -243,7 +255,7 @@ function GroupCard({ item, baseUrl, onView, onPosts }) {
           </Text>
           {typeof item.memberCount === "number" && item.memberCount > 0 ? (
             <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/45 mt-0.5">
-              {item.memberCount} {item.memberCount === 1 ? "member" : "members"}
+              {t("common.members", { count: item.memberCount })}
             </Text>
           ) : null}
         </View>
@@ -254,19 +266,21 @@ function GroupCard({ item, baseUrl, onView, onPosts }) {
         </Text>
       ) : null}
       <View className="flex-row mt-3" style={{ gap: 8 }}>
-        <MiniButton label="View" onPress={onView} />
-        <MiniButton label="Posts" onPress={onPosts} icon={<Users size={11} color={ink(0.7)} strokeWidth={1.75} />} />
+        <MiniButton label={t("discovery.view")} onPress={onView} />
+        <MiniButton label={t("discovery.posts")} onPress={onPosts} icon={<Users size={11} color={ink(0.7)} strokeWidth={1.75} />} />
       </View>
     </View>
   );
 }
 
 function LinkCard({ item, baseUrl, icon, onPress }) {
+  const { t } = useTranslation();
   const img = resolveImageUrl(item.image, baseUrl);
   return (
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="link"
       style={{ width: CARD_W }}
       className="  bg-base-100 mr-3"
     >
@@ -277,7 +291,7 @@ function LinkCard({ item, baseUrl, icon, onPress }) {
         <View className="flex-row items-center mb-1">
           {icon}
           <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ml-1.5">
-            {item.refType}
+            {t(`discovery.refTypes.${item.refType}`, item.refType)}
           </Text>
         </View>
         <Text className="font-ui text-sm font-bold text-base-content leading-snug" numberOfLines={2}>
@@ -300,6 +314,7 @@ const MEDIA_W = 150;
 export function MediaCard({ item, baseUrl }) {
   const router = useRouter();
   const ink = useInk();
+  const { t } = useTranslation();
   const img = resolveImageUrl(item.mediaImage || item.featuredImage, baseUrl);
   const author = item.actor || {};
   const isVideo = /video/i.test(item.type || "") || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(item.mediaImage || "");
@@ -307,6 +322,8 @@ export function MediaCard({ item, baseUrl }) {
     <Pressable
       onPress={() => router.push(`/post/${encodeURIComponent(item.id)}`)}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+      accessibilityRole="link"
+      accessibilityLabel={t("discovery.a11y.openPost", { name: author.name || author.id || "" })}
       style={{ width: MEDIA_W, height: MEDIA_W }}
       className="mr-2 bg-base-300"
     >
@@ -340,12 +357,14 @@ export function MediaCard({ item, baseUrl }) {
 
 function ServerCard({ item, baseUrl, onPress }) {
   const ink = useInk();
+  const { t } = useTranslation();
   const [iconFailed, setIconFailed] = useState(false);
   const icon = resolveImageUrl(item.icon, baseUrl);
   return (
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="link"
       style={{ width: CARD_W }}
       className="bg-base-100 p-3 mr-3"
     >
@@ -368,7 +387,7 @@ function ServerCard({ item, baseUrl, onPress }) {
           </Text>
           <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/45 mt-0.5" numberOfLines={1}>
             {item.domain}
-            {typeof item.userCount === "number" ? `  ·  ${item.userCount.toLocaleString()} users` : ""}
+            {typeof item.userCount === "number" ? `  ·  ${t("server.userCount", { count: item.userCount })}` : ""}
           </Text>
         </View>
       </View>
@@ -378,7 +397,7 @@ function ServerCard({ item, baseUrl, onPress }) {
         </Text>
       ) : null}
       <View className="flex-row mt-3" style={{ gap: 8 }}>
-        <MiniButton label="Visit" onPress={onPress} icon={<Globe size={11} color={ink(0.7)} strokeWidth={1.75} />} />
+        <MiniButton label={t("discovery.visit")} onPress={onPress} icon={<Globe size={11} color={ink(0.7)} strokeWidth={1.75} />} />
       </View>
     </Pressable>
   );

@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { BackLink } from "../../src/components/ui/BackLink.jsx";
 import { NotificationRow } from "../../src/components/notifications/NotificationRow.jsx";
@@ -24,16 +25,17 @@ import { AppHeader, HeaderButton } from "../../src/components/nav/AppHeader.jsx"
 import { TabletColumns } from "../../src/components/layout/TabletColumns.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useUnreadCount } from "../../src/lib/UnreadCountContext.js";
-import { NOTIF_TYPES, notificationRoute } from "../../src/lib/notifications.js";
+import { notificationRoute } from "../../src/lib/notifications.js";
 import { selectActiveAccount } from "../../src/state/accountsSlice.js";
 import { useInk } from "../../src/lib/useInk.js";
 
+// labelKey is a phrasebook key, resolved with t() at render time.
 const FILTERS = [
-  { key: "all", label: "All" },
-  { key: "reply", label: "Replies" },
-  { key: "react", label: "Reactions" },
-  { key: "join_request", label: "Requests" },
-  { key: "join_approved", label: "Approvals" },
+  { key: "all", labelKey: "notif.all" },
+  { key: "reply", labelKey: "notif.replies" },
+  { key: "react", labelKey: "notif.reactions" },
+  { key: "join_request", labelKey: "notif.requests" },
+  { key: "join_approved", labelKey: "notif.approvals" },
 ];
 
 export default function Notifications() {
@@ -42,6 +44,7 @@ export default function Notifications() {
   const account = useSelector(selectActiveAccount);
   const { refresh: refreshUnread, setCount: setUnread } = useUnreadCount();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -59,13 +62,13 @@ export default function Notifications() {
         const res = await client.notifications.list({ limit: 50 });
         setItems(res?.orderedItems || res?.items || []);
       } catch (e) {
-        setError(e?.message || "Couldn't load notifications.");
+        setError(e?.message || t("notif.loadFailed"));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client]
+    [client, t]
   );
 
   useFocusEffect(
@@ -120,10 +123,10 @@ export default function Notifications() {
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
-        title="Notifications"
+        title={t("notif.title")}
         right={
           unreadCount > 0 ? (
-            <HeaderButton label="Mark all read" onPress={handleMarkAllRead} />
+            <HeaderButton label={t("notif.markAllRead")} onPress={handleMarkAllRead} />
           ) : null
         }
       />
@@ -137,12 +140,15 @@ export default function Notifications() {
           keyExtractor={(f) => f.key}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ padding: 12, gap: 8 }}
+          accessibilityLabel={t("notif.a11y.filters")}
           renderItem={({ item }) => {
             const active = filter === item.key;
             return (
               <Pressable
                 onPress={() => setFilter(item.key)}
                 android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
               >
                 {/* Background on an inner View so the deselected filter
                     repaints — a bg on the ripple-owning Pressable sticks. */}
@@ -154,7 +160,7 @@ export default function Notifications() {
                     className={`font-ui uppercase tracking-[0.14em] text-[11px] ${active ? "font-bold" : ""}`}
                     style={{ color: active ? "#F4F5F7" : ink(0.7) }}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </Text>
                 </View>
               </Pressable>
@@ -195,9 +201,10 @@ export default function Notifications() {
                 onPress={() => load()}
                 className="  px-5 py-2.5"
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content">
-                  Retry
+                  {t("feed.retry")}
                 </Text>
               </Pressable>
             </View>
@@ -205,12 +212,11 @@ export default function Notifications() {
             <View className="px-6 py-20 items-center">
               <Text className="font-ui text-lg text-base-content/70 text-center mb-2">
                 {filter === "all"
-                  ? "Nothing here yet."
-                  : `No ${NOTIF_TYPES[filter]?.label?.toLowerCase() || filter} notifications.`}
+                  ? t("feed.nothingHere")
+                  : t(`notif.emptyType.${filter}`)}
               </Text>
               <Text className="font-ui text-sm text-base-content/55 text-center leading-6">
-                When someone replies to or reacts to your posts, you'll see it
-                here.
+                {t("notif.emptyHint")}
               </Text>
             </View>
           )

@@ -16,6 +16,7 @@ export function DiscoveryShelf({ section, baseUrl, onDark }) {
     <View className={onDark ? "mx-4 mb-4 bg-black/45 pt-4 pb-3" : "mb-7"}>
       <View className={onDark ? "px-4 mb-3" : "px-5 mb-3"}>
         <Text
+          accessibilityRole="header"
           className={`font-ui text-lg font-bold leading-tight ${
             onDark ? "text-white" : "text-base-content"
           }`}

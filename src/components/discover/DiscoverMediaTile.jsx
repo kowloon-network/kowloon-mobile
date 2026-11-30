@@ -7,6 +7,7 @@ import { Image, Modal, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Music, Play, X } from "lucide-react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../posts/Avatar.jsx";
 import { useDiscoverWarning, WarningTile } from "../posts/ContentWarning.jsx";
@@ -15,6 +16,7 @@ import { useAudioActions } from "../../lib/AudioPlayerProvider.jsx";
 
 // Fullscreen video modal — autoplays, native controls, tap X to close.
 function FullscreenVideo({ uri, onClose }) {
+  const { t } = useTranslation();
   const player = useVideoPlayer({ uri }, (p) => {
     p.loop = false;
     p.play();
@@ -38,6 +40,8 @@ function FullscreenVideo({ uri, onClose }) {
         <Pressable
           onPress={onClose}
           hitSlop={14}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
           className="absolute top-14 right-5 bg-black/55 p-2"
           style={{ borderRadius: 20 }}
         >
@@ -50,6 +54,7 @@ function FullscreenVideo({ uri, onClose }) {
 
 export function DiscoverMediaTile({ item, size, baseUrl, showAuthor, marginRight = 0 }) {
   const [videoOpen, setVideoOpen] = useState(false);
+  const { t } = useTranslation();
   const audio = useAudioActions();
   const kind = item.mediaKind || "image";
   const img = resolveImageUrl(item.mediaImage || item.featuredImage, baseUrl);
@@ -64,20 +69,31 @@ export function DiscoverMediaTile({ item, size, baseUrl, showAuthor, marginRight
     if (guarded) router.push(`/post/${encodeURIComponent(item.id)}`);
     else if (kind === "video" && playUrl) setVideoOpen(true);
     else if (kind === "audio" && playUrl)
-      audio?.requestTrack({ id: item.id, url: playUrl, title: item.mediaName || item.title || "Audio" });
+      audio?.requestTrack({ id: item.id, url: playUrl, title: item.mediaName || item.title || t("post.audio") });
     else router.push(`/post/${encodeURIComponent(item.id)}`);
   }
+
+  const authorName = author.name || author.id || "";
+  const a11yLabel = guarded
+    ? t("discovery.a11y.openPost", { name: authorName })
+    : kind === "video" && playUrl
+    ? t("discovery.a11y.playVideo", { name: authorName })
+    : kind === "audio" && playUrl
+    ? t("discovery.a11y.playAudio", { name: authorName })
+    : t("discovery.a11y.openPost", { name: authorName });
 
   return (
     <>
       <Pressable
         onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={a11yLabel}
         style={{ width: size, height: size, marginRight }}
         className="bg-base-300"
         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
       >
         {guarded ? (
-          <WarningTile label={warning.covered ? warning.label : "Sensitive"} small />
+          <WarningTile label={warning.covered ? warning.label : t("discovery.sensitive")} small />
         ) : kind === "image" && img ? (
           <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
         ) : (

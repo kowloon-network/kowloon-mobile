@@ -15,6 +15,7 @@ import {
   Bookmark as BookmarkIcon,
   FileText,
 } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../posts/Avatar.jsx";
 import { useDiscoverWarning, WarningTile } from "../posts/ContentWarning.jsx";
@@ -30,13 +31,14 @@ const sq = { width: SQUARE, height: SQUARE };
 
 function LinkSquare({ item, Icon, onPress }) {
   const ink = useInk();
+  const { t } = useTranslation();
   const blurb = item.summary || item.description;
   return (
-    <Pressable onPress={onPress} style={sq} className="bg-base-100 border border-base-300 p-3">
+    <Pressable onPress={onPress} accessibilityRole="link" style={sq} className="bg-base-100 border border-base-300 p-3">
       <View className="flex-row items-center mb-1.5">
         <Icon size={11} color={ink(0.45)} strokeWidth={1.75} />
         <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ml-1.5">
-          {item.refType}
+          {t(`discovery.refTypes.${item.refType}`, item.refType)}
         </Text>
       </View>
       <Text className="font-ui text-sm font-bold text-base-content leading-snug" numberOfLines={2}>
@@ -53,6 +55,7 @@ function LinkSquare({ item, Icon, onPress }) {
 
 function SquareCard({ item, baseUrl, router }) {
   const ink = useInk();
+  const { t } = useTranslation();
   const warning = useDiscoverWarning(item);
   switch (item.refType) {
     case "Post": {
@@ -63,6 +66,7 @@ function SquareCard({ item, baseUrl, router }) {
         return (
           <Pressable
             onPress={() => router.push(`/post/${encodeURIComponent(item.id)}`)}
+            accessibilityRole="link"
             style={sq}
             className="bg-base-200"
           >
@@ -80,10 +84,11 @@ function SquareCard({ item, baseUrl, router }) {
         return (
           <Pressable
             onPress={() => router.push(`/post/${encodeURIComponent(item.id)}`)}
+            accessibilityRole="link"
             style={sq}
             className="bg-base-300 overflow-hidden"
           >
-            <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+            <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessible={false} />
             <View className="absolute left-0 right-0 bottom-0 h-24 bg-black/50" />
             <View className="absolute left-0 right-0 bottom-0 p-2.5">
               {text ? (
@@ -104,13 +109,14 @@ function SquareCard({ item, baseUrl, router }) {
       return (
         <Pressable
           onPress={() => router.push(`/post/${encodeURIComponent(item.id)}`)}
+          accessibilityRole="link"
           style={sq}
           className="bg-base-200 p-3"
         >
           <View className="flex-row items-center mb-1.5">
             <Newspaper size={11} color={ink(0.45)} strokeWidth={1.75} />
             <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/45 ml-1.5">
-              {item.type || "Post"}
+              {item.type || t("common.post")}
             </Text>
           </View>
           <Text className="font-ui text-[11px] text-base-content leading-snug flex-1" numberOfLines={5}>
@@ -129,6 +135,7 @@ function SquareCard({ item, baseUrl, router }) {
       return (
         <Pressable
           onPress={() => router.push(`/circle/${encodeURIComponent(item.id)}`)}
+          accessibilityRole="link"
           style={sq}
           className="bg-base-100 border border-base-300 p-3"
         >
@@ -138,7 +145,7 @@ function SquareCard({ item, baseUrl, router }) {
           </Text>
           {typeof item.memberCount === "number" && item.memberCount > 0 ? (
             <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/45 mt-0.5">
-              {item.memberCount} {item.memberCount === 1 ? "member" : "members"}
+              {t("common.members", { count: item.memberCount })}
             </Text>
           ) : null}
           {item.summary ? (
@@ -152,6 +159,7 @@ function SquareCard({ item, baseUrl, router }) {
       return (
         <Pressable
           onPress={() => router.push(`/group/${encodeURIComponent(item.id)}`)}
+          accessibilityRole="link"
           style={sq}
           className="bg-base-100 border border-base-300 p-3"
         >
@@ -161,7 +169,7 @@ function SquareCard({ item, baseUrl, router }) {
           </Text>
           {typeof item.memberCount === "number" && item.memberCount > 0 ? (
             <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/45 mt-0.5">
-              {item.memberCount} {item.memberCount === 1 ? "member" : "members"}
+              {t("common.members", { count: item.memberCount })}
             </Text>
           ) : null}
           {item.summary ? (
@@ -205,6 +213,7 @@ export function FeedDiscoverRow({ refreshKey = 0 }) {
   const baseUrl = client?.http?.baseUrl;
   const router = useRouter();
   const ink = useInk();
+  const { t } = useTranslation();
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -242,10 +251,10 @@ export function FeedDiscoverRow({ refreshKey = 0 }) {
   return (
     <View className="pt-1 pb-4">
       <View className="flex-row items-center justify-between mb-2 px-5">
-        <Text className="font-ui text-lg font-bold text-base-content">Discover</Text>
-        <Pressable onPress={() => router.push("/discover")} hitSlop={8} className="flex-row items-center">
+        <Text accessibilityRole="header" className="font-ui text-lg font-bold text-base-content">{t("nav.discover")}</Text>
+        <Pressable onPress={() => router.push("/discover")} hitSlop={8} accessibilityRole="link" className="flex-row items-center">
           <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/50 mr-0.5">
-            See all
+            {t("discovery.seeAll")}
           </Text>
           <ChevronRight size={12} color={ink(0.5)} />
         </Pressable>

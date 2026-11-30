@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { DISCOVERY_CONTENT_TYPE_BY_REF_TYPE } from "@kowloon/client/admin";
+import { useTranslation } from "react-i18next";
 import { useActiveClient } from "../../lib/useActiveClient.js";
 import { useInk } from "../../lib/useInk.js";
 import { Sheet } from "../ui/Sheet.jsx";
@@ -42,6 +43,7 @@ function previewOf(item, refType) {
 export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }) {
   const client = useActiveClient();
   const ink = useInk();
+  const { t } = useTranslation();
   const [loadingSection, setLoadingSection] = useState(true);
   const [sectionId, setSectionId] = useState(null);
   const [sectionError, setSectionError] = useState(null);
@@ -64,13 +66,13 @@ export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }
           (s) => s.contentType === contentType && !s.deletedAt
         );
         if (!match) {
-          setSectionError("No Discover section is set up for this content type yet.");
+          setSectionError(t("discovery.noSection"));
         } else {
           setSectionId(match.id);
         }
       })
       .catch((e) => {
-        if (!cancelled) setSectionError(e?.message || "Failed to load Discover sections");
+        if (!cancelled) setSectionError(e?.message || t("discovery.loadSectionsFailed"));
       })
       .finally(() => {
         if (!cancelled) setLoadingSection(false);
@@ -78,7 +80,7 @@ export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }
     return () => {
       cancelled = true;
     };
-  }, [visible, refType, client]);
+  }, [visible, refType, client, t]);
 
   const preview = previewOf(item, refType);
 
@@ -93,9 +95,9 @@ export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }
       });
       onAdded?.();
       onClose();
-      Alert.alert("Added to Discovery");
+      Alert.alert(t("discovery.added"));
     } catch (e) {
-      Alert.alert("Couldn't add to Discovery", e?.message || "Please try again.");
+      Alert.alert(t("discovery.addFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setSubmitting(false);
     }
@@ -105,11 +107,11 @@ export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Add to Discovery"
+      title={t("discovery.addTitle")}
       footer={{
         onConfirm: handleAdd,
         confirmDisabled: submitting || !sectionId,
-        confirmLabel: submitting ? "Adding…" : "Add",
+        confirmLabel: submitting ? t("common.adding") : t("common.add"),
       }}
     >
       <ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
@@ -125,10 +127,10 @@ export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }
           )}
           <View className="ml-3 flex-1 min-w-0">
             <Text className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">
-              {refType}
+              {t(`discovery.refTypes.${refType}`, refType)}
             </Text>
             <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1}>
-              {preview.title || "Untitled"}
+              {preview.title || t("discovery.untitled")}
             </Text>
             {preview.blurb ? (
               <Text className="font-ui text-xs text-base-content/60" numberOfLines={1}>
@@ -147,7 +149,7 @@ export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }
         ) : (
           <View className="px-5 pb-4">
             <Text className="font-ui text-xs uppercase tracking-widest text-base-content/60 mb-1.5">
-              Commentary (optional)
+              {t("discovery.commentary")}
             </Text>
             <TextInput
               value={note}
@@ -155,12 +157,16 @@ export function AddToDiscoveryModal({ item, refType, visible, onClose, onAdded }
               maxLength={NOTE_MAX}
               multiline
               numberOfLines={3}
-              placeholder="Why this is worth featuring…"
+              placeholder={t("discovery.commentaryPlaceholder")}
+              accessibilityLabel={t("discovery.commentary")}
               placeholderTextColor={ink(0.35)}
               className="font-ui text-sm text-base-content border border-base-300 p-2.5"
               style={{ minHeight: 72, textAlignVertical: "top" }}
             />
-            <Text className="font-ui text-[10px] text-base-content/40 text-right mt-1">
+            <Text
+              className="font-ui text-[10px] text-base-content/40 text-right mt-1"
+              accessibilityLabel={t("discovery.a11y.noteLength", { count: note.length, max: NOTE_MAX })}
+            >
               {note.length}/{NOTE_MAX}
             </Text>
           </View>

@@ -23,6 +23,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowRight, BookOpen, FileText, Globe, Search as SearchIcon, Users2, X } from "lucide-react-native";
 import { parseKowloonId, NAVIGABLE_TYPES } from "@kowloon/client";
+import { useTranslation } from "react-i18next";
 
 import { BackLink } from "../../src/components/ui/BackLink.jsx";
 import { Avatar } from "../../src/components/posts/Avatar.jsx";
@@ -40,12 +41,13 @@ const MIN_QUERY = 2;
 const ALL_PREVIEW = 4; // results shown per type on the "All" tab
 
 // Tab order. "all" is a grouped overview; the rest are single-type lists.
+// labelKey is a phrasebook key, resolved with t() at render time.
 const TABS = [
-  { key: "all", label: "All" },
-  { key: "users", label: "People" },
-  { key: "posts", label: "Posts" },
-  { key: "groups", label: "Groups" },
-  { key: "bookmarks", label: "Bookmarks" },
+  { key: "all", labelKey: "search.all" },
+  { key: "users", labelKey: "search.people" },
+  { key: "posts", labelKey: "search.posts" },
+  { key: "groups", labelKey: "search.groups" },
+  { key: "bookmarks", labelKey: "search.bookmarks" },
 ];
 
 // Run a single-type search via the client's convenience methods.
@@ -71,6 +73,7 @@ export default function Search() {
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
   const ink = useInk();
+  const { t } = useTranslation();
 
   const { q: initialQuery } = useLocalSearchParams();
   const [query, setQuery] = useState(initialQuery || "");
@@ -92,8 +95,8 @@ export default function Search() {
 
   // Debounce the raw input → debounced query that actually drives fetches.
   useEffect(() => {
-    const t = setTimeout(() => setDebounced(query.trim()), 350);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDebounced(query.trim()), 350);
+    return () => clearTimeout(timer);
   }, [query]);
 
   const tooShort = debounced.length > 0 && debounced.length < MIN_QUERY;
@@ -165,7 +168,7 @@ export default function Search() {
           setPage(1);
         }
       } catch (e) {
-        if (!cancelled) setError(e?.message || "Search failed.");
+        if (!cancelled) setError(e?.message || t("search.failed"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -174,7 +177,7 @@ export default function Search() {
     return () => {
       cancelled = true;
     };
-  }, [client, debounced, tab]);
+  }, [client, debounced, tab, t]);
 
   const hasMore = tab !== "all" && list.length < total;
 
@@ -296,13 +299,13 @@ export default function Search() {
         setGoToResult(null);
         setGoToError(
           err?.statusCode === 404
-            ? "Nothing found at that ID — it may not exist, or you may not have access to it."
-            : "Could not look that up."
+            ? t("search.goToNotFound")
+            : t("search.goToFailed")
         );
       })
       .finally(() => { if (!cancelled) setGoToLoading(false); });
     return () => { cancelled = true; };
-  }, [client, debounced, isGoToQuery]);
+  }, [client, debounced, isGoToQuery, t]);
 
   function goToPathFor(item) {
     const objectType = item?.objectType || item?.type;
@@ -326,7 +329,7 @@ export default function Search() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader title="Search" />
+      <AppHeader title={t("common.search")} />
       <TabletColumns>
       {/* Search field */}
       <View className="px-5 pt-3 pb-3  ">
@@ -335,7 +338,8 @@ export default function Search() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search people, posts, groups... or @domain"
+            placeholder={t("search.appPlaceholder")}
+            accessibilityLabel={t("common.search")}
             placeholderTextColor={ink(0.35)}
             autoFocus
             autoCapitalize="none"
@@ -347,6 +351,8 @@ export default function Search() {
             <Pressable
               onPress={() => setQuery("")}
               hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("a11y.clearSearch")}
               android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
             >
               <X size={16} color={ink(0.5)} strokeWidth={2} />
@@ -362,12 +368,12 @@ export default function Search() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 12 }}
         >
-          {TABS.map((t) => (
+          {TABS.map((tb) => (
             <TabButton
-              key={t.key}
-              label={t.label}
-              active={tab === t.key}
-              onPress={() => setTab(t.key)}
+              key={tb.key}
+              label={t(tb.labelKey)}
+              active={tab === tb.key}
+              onPress={() => setTab(tb.key)}
             />
           ))}
         </ScrollView>
@@ -378,7 +384,7 @@ export default function Search() {
           server card above it would be if this were the "all" tab. */}
       {isGoToQuery ? (
         <View>
-          <SectionHeader title="Go to" showSeeAll={false} />
+          <SectionHeader title={t("search.goTo")} showSeeAll={false} />
           {goToLoading ? (
             <View className="px-5 py-4">
               <ActivityIndicator />
@@ -395,7 +401,7 @@ export default function Search() {
           ) : (
             <View className="px-5 py-4">
               <Text className="font-ui text-sm text-base-content/50">
-                {goToError || "Nothing found at that ID."}
+                {goToError || t("search.goToNotFoundShort")}
               </Text>
             </View>
           )}
@@ -405,9 +411,9 @@ export default function Search() {
       {/* Body */}
       <View className="flex-1">
       {debounced.length === 0 ? (
-        <Hint primary="Find people, posts, groups, and your bookmarks." secondary={"Type at least two letters to begin.\nType @domain to look up another server."} />
+        <Hint primary={t("search.hintPrimary")} secondary={t("search.hintSecondary")} />
       ) : tooShort ? (
-        <Hint primary="Keep typing..." secondary="Searches start at two letters." />
+        <Hint primary={t("search.keepTyping")} secondary={t("search.minLength")} />
       ) : loading ? (
         <View className="py-20 items-center">
           <ActivityIndicator />
@@ -427,7 +433,7 @@ export default function Search() {
             {(serverList.length > 0 || serverLoading) ? (
               <View>
                 <SectionHeader
-                  title={serverList.length > 1 ? "Servers" : "Server"}
+                  title={serverList.length > 1 ? t("search.servers") : t("search.server")}
                   showSeeAll={false}
                 />
                 {serverLoading && serverList.length === 0 ? (
@@ -448,18 +454,18 @@ export default function Search() {
                 )}
               </View>
             ) : null}
-            {TABS.filter((t) => t.key !== "all").map((t) => {
-              const items = sections[t.key];
+            {TABS.filter((tb) => tb.key !== "all").map((tb) => {
+              const items = sections[tb.key];
               if (!items || items.length === 0) return null;
               return (
-                <View key={t.key}>
+                <View key={tb.key}>
                   <SectionHeader
-                    title={t.label}
+                    title={t(tb.labelKey)}
                     showSeeAll={items.length > ALL_PREVIEW}
-                    onSeeAll={() => setTab(t.key)}
+                    onSeeAll={() => setTab(tb.key)}
                   />
                   {items.slice(0, ALL_PREVIEW).map((item) => (
-                    <View key={item.id}>{renderItem(t.key, item)}</View>
+                    <View key={item.id}>{renderItem(tb.key, item)}</View>
                   ))}
                 </View>
               );
@@ -494,6 +500,7 @@ export default function Search() {
 
 // ── Server result card ───────────────────────────────────────────────────────
 function ServerResultCard({ server, baseUrl, onPress }) {
+  const { t } = useTranslation();
   const [iconFailed, setIconFailed] = useState(false);
   const iconSrc = resolveImageUrl(server?.icon, baseUrl);
   const domain = server?.domain || "";
@@ -504,6 +511,7 @@ function ServerResultCard({ server, baseUrl, onPress }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row items-center px-5 py-4   bg-base-100"
+      accessibilityRole="link"
     >
       {iconSrc && !iconFailed ? (
         <Image
@@ -533,7 +541,7 @@ function ServerResultCard({ server, baseUrl, onPress }) {
         >
           {domain}
           {typeof server?.userCount === "number"
-            ? `  ·  ${server.userCount.toLocaleString()} users`
+            ? `  ·  ${t("server.userCount", { count: server.userCount })}`
             : ""}
         </Text>
         {server?.description ? (
@@ -553,6 +561,7 @@ function ServerResultCard({ server, baseUrl, onPress }) {
 // A /lookup hit for a recognized id/handle — the same visual weight as
 // ServerResultCard, generic across User/Post/Circle/Group/Page.
 function GoToResultCard({ item, baseUrl, onPress }) {
+  const { t } = useTranslation();
   const objectType = item?.objectType || item?.type;
 
   const label =
@@ -562,10 +571,7 @@ function GoToResultCard({ item, baseUrl, onPress }) {
 
   const sub =
     objectType === "User" || objectType === "Person" ? item.handle
-      : objectType === "Post" ? "Post"
-      : objectType === "Circle" ? "Circle"
-      : objectType === "Group" ? "Group"
-      : objectType === "Page" ? "Page"
+      : ["Post", "Circle", "Group", "Page"].includes(objectType) ? t(`search.objectTypes.${objectType}`)
       : null;
 
   const TypeIcon = objectType === "Group" ? Users2 : objectType === "Page" ? BookOpen : FileText;
@@ -575,6 +581,8 @@ function GoToResultCard({ item, baseUrl, onPress }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row items-center px-5 py-4   bg-base-100"
+      accessibilityRole="link"
+      accessibilityLabel={sub ? `${label}, ${sub}` : label}
     >
       {objectType === "User" || objectType === "Person" ? (
         <Avatar actor={{ id: item.handle, name: label, icon: item.profile?.icon || null }} size={44} baseUrl={baseUrl} />
@@ -608,6 +616,7 @@ function UserResultRow({ user, baseUrl, onPress }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row items-center px-5 py-4   bg-base-100"
+      accessibilityRole="link"
     >
       <Avatar actor={actor} size={44} baseUrl={baseUrl} />
       <View className="flex-1 ml-3 min-w-0">
@@ -629,9 +638,10 @@ function UserResultRow({ user, baseUrl, onPress }) {
 }
 
 function SectionHeader({ title, showSeeAll, onSeeAll }) {
+  const { t } = useTranslation();
   return (
     <View className="flex-row items-center justify-between px-5 pt-5 pb-2 bg-base-100">
-      <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/55">
+      <Text accessibilityRole="header" className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/55">
         {title}
       </Text>
       {showSeeAll ? (
@@ -639,9 +649,10 @@ function SectionHeader({ title, showSeeAll, onSeeAll }) {
           onPress={onSeeAll}
           hitSlop={8}
           android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
+          accessibilityRole="button"
         >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary">
-            See all
+            {t("search.seeAll")}
           </Text>
         </Pressable>
       ) : null}
@@ -653,6 +664,8 @@ function TabButton({ label, active, onPress }) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className={`px-4 py-3 items-center ${
         active ? "  -mb-[2px]" : ""
@@ -683,13 +696,14 @@ function Hint({ primary, secondary }) {
 }
 
 function NoResults({ query }) {
+  const { t } = useTranslation();
   return (
     <View className="px-8 py-20 items-center">
       <Text className="font-ui text-lg text-base-content/70 text-center mb-2">
-        No results for "{query}".
+        {t("search.noResultsTitle", { query })}
       </Text>
       <Text className="font-ui text-sm text-base-content/55 text-center leading-6">
-        Try a different word. Search matches whole words for now.
+        {t("search.wholeWordHint")}
       </Text>
     </View>
   );

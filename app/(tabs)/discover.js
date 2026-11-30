@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../../src/components/posts/Avatar.jsx";
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
@@ -41,6 +42,7 @@ function UserRow({ user, router }) {
       className="flex-row items-center py-3 gap-3"
       onPress={() => router.push(`/user/${encodeURIComponent(user.id)}`)}
       android_ripple={{ color: "rgba(255,255,255,0.08)" }}
+      accessibilityRole="link"
     >
       <Avatar actor={actor} size={36} baseUrl={user.baseUrl} />
       <View className="flex-1 min-w-0">
@@ -58,6 +60,7 @@ function UserRow({ user, router }) {
 export default function Discover() {
   const client = useActiveClient();
   const router = useRouter();
+  const { t } = useTranslation();
   const baseUrl = client?.http?.baseUrl;
 
   const [banner, setBanner] = useState(false);
@@ -107,9 +110,9 @@ export default function Discover() {
       client.feeds
         .getDiscovery()
         .then((res) => setSections(res?.sections ?? []))
-        .catch((e) => setError(e?.message || "Couldn't load Discover."))
+        .catch((e) => setError(e?.message || t("discovery.loadFailed")))
         .finally(() => setLoading(false));
-    }, [client])
+    }, [client, t])
   );
 
   // Debounced people search.
@@ -148,7 +151,7 @@ export default function Discover() {
         edges={["left", "right"]}
         style={{ backgroundColor: "transparent" }}
       >
-        <AppHeader title="Discover" transparent />
+        <AppHeader title={t("nav.discover")} transparent />
         <TabletColumns>
         <ScrollView
           contentContainerStyle={{ paddingBottom: 48 }}
@@ -156,16 +159,15 @@ export default function Discover() {
         >
           {banner ? (
             <View className="mx-4 mt-4 bg-black/50 px-5 py-5">
-              <Text className="font-display text-2xl text-white mb-1">
-                Welcome to Kowloon.
+              <Text accessibilityRole="header" className="font-display text-2xl text-white mb-1">
+                {t("discovery.welcomeTitle")}
               </Text>
               <Text className="font-ui text-sm text-white/80 leading-relaxed mb-3">
-                Explore what the server recommends below, or search for people to
-                add to your circles.
+                {t("discovery.welcomeBody")}
               </Text>
-              <Pressable onPress={dismissBanner} hitSlop={12}>
+              <Pressable onPress={dismissBanner} hitSlop={12} accessibilityRole="button">
                 <Text className="font-ui text-xs uppercase tracking-widest text-white/60">
-                  Got it — dismiss
+                  {t("discovery.welcomeDismiss")}
                 </Text>
               </Pressable>
             </View>
@@ -176,7 +178,8 @@ export default function Discover() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Search for people..."
+              placeholder={t("search.peoplePlaceholder")}
+              accessibilityLabel={t("search.peoplePlaceholder")}
               placeholderTextColor="rgba(255,255,255,0.5)"
               autoCorrect={false}
               autoCapitalize="none"
@@ -187,8 +190,8 @@ export default function Discover() {
 
           {searching ? (
             <View className="mx-4 mt-4 bg-black/50 px-4 py-3">
-              <Text className="font-ui text-[10px] uppercase tracking-widest text-white/50 mb-2">
-                People
+              <Text accessibilityRole="header" className="font-ui text-[10px] uppercase tracking-widest text-white/50 mb-2">
+                {t("search.people")}
               </Text>
               {usersLoading ? (
                 <ActivityIndicator className="py-4" color="#fff" />
@@ -196,7 +199,7 @@ export default function Discover() {
                 users.map((u) => <UserRow key={u.id} user={u} router={router} />)
               ) : (
                 <Text className="font-ui text-sm text-white/50 py-3">
-                  No people found for "{query.trim()}".
+                  {t("discovery.noPeople", { query: query.trim() })}
                 </Text>
               )}
             </View>
@@ -213,11 +216,10 @@ export default function Discover() {
               ) : sections.length === 0 ? (
                 <View className="mx-4 bg-black/50 px-6 py-16 items-center">
                   <Text className="font-ui text-base text-white text-center mb-1">
-                    Nothing recommended yet.
+                    {t("discovery.emptyTitle")}
                   </Text>
                   <Text className="font-ui text-sm text-white/60 text-center leading-6">
-                    When the server curates Circles, Groups, and posts worth your
-                    time, they'll appear here.
+                    {t("discovery.emptyBody")}
                   </Text>
                 </View>
               ) : (

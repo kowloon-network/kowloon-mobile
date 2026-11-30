@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { openExternalUrl } from "../../src/lib/parseKowloonUrl.js";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 import { Check, ChevronRight, Globe, MapPin, Newspaper, Play, PlusCircle, Users, X } from "lucide-react-native";
 import { selectActiveAccount } from "../../src/state/accountsSlice.js";
 
@@ -28,12 +29,13 @@ import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { resolveImageUrl } from "../../src/lib/resolveImageUrl.js";
 import { useInk } from "../../src/lib/useInk.js";
 
+// labelKey is a phrasebook key, resolved with t() at render time.
 const TABS = [
-  { key: "posts",    label: "Public Posts" },
-  { key: "circles",  label: "Circles"      },
-  { key: "groups",   label: "Groups"       },
-  { key: "pages",    label: "Pages"        },
-  { key: "discover", label: "Discover"     },
+  { key: "posts",    labelKey: "server.publicPosts" },
+  { key: "circles",  labelKey: "nav.circles"        },
+  { key: "groups",   labelKey: "nav.groups"         },
+  { key: "pages",    labelKey: "nav.pages"          },
+  { key: "discover", labelKey: "nav.discover"       },
 ];
 
 const POSTS_PER_PAGE = 20;
@@ -42,12 +44,13 @@ const POSTS_PER_PAGE = 20;
 // server's Discover media (4 across, gapless), ending in a "Discover More" tile
 // that jumps to the Discover tab. Each thumbnail opens its original post.
 function MediaStrip({ items, baseUrl, onDiscoverMore }) {
+  const { t } = useTranslation();
   const size = Dimensions.get("window").width / 4;
   if (!items?.length) return null;
   return (
     <View className="pb-1">
-      <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content/55 px-5 pt-1 pb-2">
-        Popular Media
+      <Text accessibilityRole="header" className="font-ui uppercase tracking-[0.16em] text-xs text-base-content/55 px-5 pt-1 pb-2">
+        {t("server.popularMedia")}
       </Text>
       <FlatList
         data={items}
@@ -64,10 +67,11 @@ function MediaStrip({ items, baseUrl, onDiscoverMore }) {
               style={{ width: size, height: size }}
               className="bg-secondary items-center justify-center px-2"
               android_ripple={{ color: "rgba(255,255,255,0.12)" }}
+              accessibilityRole="button"
             >
               <ChevronRight size={22} color="rgba(255,244,224,0.95)" strokeWidth={2} />
               <Text className="font-ui uppercase tracking-[0.12em] text-[9px] text-secondary-content text-center mt-1" numberOfLines={2}>
-                Discover More
+                {t("server.discoverMore")}
               </Text>
             </Pressable>
           ) : null
@@ -95,6 +99,7 @@ function stripHtml(str) {
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 function TabBar({ tab, onSelect }) {
+  const { t } = useTranslation();
   const scrollRef = useRef(null);
   const layouts = useRef({}); // key -> { x, width }
   const scrollX = useRef(0);
@@ -125,20 +130,22 @@ function TabBar({ tab, onSelect }) {
       scrollEventThrottle={16}
       className=" "
     >
-      {TABS.map((t) => (
+      {TABS.map((tb) => (
         <Pressable
-          key={t.key}
-          onPress={() => onSelect(t.key)}
-          onLayout={(e) => { layouts.current[t.key] = e.nativeEvent.layout; }}
+          key={tb.key}
+          onPress={() => onSelect(tb.key)}
+          onLayout={(e) => { layouts.current[tb.key] = e.nativeEvent.layout; }}
           android_ripple={{ color: "rgba(0,0,0,0.05)" }}
-          className={`px-4 py-3 ${tab === t.key ? "  -mb-[2px]" : ""}`}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: tab === tb.key }}
+          className={`px-4 py-3 ${tab === tb.key ? "  -mb-[2px]" : ""}`}
         >
           <Text
             className={`font-ui uppercase tracking-[0.16em] text-[11px] ${
-              tab === t.key ? "text-base-content font-bold" : "text-base-content/50"
+              tab === tb.key ? "text-base-content font-bold" : "text-base-content/50"
             }`}
           >
-            {t.label}
+            {t(tb.labelKey)}
           </Text>
         </Pressable>
       ))}
@@ -148,18 +155,20 @@ function TabBar({ tab, onSelect }) {
 
 function SectionHeading({ children }) {
   return (
-    <Text className="font-ui text-[11px] uppercase tracking-[0.18em] text-base-content/50 mb-2 mt-6 px-5">
+    <Text accessibilityRole="header" className="font-ui text-[11px] uppercase tracking-[0.18em] text-base-content/50 mb-2 mt-6 px-5">
       {children}
     </Text>
   );
 }
 
 function StatPill({ label, value }) {
+  const { t } = useTranslation();
   if (value == null) return null;
+  const shown = typeof value === "number" ? value.toLocaleString() : value;
   return (
-    <View className="mr-5">
+    <View className="mr-5" accessible accessibilityLabel={t("server.a11y.stat", { value: shown, label })}>
       <Text className="font-ui text-xl text-base-content leading-tight">
-        {typeof value === "number" ? value.toLocaleString() : value}
+        {shown}
       </Text>
       <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/50">
         {label}
@@ -192,6 +201,7 @@ function ItemAvatar({ item, baseUrl, size = 36 }) {
 }
 
 function CachedRow({ item, baseUrl }) {
+  const { t } = useTranslation();
   return (
     <View className="flex-row items-center py-3 px-5  ">
       <ItemAvatar item={item} baseUrl={baseUrl} />
@@ -201,7 +211,7 @@ function CachedRow({ item, baseUrl }) {
         </Text>
         {typeof item.memberCount === "number" ? (
           <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/50 mt-0.5">
-            {item.memberCount.toLocaleString()} members
+            {t("common.members", { count: item.memberCount })}
           </Text>
         ) : null}
         {item.summary ? (
@@ -216,6 +226,7 @@ function CachedRow({ item, baseUrl }) {
 
 function PageRow({ page, domain }) {
   const ink = useInk();
+  const { t } = useTranslation();
   // Open the page IN-APP: we know the server (domain) and these are Kowloon
   // pages, so route to the viewer with ?domain= (our server hydrates the remote
   // page). Fall back to the browser only if we can't derive a slug.
@@ -234,6 +245,8 @@ function PageRow({ page, domain }) {
     <Pressable
       onPress={openPage}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="link"
+      accessibilityLabel={t("server.a11y.openPage", { title: page.title })}
       className="flex-row items-center justify-between py-3 px-5  "
     >
       <Text className="font-ui text-base text-base-content flex-1 mr-3" numberOfLines={1}>
@@ -261,6 +274,7 @@ export default function ServerProfile() {
   const baseUrl = client?.http?.baseUrl;
   const account = useSelector(selectActiveAccount);
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [server, setServer] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -299,13 +313,13 @@ export default function ServerProfile() {
         const res = await client.feeds.getServer({ domain, refresh: isRefresh });
         setServer(res);
       } catch (e) {
-        setProfileError(e?.message || "Couldn't load server profile.");
+        setProfileError(e?.message || t("server.profileLoadFailed"));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, domain]
+    [client, domain, t]
   );
 
   const loadPosts = useCallback(
@@ -342,13 +356,13 @@ export default function ServerProfile() {
         setPostsTotal(data.totalItems ?? items.length);
         setPostsPage(page);
       } catch (e) {
-        setPostsError(e?.message || "Couldn't load posts.");
+        setPostsError(e?.message || t("server.postsLoadFailed"));
       } finally {
         setPostsLoading(false);
         setLoadingMore(false);
       }
     },
-    [domain, client]
+    [domain, client, t]
   );
 
   // The remote server's own Discover (curated + heuristic), fetched from its
@@ -375,12 +389,12 @@ export default function ServerProfile() {
       setRecSections(sections);
       setRecBg(data.background ? resolveImageUrl(data.background, `https://${domain}`) : null);
     } catch (e) {
-      setRecError(e?.message || "Couldn't load this server's Discover.");
+      setRecError(e?.message || t("server.discoverLoadFailed"));
       setRecSections([]);
     } finally {
       setRecLoading(false);
     }
-  }, [domain, client]);
+  }, [domain, client, t]);
 
   const openPicker = useCallback(async () => {
     if (!client || !account?.id) return;
@@ -453,9 +467,10 @@ export default function ServerProfile() {
             onPress={() => loadServer()}
             className="  px-5 py-2.5"
             android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+            accessibilityRole="button"
           >
             <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content">
-              Retry
+              {t("feed.retry")}
             </Text>
           </Pressable>
         </View>
@@ -504,7 +519,7 @@ export default function ServerProfile() {
 
         {/* Masthead */}
         <View className="px-5 pt-4 pb-3">
-          <Text className="font-ui text-3xl text-base-content leading-tight">
+          <Text accessibilityRole="header" className="font-ui text-3xl text-base-content leading-tight">
             {server?.name || domain}
           </Text>
           <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/50 mt-1">
@@ -513,7 +528,7 @@ export default function ServerProfile() {
 
           {server?.stale ? (
             <Text className="font-ui text-xs text-warning mt-1">
-              Showing cached data — server unreachable
+              {t("server.stale")}
             </Text>
           ) : null}
 
@@ -533,12 +548,12 @@ export default function ServerProfile() {
           ) : null}
 
           <View className="flex-row mt-4">
-            <StatPill label="Users" value={server?.userCount} />
-            <StatPill label="Posts" value={server?.postCount} />
+            <StatPill label={t("server.users")} value={server?.userCount} />
+            <StatPill label={t("server.posts")} value={server?.postCount} />
             {server?.openRegistrations != null ? (
               <StatPill
-                label="Registration"
-                value={server.openRegistrations ? "Open" : "Closed"}
+                label={t("server.registration")}
+                value={server.openRegistrations ? t("server.open") : t("server.closed")}
               />
             ) : null}
           </View>
@@ -546,11 +561,12 @@ export default function ServerProfile() {
           <Pressable
             onPress={openPicker}
             android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+            accessibilityRole="button"
             className="flex-row items-center self-start   px-4 py-2.5 mt-4"
           >
             <PlusCircle size={14} color={ink(0.8)} strokeWidth={2} />
             <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content ml-2">
-              Add to Circle
+              {t("profile.addToCircle")}
             </Text>
           </Pressable>
         </View>
@@ -579,14 +595,15 @@ export default function ServerProfile() {
                 <Pressable
                   onPress={() => loadPosts({ page: 1 })}
                   className="  px-5 py-2.5"
+                  accessibilityRole="button"
                 >
                   <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content">
-                    Retry
+                    {t("feed.retry")}
                   </Text>
                 </Pressable>
               </View>
             ) : posts.length === 0 ? (
-              <EmptyTab message="No public posts yet." />
+              <EmptyTab message={t("server.noPublicPosts")} />
             ) : (
               <>
                 {posts.map((post) => (
@@ -601,9 +618,10 @@ export default function ServerProfile() {
                         onPress={() => loadPosts({ page: postsPage + 1, append: true })}
                         className="  px-6 py-3"
                         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                        accessibilityRole="button"
                       >
                         <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content">
-                          Load more
+                          {t("common.loadMore")}
                         </Text>
                       </Pressable>
                     )}
@@ -632,16 +650,17 @@ export default function ServerProfile() {
                     onPress={loadDiscover}
                     className="bg-black/40 px-5 py-2.5"
                     android_ripple={{ color: "rgba(255,255,255,0.1)" }}
+                    accessibilityRole="button"
                   >
                     <Text className="font-ui uppercase tracking-[0.16em] text-xs text-white">
-                      Retry
+                      {t("feed.retry")}
                     </Text>
                   </Pressable>
                 </View>
               ) : !recSections || recSections.length === 0 ? (
                 <View className="mx-4 my-4 bg-black/50 px-6 py-16 items-center">
                   <Text className="font-ui text-base text-white/80 text-center">
-                    This server hasn't featured anything to discover yet.
+                    {t("server.noDiscover")}
                   </Text>
                 </View>
               ) : (
@@ -657,10 +676,10 @@ export default function ServerProfile() {
           {/* ── Circles ── */}
           {tab === "circles" ? (
             circles.length === 0 ? (
-              <EmptyTab message="No public circles." />
+              <EmptyTab message={t("server.noPublicCircles")} />
             ) : (
               <>
-                <SectionHeading>Circles</SectionHeading>
+                <SectionHeading>{t("nav.circles")}</SectionHeading>
                 {circles.map((c) => (
                   <CachedRow key={c.id} item={c} baseUrl={baseUrl} />
                 ))}
@@ -671,10 +690,10 @@ export default function ServerProfile() {
           {/* ── Groups ── */}
           {tab === "groups" ? (
             groups.length === 0 ? (
-              <EmptyTab message="No public groups." />
+              <EmptyTab message={t("server.noPublicGroups")} />
             ) : (
               <>
-                <SectionHeading>Groups</SectionHeading>
+                <SectionHeading>{t("nav.groups")}</SectionHeading>
                 {groups.map((g) => (
                   <CachedRow key={g.id} item={g} baseUrl={baseUrl} />
                 ))}
@@ -685,10 +704,10 @@ export default function ServerProfile() {
           {/* ── Pages ── */}
           {tab === "pages" ? (
             pages.length === 0 ? (
-              <EmptyTab message="No public pages." />
+              <EmptyTab message={t("server.noPublicPages")} />
             ) : (
               <>
-                <SectionHeading>Pages</SectionHeading>
+                <SectionHeading>{t("nav.pages")}</SectionHeading>
                 {pages.map((p, i) => (
                   <PageRow key={p.url || i} page={p} domain={domain} />
                 ))}
@@ -707,14 +726,21 @@ export default function ServerProfile() {
         <Pressable
           className="flex-1 bg-black/50"
           onPress={() => setShowPicker(false)}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
         />
         <View className="bg-base-100   max-h-[60%]">
           {/* Header */}
           <View className="flex-row items-center justify-between px-5 pt-4 pb-3  ">
-            <Text className="font-ui text-lg text-base-content">
-              Add {domain} to Circle
+            <Text accessibilityRole="header" className="font-ui text-lg text-base-content">
+              {t("profile.addToCircleTitle", { name: domain })}
             </Text>
-            <Pressable onPress={() => setShowPicker(false)} hitSlop={8}>
+            <Pressable
+              onPress={() => setShowPicker(false)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("common.close")}
+            >
               <X size={18} color={ink(0.7)} strokeWidth={2} />
             </Pressable>
           </View>
@@ -727,7 +753,7 @@ export default function ServerProfile() {
             ) : pickerCircles.length === 0 ? (
               <View className="px-6 py-10 items-center">
                 <Text className="font-ui text-base text-base-content/55 text-center">
-                  No circles yet. Create one first.
+                  {t("profile.noCirclesCreateFirst")}
                 </Text>
               </View>
             ) : (
@@ -740,6 +766,8 @@ export default function ServerProfile() {
                     onPress={() => !isAdded && addToCircle(circle.id)}
                     android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                     className="flex-row items-center justify-between px-5 py-4  "
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isAdded, busy: isAdding, disabled: isAdded }}
                   >
                     <View className="flex-1 min-w-0 mr-3">
                       <Text
@@ -750,7 +778,7 @@ export default function ServerProfile() {
                       </Text>
                       {typeof circle.memberCount === "number" ? (
                         <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/40 mt-0.5">
-                          {circle.memberCount.toLocaleString()} members
+                          {t("common.members", { count: circle.memberCount })}
                         </Text>
                       ) : null}
                     </View>

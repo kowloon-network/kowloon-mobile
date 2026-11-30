@@ -10,6 +10,7 @@
 
 import { Pressable, Text, View } from "react-native";
 import { X } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../posts/Avatar.jsx";
 import { NOTIF_TYPES } from "../../lib/notifications.js";
@@ -23,9 +24,14 @@ export function NotificationRow({
   onDismiss,
 }) {
   const ink = useInk();
-  const meta = NOTIF_TYPES[notification?.type] || {
-    label: notification?.type || "Notification",
-    Icon: null,
+  const { t } = useTranslation();
+  const known = NOTIF_TYPES[notification?.type];
+  // Labels come from the phrasebook; NOTIF_TYPES supplies icon + color only.
+  const meta = {
+    ...(known || { Icon: null }),
+    label: known
+      ? t(`notif.types.${notification.type}`)
+      : notification?.type || t("notif.notification"),
   };
   const Icon = meta.Icon;
   const actor = {
@@ -34,11 +40,26 @@ export function NotificationRow({
     icon: notification?.actorIcon,
   };
   const unread = !notification?.read;
+  const when = timeAgo(notification?.createdAt);
+  const summary = notification?.summary || meta.label;
+  // The row is one control for screen readers (open + mark read); dismiss is
+  // offered as a custom action so it isn't swallowed by the row on iOS.
+  const rowLabel = t(unread ? "notif.a11y.rowUnread" : "notif.a11y.row", {
+    summary,
+    type: meta.label,
+    time: when,
+  });
 
   return (
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="button"
+      accessibilityLabel={rowLabel}
+      accessibilityActions={[{ name: "dismiss", label: t("notif.a11y.dismiss") }]}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === "dismiss") onDismiss?.();
+      }}
       className={`flex-row items-center px-5 py-4   bg-base-100 ${
         unread ? "" : "opacity-60"
       }`}
@@ -60,7 +81,7 @@ export function NotificationRow({
             className="flex-1 font-ui text-[15px] text-base-content leading-snug"
             numberOfLines={3}
           >
-            {notification?.summary || meta.label}
+            {summary}
           </Text>
         </View>
         <View className="flex-row items-center mt-1">
@@ -78,7 +99,7 @@ export function NotificationRow({
             ·
           </Text>
           <Text className="font-ui text-[10px] text-base-content/55">
-            {timeAgo(notification?.createdAt)}
+            {when}
           </Text>
         </View>
       </View>
@@ -89,7 +110,7 @@ export function NotificationRow({
         android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
         className="ml-2 p-1"
         accessibilityRole="button"
-        accessibilityLabel="Dismiss notification"
+        accessibilityLabel={t("notif.a11y.dismiss")}
       >
         <X size={16} color={ink(0.45)} strokeWidth={1.75} />
       </Pressable>

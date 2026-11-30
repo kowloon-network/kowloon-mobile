@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Modal, Pressable, Text } from "react-native";
 import { Ban, BellOff, MoreVertical } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import { useInk } from "../../lib/useInk.js";
 
 const DROPDOWN_WIDTH = 220;
@@ -19,6 +20,7 @@ const COLOR_DANGER = "#CC272E";
 
 export function ServerMoreMenu({ domain, client, account }) {
   const ink = useInk();
+  const { t } = useTranslation();
   const triggerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [dropPos, setDropPos] = useState({ top: 0, left: 0 });
@@ -58,19 +60,19 @@ export function ServerMoreMenu({ domain, client, account }) {
     const memberId = `@${domain}`;
     if (state.blocked) {
       Alert.alert(
-        "Unblock server?",
-        `Unblock ${domain}? Everyone on that server will be able to reach you again.`,
+        t("server.unblockTitle"),
+        t("server.unblockBody", { domain }),
         [
-          { text: "Cancel", style: "cancel" },
+          { text: t("common.cancel"), style: "cancel" },
           {
-            text: "Unblock",
+            text: t("common.unblock"),
             style: "destructive",
             onPress: async () => {
               try {
                 await client.activities.removeFromCircle({ circleId: authUser?.blocked, memberId });
                 setState((s) => ({ ...s, blocked: false }));
               } catch (e) {
-                Alert.alert("Couldn't unblock", e?.message || "Please try again.");
+                Alert.alert(t("server.unblockFailed"), e?.message || t("post.pleaseTryAgain"));
               }
             },
           },
@@ -79,19 +81,19 @@ export function ServerMoreMenu({ domain, client, account }) {
       );
     } else {
       Alert.alert(
-        `Block ${domain}?`,
-        "Nothing from this server — no posts, replies, or reacts from anyone on it — will reach you again.",
+        t("server.blockTitle", { domain }),
+        t("server.blockBody"),
         [
-          { text: "Cancel", style: "cancel" },
+          { text: t("common.cancel"), style: "cancel" },
           {
-            text: "Block",
+            text: t("common.block"),
             style: "destructive",
             onPress: async () => {
               try {
                 await client.activities.addToCircle({ circleId: authUser?.blocked, memberId });
                 setState((s) => ({ ...s, blocked: true }));
               } catch (e) {
-                Alert.alert("Couldn't block", e?.message || "Please try again.");
+                Alert.alert(t("post.blockFailed"), e?.message || t("post.pleaseTryAgain"));
               }
             },
           },
@@ -106,18 +108,18 @@ export function ServerMoreMenu({ domain, client, account }) {
     const memberId = `@${domain}`;
     if (state.muted) {
       Alert.alert(
-        "Unmute server?",
-        `Unmute ${domain}? Posts from that server will appear in your feed again.`,
+        t("server.unmuteTitle"),
+        t("server.unmuteBody", { domain }),
         [
-          { text: "Cancel", style: "cancel" },
+          { text: t("common.cancel"), style: "cancel" },
           {
-            text: "Unmute",
+            text: t("common.unmute"),
             onPress: async () => {
               try {
                 await client.activities.removeFromCircle({ circleId: authUser?.muted, memberId });
                 setState((s) => ({ ...s, muted: false }));
               } catch (e) {
-                Alert.alert("Couldn't unmute", e?.message || "Please try again.");
+                Alert.alert(t("server.unmuteFailed"), e?.message || t("post.pleaseTryAgain"));
               }
             },
           },
@@ -126,19 +128,19 @@ export function ServerMoreMenu({ domain, client, account }) {
       );
     } else {
       Alert.alert(
-        `Mute ${domain}?`,
-        "Posts from this server won't appear in your feed. You can undo this any time.",
+        t("server.muteTitle", { domain }),
+        t("server.muteBody"),
         [
-          { text: "Cancel", style: "cancel" },
+          { text: t("common.cancel"), style: "cancel" },
           {
-            text: "Mute",
+            text: t("common.mute"),
             style: "destructive",
             onPress: async () => {
               try {
                 await client.activities.addToCircle({ circleId: authUser?.muted, memberId });
                 setState((s) => ({ ...s, muted: true }));
               } catch (e) {
-                Alert.alert("Couldn't mute", e?.message || "Please try again.");
+                Alert.alert(t("post.muteFailed"), e?.message || t("post.pleaseTryAgain"));
               }
             },
           },
@@ -152,14 +154,14 @@ export function ServerMoreMenu({ domain, client, account }) {
     {
       key: "block",
       Icon: Ban,
-      label: state.blocked ? "Unblock Server" : "Block Server",
+      label: state.blocked ? t("server.unblockServer") : t("server.blockServer"),
       danger: !state.blocked,
       onPress: toggleBlock,
     },
     {
       key: "mute",
       Icon: BellOff,
-      label: state.muted ? "Unmute Server" : "Mute Server",
+      label: state.muted ? t("server.unmuteServer") : t("server.muteServer"),
       onPress: toggleMute,
     },
   ];
@@ -171,15 +173,23 @@ export function ServerMoreMenu({ domain, client, account }) {
         onPress={openMenu}
         hitSlop={8}
         android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
-        accessibilityLabel="More options"
+        accessibilityRole="button"
+        accessibilityLabel={t("profile.a11y.moreOptions")}
+        accessibilityState={{ expanded: open }}
       >
         <MoreVertical size={20} color={ink(0.85)} strokeWidth={STROKE} />
       </Pressable>
 
       <Modal visible={open} transparent animationType="none" onRequestClose={close}>
-        <Pressable className="flex-1" onPress={close}>
+        <Pressable
+          className="flex-1"
+          onPress={close}
+          accessible={false}
+        >
+          {/* Wrappers stay out of the a11y tree so they don't swallow the items. */}
           <Pressable
             onPress={() => {}}
+            accessible={false}
             style={{
               position: "absolute",
               top: dropPos.top,
@@ -193,6 +203,7 @@ export function ServerMoreMenu({ domain, client, account }) {
                 key={item.key}
                 onPress={item.onPress}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                accessibilityRole="menuitem"
                 className="flex-row items-center px-4 py-3"
               >
                 <item.Icon
