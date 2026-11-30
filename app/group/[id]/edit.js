@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader } from "../../../src/components/nav/AppHeader.jsx";
 import { Button } from "../../../src/components/ui/Button.jsx";
@@ -19,6 +20,7 @@ export default function EditGroup() {
   const { id } = useLocalSearchParams();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
+  const { t } = useTranslation();
 
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -34,11 +36,11 @@ export default function EditGroup() {
       const res = await client.feeds.getGroup({ groupId: String(id) });
       setGroup(res?.item || res?.group || res || null);
     } catch (e) {
-      setLoadError(e?.message || "Couldn't load this group.");
+      setLoadError(e?.message || t("group.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -98,14 +100,14 @@ export default function EditGroup() {
       });
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't save changes.");
+      setError(e?.message || t("composer.saveFailed"));
       setSubmitting(false);
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="Edit Group" />
+      <AppHeader back title={t("group.editTitle")} />
 
       {loading ? (
         <View className="py-20 items-center">
@@ -116,14 +118,14 @@ export default function EditGroup() {
           <Text className="font-ui text-base text-error text-center mb-4">
             {loadError}
           </Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : !isOwner ? (
         <View className="py-20 items-center px-6">
           <Text className="font-ui text-base text-base-content/70 text-center mb-4">
-            You can only edit groups you own.
+            {t("group.editOwnerOnly")}
           </Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : group ? (
         <GroupForm

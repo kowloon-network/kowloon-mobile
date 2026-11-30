@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   FlatList,
@@ -26,6 +27,7 @@ export default function BrowseCircles() {
   const router = useRouter();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
+  const { t } = useTranslation();
 
   const [circles, setCircles] = useState([]);
   const [sort, setSort] = useState("reacts");
@@ -77,7 +79,7 @@ export default function BrowseCircles() {
         });
       } catch (e) {
         if (id !== fetchId.current) return;
-        setError(e?.message || "Couldn't load circles.");
+        setError(e?.message || t("circles.loadFailed"));
       } finally {
         if (id !== fetchId.current) return;
         setLoading(false);
@@ -86,7 +88,7 @@ export default function BrowseCircles() {
         loadingMoreRef.current = false;
       }
     },
-    [client, sort]
+    [client, sort, t]
   );
 
   // Initial load
@@ -113,14 +115,16 @@ export default function BrowseCircles() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="Discover Circles" />
+      <AppHeader back title={t("circles.discoverTitle")} />
 
       {/* Sort toggle sub-header */}
       <View className="px-5 pt-3 pb-4   flex-row justify-end">
-        <View className="flex-row items-center  ">
+        <View className="flex-row items-center  " accessibilityRole="tablist">
           <Pressable
             onPress={() => handleSortChange("reacts")}
             android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: sort === "reacts" }}
             className={`px-3 py-1.5 ${sort === "reacts" ? "bg-base-content" : "bg-transparent"}`}
           >
             <Text
@@ -128,12 +132,14 @@ export default function BrowseCircles() {
                 sort === "reacts" ? "text-base-100" : "text-base-content/55"
               }`}
             >
-              Popular
+              {t("sort.popular")}
             </Text>
           </Pressable>
           <Pressable
             onPress={() => handleSortChange("date")}
             android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: sort === "date" }}
             className={`px-3 py-1.5   ${sort === "date" ? "bg-base-content" : "bg-transparent"}`}
           >
             <Text
@@ -141,7 +147,7 @@ export default function BrowseCircles() {
                 sort === "date" ? "text-base-100" : "text-base-content/55"
               }`}
             >
-              Newest
+              {t("sort.newest")}
             </Text>
           </Pressable>
         </View>
@@ -179,16 +185,17 @@ export default function BrowseCircles() {
                 onPress={() => load({ pageNum: 1, currentSort: sort })}
                 className="  px-5 py-2.5"
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content">
-                  Retry
+                  {t("feed.retry")}
                 </Text>
               </Pressable>
             </View>
           ) : (
             <View className="px-6 py-20 items-center">
               <Text className="font-ui text-base text-base-content/60 text-center">
-                No circles to discover yet.
+                {t("circles.nothingToDiscover")}
               </Text>
             </View>
           )

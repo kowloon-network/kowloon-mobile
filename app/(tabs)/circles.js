@@ -9,6 +9,7 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   FlatList,
   Pressable,
@@ -33,6 +34,7 @@ export default function Circles() {
   const router = useRouter();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
+  const { t } = useTranslation();
 
   const { tab: initialTab } = useLocalSearchParams();
   const [tab, setTab] = useState(initialTab === "browse" ? "browse" : "mine"); // "mine" | "browse"
@@ -80,13 +82,13 @@ export default function Circles() {
         setBlockedCircle(blockedRes?.item ?? blockedRes ?? null);
         setMutedCircle(mutedRes?.item ?? mutedRes ?? null);
       } catch (e) {
-        setMineError(e?.message || "Couldn't load your circles.");
+        setMineError(e?.message || t("circles.loadMineFailed"));
       } finally {
         setMineLoading(false);
         setMineRefreshing(false);
       }
     },
-    [client, account?.id]
+    [client, account?.id, t]
   );
 
   const loadBrowse = useCallback(
@@ -108,13 +110,13 @@ export default function Circles() {
           )
         );
       } catch (e) {
-        setBrowseError(e?.message || "Couldn't load circles.");
+        setBrowseError(e?.message || t("circles.loadFailed"));
       } finally {
         setBrowseLoading(false);
         setBrowseRefreshing(false);
       }
     },
-    [client, account?.id]
+    [client, account?.id, t]
   );
 
   useFocusEffect(
@@ -136,29 +138,30 @@ export default function Circles() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader title="Circles" />
+      <AppHeader title={t("circles.browse")} />
 
       <TabletColumns>
       <Pressable
         onPress={() => router.push("/circle/new")}
         className="flex-row items-center justify-center gap-2 bg-primary py-3.5 mx-4 mt-4 mb-1"
         android_ripple={{ color: "rgba(255,255,255,0.15)" }}
+        accessibilityRole="button"
       >
         <Plus size={16} color="#FFFFFF" strokeWidth={2.25} />
         <Text className="font-ui uppercase tracking-[0.18em] text-sm text-primary-content">
-          Create Circle
+          {t("circle.create")}
         </Text>
       </Pressable>
 
       {/* Tabs */}
-      <View className="flex-row  ">
+      <View className="flex-row  " accessibilityRole="tablist">
         <TabButton
-          label="My Circles"
+          label={t("circles.mine")}
           active={tab === "mine"}
           onPress={() => setTab("mine")}
         />
         <TabButton
-          label="Browse"
+          label={t("circles.browseTab")}
           active={tab === "browse"}
           onPress={() => {
             setTab("browse");
@@ -193,8 +196,8 @@ export default function Circles() {
             <EmptyState
               message={
                 tab === "mine"
-                  ? "No circles yet. Circles are curated lists of people whose posts you want to read. Create one, or find one under Browse to copy."
-                  : "Nothing to browse. No public circles to discover yet. Create your own."
+                  ? t("circles.mineEmptyLong")
+                  : t("circles.browseEmptyLong")
               }
             />
           )
@@ -202,12 +205,15 @@ export default function Circles() {
         ListFooterComponent={
           tab === "mine" && (blockedCircle || mutedCircle) ? (
             <View className="mt-6 pt-4 border-t-2 border-base-300">
-              <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content/50 px-5 pb-2">
-                Blocked & Muted
+              <Text
+                accessibilityRole="header"
+                className="font-ui uppercase tracking-[0.16em] text-xs text-base-content/50 px-5 pb-2"
+              >
+                {t("circles.blockedMuted")}
               </Text>
               {blockedCircle ? (
                 <CircleCard
-                  circle={{ ...blockedCircle, name: "Blocked" }}
+                  circle={{ ...blockedCircle, name: t("circles.blocked") }}
                   serverDomain={account?.server}
                   baseUrl={account?.baseUrl}
                   onPress={() =>
@@ -217,7 +223,7 @@ export default function Circles() {
               ) : null}
               {mutedCircle ? (
                 <CircleCard
-                  circle={{ ...mutedCircle, name: "Muted" }}
+                  circle={{ ...mutedCircle, name: t("circles.muted") }}
                   serverDomain={account?.server}
                   baseUrl={account?.baseUrl}
                   onPress={() =>
@@ -240,6 +246,8 @@ function TabButton({ label, active, onPress }) {
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
       className={`flex-1 py-3 items-center ${
         active ? "  -mb-[2px]" : ""
       }`}

@@ -4,6 +4,7 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   FlatList,
@@ -15,7 +16,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Plus } from "lucide-react-native";
 
-import { BackLink } from "../../src/components/ui/BackLink.jsx";
 import { GroupCard } from "../../src/components/groups/GroupCard.jsx";
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
 import { TabletColumns } from "../../src/components/layout/TabletColumns.jsx";
@@ -27,6 +27,7 @@ export default function Groups() {
   const router = useRouter();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
+  const { t } = useTranslation();
 
   const { tab: initialTab } = useLocalSearchParams();
   const [tab, setTab] = useState(initialTab === "browse" ? "browse" : "mine"); // "mine" | "browse"
@@ -50,13 +51,13 @@ export default function Groups() {
         const res = await client.feeds.getGroups({ limit: 50 });
         setBrowseList(res?.orderedItems || res?.items || []);
       } catch (e) {
-        setBrowseError(e?.message || "Couldn't load groups.");
+        setBrowseError(e?.message || t("groups.loadFailed"));
       } finally {
         setBrowseLoading(false);
         setBrowseRefreshing(false);
       }
     },
-    [client]
+    [client, t]
   );
 
   useFocusEffect(
@@ -80,29 +81,30 @@ export default function Groups() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader title="Groups" />
+      <AppHeader title={t("groups.browse")} />
 
       <TabletColumns>
       <Pressable
         onPress={() => router.push("/group/new")}
         className="flex-row items-center justify-center gap-2 bg-primary py-3.5 mx-4 mt-4 mb-1"
         android_ripple={{ color: "rgba(255,255,255,0.15)" }}
+        accessibilityRole="button"
       >
         <Plus size={16} color="#FFFFFF" strokeWidth={2.25} />
         <Text className="font-ui uppercase tracking-[0.18em] text-sm text-primary-content">
-          Create Group
+          {t("group.create")}
         </Text>
       </Pressable>
 
       {/* Tabs */}
-      <View className="flex-row  ">
+      <View className="flex-row  " accessibilityRole="tablist">
         <TabButton
-          label="My Groups"
+          label={t("groups.mine")}
           active={tab === "mine"}
           onPress={() => setTab("mine")}
         />
         <TabButton
-          label="Browse"
+          label={t("groups.browseTab")}
           active={tab === "browse"}
           onPress={() => {
             setTab("browse");
@@ -142,21 +144,22 @@ export default function Groups() {
                 onPress={onRefresh}
                 className="  px-5 py-2.5"
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content">
-                  Retry
+                  {t("feed.retry")}
                 </Text>
               </Pressable>
             </View>
           ) : (
             <View className="px-6 py-20 items-center">
               <Text className="font-ui text-lg text-base-content/70 text-center mb-2">
-                {tab === "mine" ? "No groups yet." : "Nothing to browse."}
+                {tab === "mine" ? t("groups.noneYet") : t("groups.nothingToBrowse")}
               </Text>
               <Text className="font-ui text-sm text-base-content/55 text-center leading-6">
                 {tab === "mine"
-                  ? "Find a group under Browse, or create your own."
-                  : "Be the first to start one."}
+                  ? t("groups.noneYetHint")
+                  : t("groups.nothingToBrowseHint")}
               </Text>
             </View>
           )
@@ -173,6 +176,8 @@ function TabButton({ label, active, onPress }) {
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
       className={`flex-1 py-3 items-center ${
         active ? "  -mb-[2px]" : ""
       }`}

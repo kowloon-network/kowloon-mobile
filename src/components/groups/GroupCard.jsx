@@ -4,15 +4,30 @@
 // only id/name/icon, so policy and count just won't render).
 
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { GroupAvatar } from "./GroupAvatar.jsx";
-import {
-  groupVisibilityLabel,
-  rsvpPolicyLabel,
-} from "../../lib/groups.js";
+import { RSVP_POLICIES } from "../../lib/groups.js";
+
+// Phrasebook versions of the labels in lib/groups.js (same rules, keyed by
+// value so they translate). Shared by the group screens.
+export function groupVisibilityText(t, to, serverDomain) {
+  if (to === "@public") return t("group.vis.public");
+  if (serverDomain && to === `@${serverDomain}`) return t("group.vis.server");
+  if (typeof to === "string" && to.startsWith("circle:")) {
+    return t("group.vis.privateCircle");
+  }
+  return t("group.vis.private");
+}
+
+export function rsvpPolicyText(t, value) {
+  const known = RSVP_POLICIES.some((p) => p.value === value);
+  return t(`group.rsvp.${known ? value : "open"}`);
+}
 
 export function GroupCard({ group, serverDomain, baseUrl, onPress }) {
-  const visibility = groupVisibilityLabel(group?.to, serverDomain);
+  const { t } = useTranslation();
+  const visibility = groupVisibilityText(t, group?.to, serverDomain);
   const memberCount = group?.memberCount;
   const hasMeta = typeof group?.to === "string" || typeof memberCount === "number";
 
@@ -20,6 +35,7 @@ export function GroupCard({ group, serverDomain, baseUrl, onPress }) {
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="button"
       className="flex-row items-center px-5 py-4   bg-base-100"
     >
       <GroupAvatar group={group} size={44} baseUrl={baseUrl} />
@@ -43,7 +59,7 @@ export function GroupCard({ group, serverDomain, baseUrl, onPress }) {
                   ·
                 </Text>
                 <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55">
-                  {rsvpPolicyLabel(group.rsvpPolicy)}
+                  {rsvpPolicyText(t, group.rsvpPolicy)}
                 </Text>
               </>
             ) : null}
@@ -53,7 +69,7 @@ export function GroupCard({ group, serverDomain, baseUrl, onPress }) {
                   ·
                 </Text>
                 <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55">
-                  {memberCount} {memberCount === 1 ? "member" : "members"}
+                  {t("common.members", { count: memberCount })}
                 </Text>
               </>
             ) : null}

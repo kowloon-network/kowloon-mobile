@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { ImagePlus, X } from "lucide-react-native";
@@ -62,6 +63,7 @@ export function CircleForm({
   const { keyboardInset } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [name, setName] = useState(initialValues.name || "");
   const [description, setDescription] = useState(
@@ -83,12 +85,37 @@ export function CircleForm({
   const [searching, setSearching] = useState(false);
   const debounceRef = useRef(null);
 
-  const visibilityOptions = circleVisibilityOptions(
+  // Values come from lib/circles.js (public, server, only me, in that
+  // order); the words come from the phrasebook.
+  const systemCircleName =
+    initialValues.type === "System" ? initialValues.name : null;
+  const [publicOpt, serverOpt, selfOpt] = circleVisibilityOptions(
     account?.server,
     account?.serverName,
     account?.id,
-    initialValues.type === "System" ? initialValues.name : null
+    systemCircleName
   );
+  const visibilityOptions = [
+    {
+      ...publicOpt,
+      label: t("circle.public"),
+      summary:
+        systemCircleName === "Blocked"
+          ? t("circle.publicSummaryBlocked")
+          : systemCircleName === "Muted"
+            ? t("circle.publicSummaryMuted")
+            : t("circle.publicSummaryAll"),
+    },
+    {
+      ...serverOpt,
+      label: t("circle.server"),
+      summary: t("visibility.community.summary", {
+        server:
+          account?.serverName || account?.server || t("visibility.thisServer"),
+      }),
+    },
+    { ...selfOpt, label: t("circle.onlyMe"), summary: t("circle.onlyMeSummary") },
+  ];
   const memberIds = new Set(members.map((m) => m.id));
 
   // Debounced member search.
@@ -175,7 +202,13 @@ export function CircleForm({
       >
         {/* Icon + name — locked for System circles (fixed identity) */}
         <View className="flex-row items-center mb-5">
-          <Pressable onPress={lockMetadata ? undefined : pickIcon} className="relative">
+          <Pressable
+            onPress={lockMetadata ? undefined : pickIcon}
+            accessible={!lockMetadata}
+            accessibilityRole="button"
+            accessibilityLabel={t("circle.changeIcon")}
+            className="relative"
+          >
             <CircleAvatar
               circle={previewCircle}
               size={64}
@@ -192,14 +225,15 @@ export function CircleForm({
             ) : null}
           </Pressable>
           <View className="flex-1 ml-4">
-            <FieldLabel>Name</FieldLabel>
+            <FieldLabel>{t("circle.name")}</FieldLabel>
             {lockMetadata ? (
               <Text className="font-ui text-base text-base-content py-2.5">{name}</Text>
             ) : (
               <TextInput
                 value={name}
                 onChangeText={setName}
-                placeholder="Circle name"
+                accessibilityLabel={t("circle.name")}
+                placeholder={t("circle.circleNamePlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
               />
@@ -210,12 +244,13 @@ export function CircleForm({
         {/* Description — locked for System circles */}
         {!lockMetadata ? (
           <View className="mb-5">
-            <FieldLabel>Description</FieldLabel>
+            <FieldLabel>{t("circle.description")}</FieldLabel>
             <TextInput
               value={description}
               onChangeText={setDescription}
               multiline
-              placeholder="What's this circle for?"
+              accessibilityLabel={t("circle.description")}
+              placeholder={t("circle.descriptionPlaceholder")}
               placeholderTextColor={ink(0.35)}
               className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-16"
             />
@@ -224,8 +259,13 @@ export function CircleForm({
 
         {/* Visibility */}
         <View className="mb-5">
-          <FieldLabel>Visibility</FieldLabel>
-          <View className="flex-row" style={{ gap: 8 }}>
+          <FieldLabel>{t("circle.visibility")}</FieldLabel>
+          <View
+            className="flex-row"
+            style={{ gap: 8 }}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t("circle.visibility")}
+          >
             {visibilityOptions.map((opt) => {
               const selected = to === opt.value;
               return (
@@ -233,6 +273,10 @@ export function CircleForm({
                   key={opt.label}
                   onPress={() => setTo(opt.value)}
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                  accessibilityRole="radio"
+                  accessibilityLabel={opt.label}
+                  accessibilityHint={opt.summary}
+                  accessibilityState={{ checked: selected }}
                   className="flex-1"
                 >
                   {/* Background on an inner View: a bg on the ripple-owning
@@ -259,7 +303,7 @@ export function CircleForm({
 
         {/* Members */}
         <View className="mb-5">
-          <FieldLabel>Members</FieldLabel>
+          <FieldLabel>{t("circle.membersLabel")}</FieldLabel>
 
           {members.length > 0 ? (
             <View className="mb-2">
@@ -286,6 +330,8 @@ export function CircleForm({
                   <Pressable
                     onPress={() => removeMember(m.id)}
                     hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("circle.a11y.removeMember", { name: m.name })}
                     android_ripple={{
                       color: "rgba(0,0,0,0.06)",
                       borderless: true,
@@ -302,7 +348,8 @@ export function CircleForm({
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Name, @handle, or @user@other.server"
+            accessibilityLabel={t("circle.addMemberHeading")}
+            placeholder={t("circle.addMemberPlaceholder")}
             placeholderTextColor={ink(0.35)}
             autoCapitalize="none"
             autoCorrect={false}
@@ -323,6 +370,8 @@ export function CircleForm({
                     onPress={() => !already && addMember(m)}
                     disabled={already}
                     android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: already }}
                     className="flex-row items-center px-3 py-2.5  "
                   >
                     <Avatar actor={m} size={30} baseUrl={account?.baseUrl} />
@@ -341,7 +390,7 @@ export function CircleForm({
                       </Text>
                     </View>
                     <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ml-2">
-                      {already ? "Added" : "Add"}
+                      {already ? t("circle.added") : t("common.add")}
                     </Text>
                   </Pressable>
                 );
@@ -361,15 +410,28 @@ export function CircleForm({
         className="flex-row items-center justify-end px-5 pt-3  "
         style={{ paddingBottom: (keyboardInset > 0 ? 0 : insets.bottom) + 12 }}
       >
-        <Pressable onPress={onCancel} hitSlop={6} className="px-4 py-2.5 mr-2">
+        <Pressable
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+          className="px-4 py-2.5 mr-2"
+        >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-            Cancel
+            {t("common.cancel")}
           </Text>
         </Pressable>
         <Pressable
           onPress={submit}
           disabled={!name.trim() || submitting}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+          accessibilityRole="button"
+          accessibilityLabel={
+            mode === "edit" ? t("common.saveChanges") : t("circle.create")
+          }
+          accessibilityState={{
+            disabled: !name.trim() || submitting,
+            busy: submitting,
+          }}
           className={`flex-row items-center px-5 py-2.5 bg-primary ${
             !name.trim() || submitting ? "opacity-40" : ""
           }`}
@@ -378,7 +440,7 @@ export function CircleForm({
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {mode === "edit" ? "Save Changes" : "Create Circle"}
+              {mode === "edit" ? t("common.saveChanges") : t("circle.create")}
             </Text>
           )}
         </Pressable>

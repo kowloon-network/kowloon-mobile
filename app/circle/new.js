@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
@@ -14,6 +15,7 @@ import { extractCircleId } from "../../src/lib/circles.js";
 export default function NewCircle() {
   const router = useRouter();
   const client = useActiveClient();
+  const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -55,14 +57,14 @@ export default function NewCircle() {
         router.back();
       }
     } catch (e) {
-      setError(e?.message || "Couldn't create the circle.");
+      setError(e?.message || t("circle.createFailed"));
       setSubmitting(false);
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="New Circle" />
+      <AppHeader back title={t("circle.newTitle")} />
       <CircleForm
         mode="create"
         submitting={submitting}

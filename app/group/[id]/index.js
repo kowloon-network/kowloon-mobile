@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   Compass,
   Flag,
@@ -37,11 +38,11 @@ import { AddToDiscoveryModal } from "../../../src/components/discover/AddToDisco
 import { ReportSheet } from "../../../src/components/posts/FlagSheet.jsx";
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { resolveImageUrl } from "../../../src/lib/resolveImageUrl.js";
+import { joinNeedsApproval } from "../../../src/lib/groups.js";
 import {
-  groupVisibilityLabel,
-  joinNeedsApproval,
-  rsvpPolicyLabel,
-} from "../../../src/lib/groups.js";
+  groupVisibilityText,
+  rsvpPolicyText,
+} from "../../../src/components/groups/GroupCard.jsx";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useInk } from "../../../src/lib/useInk.js";
 import { useIsStaff } from "../../../src/lib/useIsAdmin.js";
@@ -66,6 +67,7 @@ export default function GroupDetail() {
   const account = useSelector(selectActiveAccount);
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [group, setGroup] = useState(null);
   const [members, setMembers] = useState([]);
@@ -93,7 +95,7 @@ export default function GroupDetail() {
         [];
       setMembers(mlist.map(memberView));
     } catch (e) {
-      setError(e?.message || "Couldn't load this group.");
+      setError(e?.message || t("group.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -112,7 +114,7 @@ export default function GroupDetail() {
     [members, account?.id]
   );
   const canPost = isOwner || isMember;
-  const visibility = groupVisibilityLabel(group?.to, account?.server);
+  const visibility = groupVisibilityText(t, group?.to, account?.server);
   const viewerIsLocal = isLocalToServer(account?.id, account?.server);
   const needsApproval = joinNeedsApproval(group?.rsvpPolicy, viewerIsLocal);
   const inviteOnly = group?.rsvpPolicy === "inviteOnly";
@@ -133,9 +135,9 @@ export default function GroupDetail() {
   // Share a group internally (as a Link post) or externally (OS share sheet) (#70).
   function handleShareGroup() {
     if (!shareUrl) return;
-    Alert.alert(group?.name || "Share group", "Share this group", [
+    Alert.alert(group?.name || t("group.shareTitle"), t("group.shareMessage"), [
       {
-        text: "Post as a Link",
+        text: t("group.postAsLink"),
         onPress: () =>
           router.push({
             pathname: "/compose",
@@ -143,7 +145,7 @@ export default function GroupDetail() {
           }),
       },
       {
-        text: "Share via…",
+        text: t("group.shareVia"),
         onPress: () =>
           Share.share({
             url: shareUrl,
@@ -151,7 +153,7 @@ export default function GroupDetail() {
             title: group?.name || "",
           }).catch(() => {}),
       },
-      { text: "Cancel", style: "cancel" },
+      { text: t("common.cancel"), style: "cancel" },
     ]);
   }
 
@@ -163,8 +165,8 @@ export default function GroupDetail() {
       await load();
     } catch (e) {
       Alert.alert(
-        needsApproval ? "Couldn't request to join" : "Couldn't join",
-        e?.message || "Please try again."
+        needsApproval ? t("group.requestFailedTitle") : t("group.joinFailedTitle"),
+        e?.message || t("post.pleaseTryAgain")
       );
     } finally {
       setBusy(false);
@@ -174,12 +176,12 @@ export default function GroupDetail() {
   async function handleLeave() {
     if (busy) return;
     Alert.alert(
-      "Leave group?",
-      `You'll stop seeing posts from "${group?.name}".`,
+      t("group.leaveTitle"),
+      t("group.leaveBody", { name: group?.name }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Leave",
+          text: t("group.leave"),
           style: "destructive",
           onPress: async () => {
             setBusy(true);
@@ -187,7 +189,7 @@ export default function GroupDetail() {
               await client.activities.leaveGroup({ groupId: String(id) });
               await load();
             } catch (e) {
-              Alert.alert("Couldn't leave", e?.message || "Please try again.");
+              Alert.alert(t("group.leaveFailed"), e?.message || t("post.pleaseTryAgain"));
             } finally {
               setBusy(false);
             }
@@ -199,11 +201,11 @@ export default function GroupDetail() {
 
   function confirmDelete() {
     Alert.alert(
-      "Delete group?",
-      `"${group?.name}" will be removed. This can't be undone.`,
+      t("group.deleteTitle"),
+      t("group.deleteBody", { name: group?.name }),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Delete", style: "destructive", onPress: handleDelete },
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("common.delete"), style: "destructive", onPress: handleDelete },
       ]
     );
   }
@@ -215,7 +217,7 @@ export default function GroupDetail() {
       await client.activities.deleteGroup({ groupId: String(id) });
       router.back();
     } catch (e) {
-      Alert.alert("Couldn't delete", e?.message || "Please try again.");
+      Alert.alert(t("group.deleteFailed"), e?.message || t("post.pleaseTryAgain"));
       setBusy(false);
     }
   }
@@ -237,7 +239,7 @@ export default function GroupDetail() {
             <Text className="font-ui text-base text-error text-center mb-4">
               {error}
             </Text>
-            <Button label="Back" variant="ghost" onPress={() => router.back()} />
+            <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
           </View>
         ) : group ? (
           <>
@@ -247,6 +249,7 @@ export default function GroupDetail() {
                 source={{ uri: resolveImageUrl(group.image, account?.baseUrl) }}
                 style={{ width: "100%", aspectRatio: 3 }}
                 resizeMode="cover"
+                accessible={false}
               />
             ) : null}
 
@@ -255,15 +258,16 @@ export default function GroupDetail() {
               <View className="flex-row items-center">
                 <GroupAvatar group={group} size={60} baseUrl={account?.baseUrl} />
                 <View className="flex-1 ml-4 min-w-0">
-                  <Text className="font-ui text-2xl text-base-content leading-tight">
+                  <Text
+                    accessibilityRole="header"
+                    className="font-ui text-2xl text-base-content leading-tight"
+                  >
                     {group.name}
                   </Text>
                   <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/55 mt-1">
-                    {visibility} · {rsvpPolicyLabel(group.rsvpPolicy)}
+                    {visibility} · {rsvpPolicyText(t, group.rsvpPolicy)}
                     {typeof group.memberCount === "number"
-                      ? ` · ${group.memberCount} ${
-                          group.memberCount === 1 ? "member" : "members"
-                        }`
+                      ? ` · ${t("common.members", { count: group.memberCount })}`
                       : ""}
                   </Text>
                 </View>
@@ -291,11 +295,12 @@ export default function GroupDetail() {
                     router.push(`/feed?view=${encodeURIComponent(String(id))}`)
                   }
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                  accessibilityRole="button"
                   className="flex-row items-center   px-3 py-2"
                 >
                   <Newspaper size={13} color={ink(0.85)} strokeWidth={1.75} />
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                    View Feed
+                    {t("group.viewFeed")}
                   </Text>
                 </Pressable>
 
@@ -303,11 +308,12 @@ export default function GroupDetail() {
                   <Pressable
                     onPress={handleShareGroup}
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                    accessibilityRole="button"
                     className="flex-row items-center   px-3 py-2"
                   >
                     <Share2 size={13} color={ink(0.85)} strokeWidth={1.75} />
                     <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                      Share
+                      {t("common.share")}
                     </Text>
                   </Pressable>
                 ) : null}
@@ -317,28 +323,34 @@ export default function GroupDetail() {
                     <Pressable
                       onPress={handleLeave}
                       disabled={busy}
+                      accessibilityLabel={t("group.leave")}
+                      accessibilityState={{ disabled: busy, busy }}
                       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                      accessibilityRole="button"
                       className="flex-row items-center   px-3 py-2"
                     >
                       <LogOut size={13} color={ink(0.85)} strokeWidth={1.75} />
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                        {busy ? "…" : "Leave"}
+                        {busy ? "…" : t("group.leave")}
                       </Text>
                     </Pressable>
                   ) : groupIsRemote ? (
                     <Text className="font-ui text-[11px] text-base-content/55 px-1 py-2">
-                      Only members of {groupDomain} can join for now
+                      {t("group.otherServerOnly", { domain: groupDomain })}
                     </Text>
                   ) : inviteOnly ? null : (
                     <Pressable
                       onPress={handleJoin}
                       disabled={busy}
                       android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+                      accessibilityRole="button"
+                      accessibilityLabel={needsApproval ? t("group.request") : t("group.join")}
+                      accessibilityState={{ disabled: busy, busy }}
                       className="flex-row items-center bg-primary   px-3 py-2"
                     >
                       <LogIn size={13} color="#FAF4E8" strokeWidth={1.75} />
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content ml-1.5">
-                        {busy ? "…" : needsApproval ? "Request" : "Join"}
+                        {busy ? "…" : needsApproval ? t("group.request") : t("group.join")}
                       </Text>
                     </Pressable>
                   )
@@ -351,11 +363,12 @@ export default function GroupDetail() {
                         router.push(`/group/${encodeURIComponent(String(id))}/pending`)
                       }
                       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                      accessibilityRole="button"
                       className="flex-row items-center   px-3 py-2"
                     >
                       <Inbox size={13} color={ink(0.85)} strokeWidth={1.75} />
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                        Pending
+                        {t("group.pending")}
                       </Text>
                     </Pressable>
                     <Pressable
@@ -363,22 +376,24 @@ export default function GroupDetail() {
                         router.push(`/group/${encodeURIComponent(String(id))}/edit`)
                       }
                       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                      accessibilityRole="button"
                       className="flex-row items-center   px-3 py-2"
                     >
                       <Pencil size={13} color={ink(0.85)} strokeWidth={1.75} />
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                        Edit
+                        {t("common.edit")}
                       </Text>
                     </Pressable>
                     <Pressable
                       onPress={confirmDelete}
                       disabled={busy}
                       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                      accessibilityRole="button"
                       className="flex-row items-center   px-3 py-2"
                     >
                       <Trash2 size={13} color="#CC272E" strokeWidth={1.75} />
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ml-1.5">
-                        Delete
+                        {t("common.delete")}
                       </Text>
                     </Pressable>
                   </>
@@ -388,11 +403,12 @@ export default function GroupDetail() {
                   <Pressable
                     onPress={() => setReportOpen(true)}
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                    accessibilityRole="button"
                     className="flex-row items-center   px-3 py-2"
                   >
                     <Flag size={13} color={ink(0.85)} strokeWidth={1.75} />
                     <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                      Report
+                      {t("common.report")}
                     </Text>
                   </Pressable>
                 ) : null}
@@ -401,11 +417,12 @@ export default function GroupDetail() {
                   <Pressable
                     onPress={() => setDiscoveryOpen(true)}
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                    accessibilityRole="button"
                     className="flex-row items-center   px-3 py-2"
                   >
                     <Compass size={13} color={ink(0.85)} strokeWidth={1.75} />
                     <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                      Add to Discovery
+                      {t("post.addToDiscovery")}
                     </Text>
                   </Pressable>
                 ) : null}
@@ -414,15 +431,18 @@ export default function GroupDetail() {
 
             {/* Members */}
             <View className="px-5 pt-5">
-              <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-3">
+              <Text
+                accessibilityRole="header"
+                className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-3"
+              >
                 {members.length
-                  ? `Members (${members.length})`
-                  : "Members"}
+                  ? t("group.membersWithCount", { count: members.length })
+                  : t("group.members")}
               </Text>
 
               {members.length === 0 ? (
                 <Text className="font-ui text-sm text-base-content/55 leading-6">
-                  No members yet.
+                  {t("group.noMembers")}
                 </Text>
               ) : (
                 members.map((m) => (
@@ -432,6 +452,8 @@ export default function GroupDetail() {
                       router.push(`/user/${encodeURIComponent(m.id)}`)
                     }
                     android_ripple={{ color: "rgba(0,0,0,0.04)" }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("group.a11y.openMember", { name: m.name })}
                     className="flex-row items-center py-3  "
                   >
                     <Avatar actor={m} size={36} baseUrl={account?.baseUrl} />
@@ -468,8 +490,13 @@ export default function GroupDetail() {
           style={{ bottom: (insets.bottom || 0) + 32, right: 20 }}
           className="absolute w-14 h-14 bg-primary   items-center justify-center"
           android_ripple={{ color: "rgba(255,255,255,0.15)" }}
+          accessibilityRole="button"
+          accessibilityLabel={t("group.a11y.postTo", { name: group?.name || "" })}
         >
-          <Text className="text-primary-content text-3xl leading-none mt-[-2px]">
+          <Text
+            accessible={false}
+            className="text-primary-content text-3xl leading-none mt-[-2px]"
+          >
             +
           </Text>
         </Pressable>

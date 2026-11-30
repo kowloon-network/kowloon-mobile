@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Copy } from "lucide-react-native";
 
 import { useActiveClient } from "../../lib/useActiveClient.js";
@@ -31,6 +32,7 @@ export function CopyCircleMenu({ circle, compact = false }) {
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [open, setOpen] = useState(false);
   const [myCircles, setMyCircles] = useState([]);
@@ -74,7 +76,7 @@ export function CopyCircleMenu({ circle, compact = false }) {
         router.push(`/circle/${encodeURIComponent(newId)}`);
       }
     } catch (e) {
-      toast.error("Couldn't save", { detail: e?.message });
+      toast.error(t("circle.couldNotSave"), { detail: e?.message });
     } finally {
       setBusy(false);
     }
@@ -83,23 +85,21 @@ export function CopyCircleMenu({ circle, compact = false }) {
   async function addMembersTo(target) {
     if (busy) return;
     if (!members.length) {
-      toast.info("Nothing to add", { detail: "This circle has no members to copy." });
+      toast.info(t("circle.nothingToAdd"), { detail: t("circle.noMembersToCopy") });
       return;
     }
     setBusy(true);
     try {
       await client.activities.addToCircle({ circleId: target.id, members });
       setOpen(false);
-      toast.success(
-        "Members added",
-        {
-          detail: `Added ${members.length} ${
-            members.length === 1 ? "member" : "members"
-          } to ${target.name}.`,
-        }
-      );
+      toast.success(t("circle.membersAdded"), {
+        detail: t("circle.addedDetail", {
+          count: members.length,
+          name: target.name,
+        }),
+      });
     } catch (e) {
-      toast.error("Couldn't add members", { detail: e?.message });
+      toast.error(t("circle.addMembersFailed"), { detail: e?.message });
     } finally {
       setBusy(false);
     }
@@ -111,6 +111,9 @@ export function CopyCircleMenu({ circle, compact = false }) {
         onPress={() => setOpen(true)}
         hitSlop={compact ? 6 : undefined}
         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+        accessibilityRole="button"
+        accessibilityLabel={t("circle.saveCircle")}
+        accessibilityState={{ expanded: open }}
         className={`flex-row items-center   ${
           compact ? "px-2 py-1" : "px-3 py-2"
         }`}
@@ -127,7 +130,7 @@ export function CopyCircleMenu({ circle, compact = false }) {
               : "tracking-[0.14em] text-[11px] ml-1.5"
           }`}
         >
-          Save
+          {t("common.save")}
         </Text>
       </Pressable>
 
@@ -141,19 +144,26 @@ export function CopyCircleMenu({ circle, compact = false }) {
         <View className="flex-1 justify-end">
           <Pressable
             onPress={() => setOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close")}
             style={StyleSheet.absoluteFill}
             className="bg-black/40"
           />
           <SafeAreaView edges={["bottom"]} className="bg-base-100">
             <View className=" ">
-              <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 px-5 pt-4 pb-2">
-                Save circle
+              <Text
+                accessibilityRole="header"
+                className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 px-5 pt-4 pb-2"
+              >
+                {t("circle.saveCircle")}
               </Text>
 
               <Pressable
                 onPress={copyAsNew}
                 disabled={busy}
                 android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: busy, busy }}
                 className="px-5 py-3.5   flex-row items-center"
               >
                 {busy ? (
@@ -166,14 +176,17 @@ export function CopyCircleMenu({ circle, compact = false }) {
                   />
                 )}
                 <Text className="font-ui text-base text-base-content ml-3">
-                  Save as a new circle
+                  {t("circle.saveAsNew")}
                 </Text>
               </Pressable>
 
               {myCircles.length > 0 ? (
                 <>
-                  <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/40 px-5 pt-3 pb-1">
-                    Add its members to
+                  <Text
+                    accessibilityRole="header"
+                    className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/40 px-5 pt-3 pb-1"
+                  >
+                    {t("circle.addItsMembersTo")}
                   </Text>
                   <ScrollView className="max-h-72">
                     {myCircles.map((c) => (
@@ -182,6 +195,7 @@ export function CopyCircleMenu({ circle, compact = false }) {
                         onPress={() => addMembersTo(c)}
                         disabled={busy}
                         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                        accessibilityRole="button"
                         className="px-5 py-3  "
                       >
                         <Text

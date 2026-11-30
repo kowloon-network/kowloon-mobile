@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader } from "../../../src/components/nav/AppHeader.jsx";
 import { Button } from "../../../src/components/ui/Button.jsx";
@@ -21,6 +22,7 @@ export default function EditCircle() {
   const { id } = useLocalSearchParams();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
+  const { t } = useTranslation();
 
   const [circle, setCircle] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -36,11 +38,11 @@ export default function EditCircle() {
       const res = await client.feeds.getCircle({ circleId: String(id) });
       setCircle(res?.item || res?.circle || res || null);
     } catch (e) {
-      setLoadError(e?.message || "Couldn't load this circle.");
+      setLoadError(e?.message || t("circle.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -104,14 +106,14 @@ export default function EditCircle() {
 
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't save changes.");
+      setError(e?.message || t("composer.saveFailed"));
       setSubmitting(false);
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title={circle?.type === "System" ? "Edit Visibility" : "Edit Circle"} />
+      <AppHeader back title={circle?.type === "System" ? t("circle.editVisibility") : t("circle.editTitle")} />
 
       {loading ? (
         <View className="py-20 items-center">
@@ -122,14 +124,14 @@ export default function EditCircle() {
           <Text className="font-ui text-base text-error text-center mb-4">
             {loadError}
           </Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : !canManage ? (
         <View className="py-20 items-center px-6">
           <Text className="font-ui text-base text-base-content/70 text-center mb-4">
-            You can only edit circles you own.
+            {t("circle.editOwnerOnly")}
           </Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : circle ? (
         <CircleForm

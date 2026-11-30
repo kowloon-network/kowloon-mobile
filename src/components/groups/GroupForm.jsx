@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { ImagePlus } from "lucide-react-native";
@@ -53,6 +54,7 @@ export function GroupForm({
   const { keyboardInset } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [name, setName] = useState(initialValues.name || "");
   const [summary, setSummary] = useState(
@@ -89,19 +91,37 @@ export function GroupForm({
     };
   }, [client, account?.id]);
 
-  const baseVisibility = groupVisibilityOptions(
+  // Values come from lib/groups.js; the words come from the phrasebook.
+  const [publicOpt, serverOpt] = groupVisibilityOptions(
     account?.server,
     account?.serverName
   );
   const visibilityOptions = [
-    ...baseVisibility,
+    {
+      ...publicOpt,
+      label: t("group.vis.public"),
+      summary: t("group.vis.publicSummary"),
+    },
+    {
+      ...serverOpt,
+      label: t("group.vis.server"),
+      summary: t("group.vis.serverSummary", {
+        server:
+          account?.serverName || account?.server || t("visibility.thisServer"),
+      }),
+    },
     ...myCircles.map((c) => ({
       value: c.id,
       label: c.name,
       summary: c.summary,
-      group: "Restrict to a circle",
+      group: t("group.restrictToCircle"),
     })),
   ];
+  const policyOptions = RSVP_POLICIES.map((p) => ({
+    value: p.value,
+    label: t(`group.rsvp.${p.value}`),
+    summary: t(`group.rsvpSummary.${p.value}`),
+  }));
 
   async function pickIcon() {
     try {
@@ -169,6 +189,12 @@ export function GroupForm({
           <Pressable
             onPress={pickBanner}
             android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+            accessibilityRole="button"
+            accessibilityLabel={
+              bannerAsset?.uri || bannerUrl
+                ? t("group.changeBanner")
+                : t("group.addBanner")
+            }
             style={{ aspectRatio: 3 }}
             className="w-full bg-base-200 items-center justify-center overflow-hidden"
           >
@@ -180,7 +206,7 @@ export function GroupForm({
               />
             ) : (
               <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/40">
-                Tap to add banner image
+                {t("group.tapAddBanner")}
               </Text>
             )}
           </Pressable>
@@ -188,10 +214,11 @@ export function GroupForm({
             <Pressable
               onPress={() => { setBannerAsset(null); setBannerUrl(null); }}
               hitSlop={8}
+              accessibilityRole="button"
               className="self-end px-5 pt-1.5"
             >
               <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/40">
-                Remove banner
+                {t("group.removeBanner")}
               </Text>
             </Pressable>
           ) : null}
@@ -199,7 +226,12 @@ export function GroupForm({
 
         {/* Icon + name */}
         <View className="flex-row items-center mb-5">
-          <Pressable onPress={pickIcon} className="relative">
+          <Pressable
+            onPress={pickIcon}
+            accessibilityRole="button"
+            accessibilityLabel={t("group.changeIcon")}
+            className="relative"
+          >
             <GroupAvatar
               group={previewGroup}
               size={64}
@@ -214,11 +246,12 @@ export function GroupForm({
             </View>
           </Pressable>
           <View className="flex-1 ml-4">
-            <FieldLabel>Name</FieldLabel>
+            <FieldLabel>{t("group.name")}</FieldLabel>
             <TextInput
               value={name}
               onChangeText={setName}
-              placeholder="Group name"
+              accessibilityLabel={t("group.name")}
+              placeholder={t("group.namePlaceholder")}
               placeholderTextColor={ink(0.35)}
               className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
             />
@@ -227,12 +260,13 @@ export function GroupForm({
 
         {/* Description */}
         <View className="mb-5">
-          <FieldLabel>Description</FieldLabel>
+          <FieldLabel>{t("group.summary")}</FieldLabel>
           <TextInput
             value={summary}
             onChangeText={setSummary}
             multiline
-            placeholder="What's this group for?"
+            accessibilityLabel={t("group.summary")}
+            placeholder={t("group.purposePlaceholder")}
             placeholderTextColor={ink(0.35)}
             className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-20"
           />
@@ -240,19 +274,19 @@ export function GroupForm({
 
         {/* Location */}
         <View className="mb-5">
-          <FieldLabel>Location (optional)</FieldLabel>
+          <FieldLabel>{t("group.locationOptional")}</FieldLabel>
           <LocationField value={location} onChange={setLocation} />
         </View>
 
         {/* Visibility */}
         <View className="mb-5">
-          <FieldLabel>Visibility</FieldLabel>
+          <FieldLabel>{t("group.visibility")}</FieldLabel>
           <BottomSheetPicker
-            label="To"
+            label={t("group.visibilityTo")}
             value={to}
             options={visibilityOptions}
             onChange={setTo}
-            title="Who can see this group"
+            title={t("group.whoCanSee")}
           />
           <Text className="font-ui text-xs text-base-content/55 mt-1.5">
             {visibilityOptions.find((o) => o.value === to)?.summary || ""}
@@ -261,16 +295,16 @@ export function GroupForm({
 
         {/* RSVP Policy */}
         <View className="mb-5">
-          <FieldLabel>Joining</FieldLabel>
+          <FieldLabel>{t("group.joining")}</FieldLabel>
           <BottomSheetPicker
-            label="Policy"
+            label={t("group.policy")}
             value={rsvpPolicy}
-            options={RSVP_POLICIES}
+            options={policyOptions}
             onChange={setRsvpPolicy}
-            title="How people join"
+            title={t("group.howJoin")}
           />
           <Text className="font-ui text-xs text-base-content/55 mt-1.5">
-            {RSVP_POLICIES.find((o) => o.value === rsvpPolicy)?.summary || ""}
+            {policyOptions.find((o) => o.value === rsvpPolicy)?.summary || ""}
           </Text>
         </View>
 
@@ -285,15 +319,28 @@ export function GroupForm({
         className="flex-row items-center justify-end px-5 pt-3  "
         style={{ paddingBottom: (keyboardInset > 0 ? 0 : insets.bottom) + 12 }}
       >
-        <Pressable onPress={onCancel} hitSlop={6} className="px-4 py-2.5 mr-2">
+        <Pressable
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+          className="px-4 py-2.5 mr-2"
+        >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-            Cancel
+            {t("common.cancel")}
           </Text>
         </Pressable>
         <Pressable
           onPress={submit}
           disabled={!name.trim() || submitting}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+          accessibilityRole="button"
+          accessibilityLabel={
+            mode === "edit" ? t("common.saveChanges") : t("group.create")
+          }
+          accessibilityState={{
+            disabled: !name.trim() || submitting,
+            busy: submitting,
+          }}
           className={`flex-row items-center px-5 py-2.5 bg-primary ${
             !name.trim() || submitting ? "opacity-40" : ""
           }`}
@@ -302,7 +349,7 @@ export function GroupForm({
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {mode === "edit" ? "Save Changes" : "Create Group"}
+              {mode === "edit" ? t("common.saveChanges") : t("group.create")}
             </Text>
           )}
         </Pressable>

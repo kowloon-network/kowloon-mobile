@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+import { Trans, useTranslation } from "react-i18next";
 import { Compass, Newspaper, Pencil, Trash2, X } from "lucide-react-native";
 
 import { Avatar } from "../../../src/components/posts/Avatar.jsx";
@@ -25,7 +26,7 @@ import { CircleHeartButton } from "../../../src/components/circles/CircleHeartBu
 import { CopyCircleMenu } from "../../../src/components/circles/CopyCircleMenu.jsx";
 import { AddToDiscoveryModal } from "../../../src/components/discover/AddToDiscoveryModal.jsx";
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
-import { circleVisibilityLabel } from "../../../src/lib/circles.js";
+import { circleVisibilityText } from "../../../src/components/circles/CircleCard.jsx";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useInk } from "../../../src/lib/useInk.js";
 import { useStaffRole } from "../../../src/lib/useIsAdmin.js";
@@ -47,6 +48,7 @@ export default function CircleDetail() {
   const account = useSelector(selectActiveAccount);
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [circle, setCircle] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -73,11 +75,11 @@ export default function CircleDetail() {
       const res = await client.feeds.getCircle({ circleId: String(id) });
       setCircle(res?.item || res?.circle || res || null);
     } catch (e) {
-      setError(e?.message || "Couldn't load this circle.");
+      setError(e?.message || t("circle.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -107,7 +109,7 @@ export default function CircleDetail() {
   const members = Array.isArray(circle?.members)
     ? circle.members.map(memberView)
     : [];
-  const visibility = circleVisibilityLabel(circle?.to, account?.server);
+  const visibility = circleVisibilityText(t, circle?.to, account?.server);
 
   // Open a member's profile. A bare "@domain" is a server (one @); a
   // "@user@domain" is a person (two @).
@@ -123,11 +125,11 @@ export default function CircleDetail() {
 
   function confirmDelete() {
     Alert.alert(
-      "Delete circle?",
-      `"${circle?.name}" will be removed. This can't be undone.`,
+      t("circle.deleteTitle"),
+      t("circle.deleteBody", { name: circle?.name }),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Delete", style: "destructive", onPress: handleDelete },
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("common.delete"), style: "destructive", onPress: handleDelete },
       ],
       { cancelable: true }
     );
@@ -141,7 +143,7 @@ export default function CircleDetail() {
       router.back();
     } catch (e) {
       setDeleting(false);
-      Alert.alert("Couldn't delete", e?.message || "Please try again.");
+      Alert.alert(t("circle.deleteFailed"), e?.message || t("post.pleaseTryAgain"));
     }
   }
 
@@ -189,7 +191,7 @@ export default function CircleDetail() {
       setAddQuery("");
       setAddResults([]);
     } catch (e) {
-      Alert.alert("Couldn't add member", e?.message || "Please try again.");
+      Alert.alert(t("circle.addMemberFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setAddingId(null);
     }
@@ -213,7 +215,7 @@ export default function CircleDetail() {
           : c
       );
     } catch (e) {
-      Alert.alert("Couldn't remove member", e?.message || "Please try again.");
+      Alert.alert(t("circle.removeMemberFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setRemovingId(null);
     }
@@ -233,13 +235,13 @@ export default function CircleDetail() {
     }
     const isServer = /^@[^@]+$/.test(member.id);
     Alert.alert(
-      "Unblock?",
+      t("circle.unblockTitle"),
       isServer
-        ? `Unblock the whole server ${member.id.slice(1)}? Everyone on that server will be able to reach you again.`
-        : `Unblock ${member.name ?? member.id}? They'll be able to interact with you again.`,
+        ? t("circle.unblockServerBody", { domain: member.id.slice(1) })
+        : t("circle.unblockUserBody", { name: member.name ?? member.id }),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Unblock", style: "destructive", onPress: () => doRemoveMember(member.id) },
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("circle.unblockConfirm"), style: "destructive", onPress: () => doRemoveMember(member.id) },
       ],
       { cancelable: true }
     );
@@ -247,14 +249,14 @@ export default function CircleDetail() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title={circle?.name || "Circle"} />
+      <AppHeader back title={circle?.name || t("circle.circle")} />
       <ScrollView contentContainerStyle={{ paddingBottom: (insets.bottom || 0) + (isOwner ? 100 : 40) }}>
         {loading ? (
           <Spinner centered />
         ) : error ? (
           <View className="items-center">
             <ErrorState message={error} onRetry={load} />
-            <Button label="Back" variant="ghost" onPress={() => router.back()} />
+            <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
           </View>
         ) : circle ? (
           <>
@@ -267,15 +269,16 @@ export default function CircleDetail() {
                   baseUrl={account?.baseUrl}
                 />
                 <View className="flex-1 ml-4 min-w-0">
-                  <Text className="font-ui text-2xl text-base-content leading-tight">
+                  <Text
+                    accessibilityRole="header"
+                    className="font-ui text-2xl text-base-content leading-tight"
+                  >
                     {circle.name}
                   </Text>
                   <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/55 mt-1">
                     {visibility}
                     {typeof circle.memberCount === "number"
-                      ? ` · ${circle.memberCount} ${
-                          circle.memberCount === 1 ? "member" : "members"
-                        }`
+                      ? ` · ${t("common.members", { count: circle.memberCount })}`
                       : ""}
                   </Text>
                 </View>
@@ -295,12 +298,16 @@ export default function CircleDetail() {
                     router.push(`/user/${encodeURIComponent(owner.id)}`)
                   }
                   android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("circle.a11y.owner", {
+                    name: owner.name || owner.id,
+                  })}
                   className="flex-row items-center mt-5"
                 >
                   <Avatar actor={owner} size={40} baseUrl={account?.baseUrl} />
                   <View className="flex-1 ml-3 min-w-0">
                     <Text className="font-ui uppercase tracking-[0.18em] text-[10px] text-base-content/45 mb-0.5">
-                      Owner
+                      {t("group.owner")}
                     </Text>
                     <Text
                       className="font-ui text-base text-base-content"
@@ -330,6 +337,7 @@ export default function CircleDetail() {
                     )
                   }
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                  accessibilityRole="button"
                   className="flex-row items-center   px-3 py-2"
                 >
                   <Newspaper
@@ -338,7 +346,7 @@ export default function CircleDetail() {
                     strokeWidth={1.75}
                   />
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                    View Feed
+                    {t("circle.viewFeed")}
                   </Text>
                 </Pressable>
                 {canManage ? (
@@ -350,6 +358,7 @@ export default function CircleDetail() {
                         )
                       }
                       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                      accessibilityRole="button"
                       className="flex-row items-center   px-3 py-2"
                     >
                       <Pencil
@@ -358,7 +367,7 @@ export default function CircleDetail() {
                         strokeWidth={1.75}
                       />
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                        Edit
+                        {t("common.edit")}
                       </Text>
                     </Pressable>
                     {/* System circles are fixed identity — never deletable. */}
@@ -367,11 +376,12 @@ export default function CircleDetail() {
                         onPress={confirmDelete}
                         disabled={deleting}
                         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                        accessibilityRole="button"
                         className="flex-row items-center   px-3 py-2"
                       >
                         <Trash2 size={13} color="#CC272E" strokeWidth={1.75} />
                         <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ml-1.5">
-                          {deleting ? "Deleting…" : "Delete"}
+                          {deleting ? t("common.deleting") : t("common.delete")}
                         </Text>
                       </Pressable>
                     ) : null}
@@ -387,11 +397,12 @@ export default function CircleDetail() {
                   <Pressable
                     onPress={() => setDiscoveryOpen(true)}
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                    accessibilityRole="button"
                     className="flex-row items-center   px-3 py-2"
                   >
                     <Compass size={13} color={ink(0.85)} strokeWidth={1.75} />
                     <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content ml-1.5">
-                      Add to Discovery
+                      {t("post.addToDiscovery")}
                     </Text>
                   </Pressable>
                 ) : null}
@@ -401,13 +412,17 @@ export default function CircleDetail() {
             {/* Quick-add bar — owner only */}
             {canManage ? (
               <View className="px-5 pt-4 pb-3  ">
-                <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-2">
-                  Add Member
+                <Text
+                  accessibilityRole="header"
+                  className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-2"
+                >
+                  {t("circle.addMemberHeading")}
                 </Text>
                 <TextInput
                   value={addQuery}
                   onChangeText={setAddQuery}
-                  placeholder="Name, @handle, or @user@other.server"
+                  accessibilityLabel={t("circle.addMemberHeading")}
+                  placeholder={t("circle.addMemberPlaceholder")}
                   placeholderTextColor={ink(0.35)}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -427,6 +442,11 @@ export default function CircleDetail() {
                           onPress={() => !already && handleAddMember(m)}
                           disabled={already || addingId === m.id}
                           android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                          accessibilityRole="button"
+                          accessibilityState={{
+                            disabled: already || addingId === m.id,
+                            busy: addingId === m.id,
+                          }}
                           className="flex-row items-center px-3 py-2.5  "
                         >
                           <Avatar actor={m} size={30} baseUrl={account?.baseUrl} />
@@ -448,7 +468,7 @@ export default function CircleDetail() {
                             <Spinner size="sm" />
                           ) : (
                             <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ml-2">
-                              {already ? "Added" : "Add"}
+                              {already ? t("circle.added") : t("common.add")}
                             </Text>
                           )}
                         </Pressable>
@@ -461,45 +481,51 @@ export default function CircleDetail() {
 
             {/* Members */}
             <View className="px-5 pt-5">
-              <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-3">
-                {canManage || members.length > 0
-                  ? `Members${members.length ? ` (${members.length})` : ""}`
-                  : "Members"}
+              <Text
+                accessibilityRole="header"
+                className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-3"
+              >
+                {members.length
+                  ? t("circle.membersWithCount", { count: members.length })
+                  : t("circle.members")}
               </Text>
 
               {members.length === 0 ? (
                 isOwner && !isSystemManaged ? (
                   <View>
                     <Text className="font-ui text-sm text-base-content/80 leading-6 mb-3">
-                      Add people or communities to your Circles to follow them.
+                      {t("circle.emptyIntro")}
                     </Text>
                     <Text className="font-ui text-sm text-base-content/70 leading-6">
-                      Looking for people and communities to add? Start with your{" "}
-                      <Text
-                        className="text-primary font-bold"
-                        onPress={() => router.push("/(tabs)/feed?view=all")}
-                      >
-                        Community Posts
-                      </Text>{" "}
-                      or{" "}
-                      <Text
-                        className="text-primary font-bold"
-                        onPress={() => router.push("/discover")}
-                      >
-                        Discover
-                      </Text>{" "}
-                      new and cool stuff!
+                      <Trans
+                        i18nKey="circle.emptyFind"
+                        components={{
+                          community: (
+                            <Text
+                              className="text-primary font-bold"
+                              accessibilityRole="link"
+                              onPress={() => router.push("/(tabs)/feed?view=all")}
+                            />
+                          ),
+                          discover: (
+                            <Text
+                              className="text-primary font-bold"
+                              accessibilityRole="link"
+                              onPress={() => router.push("/discover")}
+                            />
+                          ),
+                        }}
+                      />
                     </Text>
                     <Text className="font-ui text-xs text-base-content/50 leading-5 mt-3">
-                      Tip: You can add any Kowloon user or even a community to any
-                      of your Circles.
+                      {t("circle.emptyTip")}
                     </Text>
                   </View>
                 ) : (
                   <Text className="font-ui text-sm text-base-content/55 leading-6">
                     {canManage
-                      ? "No members yet."
-                      : "This circle's members are private to its owner."}
+                      ? t("circle.noMembers")
+                      : t("circle.membersPrivate")}
                   </Text>
                 )
               ) : (
@@ -511,6 +537,8 @@ export default function CircleDetail() {
                     <Pressable
                       onPress={() => openMember(m.id)}
                       android_ripple={{ color: "rgba(0,0,0,0.04)" }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("circle.a11y.openMember", { name: m.name })}
                       className="flex-1 flex-row items-center min-w-0"
                     >
                       <Avatar actor={m} size={36} baseUrl={account?.baseUrl} />
@@ -534,6 +562,12 @@ export default function CircleDetail() {
                         onPress={() => removeMember(m)}
                         disabled={removingId === m.id}
                         hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("circle.a11y.removeMember", { name: m.name })}
+                        accessibilityState={{
+                          disabled: removingId === m.id,
+                          busy: removingId === m.id,
+                        }}
                         android_ripple={{
                           color: "rgba(0,0,0,0.06)",
                           borderless: true,
@@ -571,8 +605,13 @@ export default function CircleDetail() {
           style={{ bottom: (insets.bottom || 0) + 32, right: 20 }}
           className="absolute w-14 h-14 bg-primary   items-center justify-center"
           android_ripple={{ color: "rgba(255,255,255,0.15)" }}
+          accessibilityRole="button"
+          accessibilityLabel={t("circle.a11y.postTo", { name: circle?.name || "" })}
         >
-          <Text className="text-primary-content text-3xl leading-none mt-[-2px]">
+          <Text
+            accessible={false}
+            className="text-primary-content text-3xl leading-none mt-[-2px]"
+          >
             +
           </Text>
         </Pressable>

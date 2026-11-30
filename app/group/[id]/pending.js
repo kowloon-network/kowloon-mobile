@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -30,6 +31,7 @@ export default function PendingRequests() {
   const { id } = useLocalSearchParams();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
+  const { t } = useTranslation();
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -52,15 +54,15 @@ export default function PendingRequests() {
         // 403 here means "you're not an admin of this group" — surface plainly.
         setError(
           e?.status === 403
-            ? "Only group admins can see pending requests."
-            : e?.message || "Couldn't load pending requests."
+            ? t("group.pendingForbidden")
+            : e?.message || t("group.pendingLoadFailed")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, id]
+    [client, id, t]
   );
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function PendingRequests() {
       });
       setItems((arr) => arr.filter((u) => u.id !== userId));
     } catch (e) {
-      Alert.alert("Couldn't approve", e?.message || "Please try again.");
+      Alert.alert(t("group.approveFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setBusyId(null);
     }
@@ -85,12 +87,12 @@ export default function PendingRequests() {
 
   function confirmReject(user) {
     Alert.alert(
-      "Reject request?",
-      `${user.name || user.id} won't be added to the group.`,
+      t("group.rejectTitle"),
+      t("group.rejectBody", { name: user.name || user.id }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Reject",
+          text: t("group.reject"),
           style: "destructive",
           onPress: () => reject(user.id),
         },
@@ -108,7 +110,7 @@ export default function PendingRequests() {
       });
       setItems((arr) => arr.filter((u) => u.id !== userId));
     } catch (e) {
-      Alert.alert("Couldn't reject", e?.message || "Please try again.");
+      Alert.alert(t("group.rejectFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setBusyId(null);
     }
@@ -116,7 +118,7 @@ export default function PendingRequests() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="Pending Requests" />
+      <AppHeader back title={t("group.pendingRequests")} />
 
       <ScrollView
         refreshControl={
@@ -136,15 +138,15 @@ export default function PendingRequests() {
             <Text className="font-ui text-base text-error text-center mb-4">
               {error}
             </Text>
-            <Button label="Back" variant="ghost" onPress={() => router.back()} />
+            <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
           </View>
         ) : items.length === 0 ? (
           <View className="px-6 py-20 items-center">
             <Text className="font-ui text-lg text-base-content/70 text-center mb-2">
-              No pending requests.
+              {t("group.noPending")}
             </Text>
             <Text className="font-ui text-sm text-base-content/55 text-center leading-6">
-              When someone asks to join, they'll show up here.
+              {t("group.noPendingHint")}
             </Text>
           </View>
         ) : (
@@ -172,6 +174,9 @@ export default function PendingRequests() {
                 <Pressable
                   onPress={() => approve(u.id)}
                   disabled={busyId === u.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("group.a11y.approve", { name: u.name || u.id })}
+                  accessibilityState={{ disabled: busyId === u.id, busy: busyId === u.id }}
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                   className="flex-row items-center bg-primary   px-3 py-2"
                 >
@@ -181,7 +186,7 @@ export default function PendingRequests() {
                     <>
                       <Check size={13} color="#FAF4E8" strokeWidth={2} />
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content ml-1.5">
-                        Approve
+                        {t("group.approve")}
                       </Text>
                     </>
                   )}
@@ -189,12 +194,15 @@ export default function PendingRequests() {
                 <Pressable
                   onPress={() => confirmReject(u)}
                   disabled={busyId === u.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("group.a11y.reject", { name: u.name || u.id })}
+                  accessibilityState={{ disabled: busyId === u.id }}
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                   className="flex-row items-center   px-3 py-2"
                 >
                   <X size={13} color="#CC272E" strokeWidth={1.75} />
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-error ml-1.5">
-                    Reject
+                    {t("group.reject")}
                   </Text>
                 </Pressable>
               </View>

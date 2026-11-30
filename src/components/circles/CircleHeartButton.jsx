@@ -3,9 +3,11 @@
 // circle.userReacted seeds the initial state from the browse endpoint.
 
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text } from "react-native";
+import { useTranslation } from "react-i18next";
 
 export function CircleHeartButton({ circle, client }) {
+  const { t } = useTranslation();
   const [reacted, setReacted] = useState(circle?.userReacted ?? false);
   const [count, setCount] = useState(circle?.reactCount ?? 0);
   const [busy, setBusy] = useState(false);
@@ -32,6 +34,12 @@ export function CircleHeartButton({ circle, client }) {
       onPress={press}
       disabled={busy || reacted}
       hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={reacted ? t("circle.a11y.hearted") : t("circle.heart")}
+      accessibilityState={{ selected: reacted, disabled: busy || reacted }}
+      accessibilityValue={
+        count > 0 ? { text: t("circle.a11y.heartCount", { count }) } : undefined
+      }
       className="flex-row items-center gap-1 py-1 px-1"
     >
       <Text

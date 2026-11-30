@@ -2,18 +2,28 @@
 // count + visibility tag, editorial hard-edged styling.
 
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { CircleAvatar } from "./CircleAvatar.jsx";
-import { circleVisibilityLabel } from "../../lib/circles.js";
+
+// Phrasebook version of circleVisibilityLabel in lib/circles.js (same rules:
+// "@public", "@<domain>", otherwise self-only). Shared by the circle screens.
+export function circleVisibilityText(t, to, serverDomain) {
+  if (to === "@public") return t("circle.public");
+  if (serverDomain && to === `@${serverDomain}`) return t("circle.server");
+  return t("circle.onlyMe");
+}
 
 export function CircleCard({ circle, serverDomain, baseUrl, onPress }) {
-  const visibility = circleVisibilityLabel(circle?.to, serverDomain);
+  const { t } = useTranslation();
+  const visibility = circleVisibilityText(t, circle?.to, serverDomain);
   const memberCount = circle?.memberCount;
 
   return (
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="button"
       className="flex-row items-center px-5 py-4   bg-base-100"
     >
       <CircleAvatar circle={circle} size={44} baseUrl={baseUrl} />
@@ -34,7 +44,7 @@ export function CircleCard({ circle, serverDomain, baseUrl, onPress }) {
                 ·
               </Text>
               <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55">
-                {memberCount} {memberCount === 1 ? "member" : "members"}
+                {t("common.members", { count: memberCount })}
               </Text>
             </>
           ) : null}
