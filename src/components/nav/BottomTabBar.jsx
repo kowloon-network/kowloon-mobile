@@ -3,7 +3,8 @@
 // switching tabs preserves each screen's mounted state (scroll + data) instead
 // of remounting it.
 //
-// Six destinations: Feed · Circles · Groups · Bookmarks · Discover · Notify.
+// Five destinations: Feed · Circles · Groups · Bookmarks · Notify. (Discover is
+// a view in the feed selector since 2026-11-30, not a tab.)
 // Notify carries the unread-count badge. Search moved to the feed masthead
 // (top toolbar); the user's own profile is reached from the account avatar
 // in the header.
@@ -11,7 +12,7 @@
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Home, Hexagon, Users, Bookmark, Compass, Bell } from "lucide-react-native";
+import { Home, Hexagon, Users, Bookmark, Bell } from "lucide-react-native";
 
 import { useUnreadCount } from "../../lib/UnreadCountContext.js";
 import { useInk } from "../../lib/useInk.js";
@@ -25,7 +26,6 @@ const META = {
   circles: { labelKey: "nav.circles", Icon: Hexagon },
   groups: { labelKey: "nav.groups", Icon: Users },
   bookmarks: { labelKey: "nav.bookmarks", Icon: Bookmark },
-  discover: { labelKey: "nav.discover", Icon: Compass },
   notifications: { labelKey: "nav.notifications", Icon: Bell },
 };
 

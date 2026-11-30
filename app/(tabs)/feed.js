@@ -27,9 +27,11 @@ import { UserMenu } from "../../src/components/UserMenu.jsx";
 import { LeftDrawer } from "../../src/components/drawer/LeftDrawer.jsx";
 import { TabletColumns } from "../../src/components/layout/TabletColumns.jsx";
 import { ComposeFab } from "../../src/components/nav/ComposeFab.jsx";
-import { FeedDiscoverRow } from "../../src/components/discover/FeedDiscoverRow.jsx";
+import { DiscoverFeedItem } from "../../src/components/discover/DiscoverFeedItem.jsx";
 import { Globe, Menu, Search } from "lucide-react-native";
 import { useFeed } from "../../src/lib/useFeed.js";
+import { useDiscoverFeed } from "../../src/lib/useDiscoverFeed.js";
+import { discoverItemKey, isNewcomer } from "@kowloon/client";
 import { fetchJoinedGroups } from "../../src/lib/useJoinedGroups.js";
 import { consumeFeedRefresh } from "../../src/lib/feedRefreshSignal.js";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
@@ -67,7 +69,6 @@ export default function Feed() {
   const params = useLocalSearchParams();
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [discoverTick, setDiscoverTick] = useState(0);
   const [serverIcon, setServerIcon] = useState(null);
   // Override the persisted view once when arriving via /feed?view=<key>
   // (e.g. tapping "View posts" on a circle or group detail screen).
@@ -115,9 +116,34 @@ export default function Feed() {
     };
   }, [client]);
 
-  const fallbackDefaults = prefs
+  // Brand-new users (nobody in Following but themselves) with no saved
+  // default view open on Discover. Checked once per account, only when there
+  // is no saved default; null = not known yet.
+  const [newcomer, setNewcomer] = useState(null);
+  useEffect(() => {
+    setNewcomer(null);
+    if (!client || !prefs) return;
+    if (prefs.defaultFeedView) {
+      setNewcomer(false);
+      return;
+    }
+    let cancelled = false;
+    isNewcomer(client, client.auth?.getUser?.()).then((v) => {
+      if (!cancelled) setNewcomer(v);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [client, prefs]);
+  // A /feed?view=... link wins over the new-user default.
+  const requestedView = typeof params.view === "string" ? params.view : "";
+
+  // Held back until the new-user check is done, so a newcomer's feed doesn't
+  // open on Community Posts and then jump.
+  const fallbackDefaults = prefs && newcomer !== null
     ? {
-        viewKey: prefs.defaultFeedView || "",
+        viewKey:
+          prefs.defaultFeedView || (newcomer && !requestedView ? "discover" : ""),
         activeTypes: Array.isArray(prefs.defaultPostView)
           ? prefs.defaultPostView
           : [],
@@ -129,6 +155,7 @@ export default function Feed() {
   // hydration.
   const {
     hydrated,
+    storedDefault,
     viewKey,
     setViewKey,
     activeTypes,
@@ -161,6 +188,11 @@ export default function Feed() {
   // /feed?view=group:... link) -> fall back to Community Posts, and if you
   // arrived via the link, open the group's page instead.
   const isGroupView = typeof viewKey === "string" && viewKey.startsWith("group:");
+  const isDiscoverView = viewKey === "discover";
+  // The saved default is known: stored on this device, or the server prefs +
+  // new-user check have landed (or a ?view= link chose the view).
+  const defaultResolved =
+    storedDefault || !!requestedView || (prefs !== null && newcomer !== null);
   const [groupGate, setGroupGate] = useState({ key: null, ok: false });
   const groupConfirmed = isGroupView && groupGate.key === viewKey && groupGate.ok;
   useEffect(() => {
@@ -236,7 +268,18 @@ export default function Feed() {
     accountId: account?.id,
     // Don't fetch until the persisted filter has loaded -- an early "all"
     // fetch used to land in the restored circle/group view.
-    enabled: hydrated && (!isGroupView || groupConfirmed),
+    enabled:
+      hydrated &&
+      !isDiscoverView &&
+      defaultResolved &&
+      (!isGroupView || groupConfirmed),
+  });
+
+  // The Discover view has its own source (GET /discover/feed): a shuffled
+  // mix of posts, groups, circles, people and media rows.
+  const discover = useDiscoverFeed({
+    enabled: hydrated && isDiscoverView,
+    accountId: account?.id,
   });
 
   // Stable renderItem: removePost is a stable useCallback in useFeed, and
@@ -245,6 +288,37 @@ export default function Feed() {
     ({ item }) => <PostCard post={item} onRemove={removePost} />,
     [removePost]
   );
+  const removeDiscoverPost = discover.removePost;
+  const renderDiscoverItem = useCallback(
+    ({ item }) => <DiscoverFeedItem item={item} onRemove={removeDiscoverPost} />,
+    [removeDiscoverPost]
+  );
+  // One list, two sources.
+  const list = isDiscoverView
+    ? {
+        data: discover.items,
+        keyExtractor: discoverItemKey,
+        renderItem: renderDiscoverItem,
+        loading: discover.loading,
+        loadingMore: discover.loadingMore,
+        refreshing: discover.refreshing,
+        error: discover.error ? t("discoverFeed.loadFailed") : null,
+        refresh: discover.refresh,
+        loadMore: discover.loadMore,
+        empty: t("discoverFeed.emptyPullToRefresh"),
+      }
+    : {
+        data: posts,
+        keyExtractor: (p) => p.id,
+        renderItem: renderPost,
+        loading,
+        loadingMore,
+        refreshing,
+        error,
+        refresh,
+        loadMore,
+        empty: t("feed.emptyPullToRefresh"),
+      };
 
   // Backfill the server's display name onto the account the first time we
   // have a client for it. Accounts created before this field existed (and
@@ -270,8 +344,8 @@ export default function Feed() {
   // timeline and scroll position — no reload, no jump to top.
   useFocusEffect(
     useCallback(() => {
-      if (consumeFeedRefresh()) refresh();
-    }, [refresh])
+      if (consumeFeedRefresh()) list.refresh();
+    }, [list.refresh])
   );
 
   // Resume behavior: a quick app-switch preserves the feed, but coming back
@@ -291,12 +365,12 @@ export default function Feed() {
           setViewKey(defaultView);
           setActiveTypes(defaultTypes);
           listRef.current?.scrollToOffset?.({ offset: 0, animated: false });
-          refresh();
+          list.refresh();
         }
       }
     });
     return () => sub.remove();
-  }, [defaultView, defaultTypes, setViewKey, setActiveTypes, refresh]);
+  }, [defaultView, defaultTypes, setViewKey, setActiveTypes, list.refresh]);
 
   // Belt-and-suspenders — the / redirect handles the no-account case. Run as
   // an effect so we don't trip React's "setState during render" warning by
@@ -405,14 +479,18 @@ export default function Feed() {
         isTypesDefault={isTypesDefault}
         onSetDefaultView={handleSetDefaultView}
         onSetDefaultTypes={handleSetDefaultTypes}
+        onShuffle={() => {
+          listRef.current?.scrollToOffset?.({ offset: 0, animated: false });
+          discover.refresh();
+        }}
       />
 
       <FlatList
         ref={listRef}
         className="flex-1"
-        data={posts}
-        keyExtractor={(p) => p.id}
-        renderItem={renderPost}
+        data={list.data}
+        keyExtractor={list.keyExtractor}
+        renderItem={list.renderItem}
         ItemSeparatorComponent={FeedSeparator}
         // Bound the mounted window: long feeds otherwise keep every rich card
         // (images, HTML, embeds) alive. Clipping is Android-only -- on iOS it
@@ -420,34 +498,24 @@ export default function Feed() {
         windowSize={7}
         maxToRenderPerBatch={6}
         removeClippedSubviews={Platform.OS === "android"}
-        ListHeaderComponent={
-          viewKey === "all" && activeTypes.length === 0 ? (
-            <FeedDiscoverRow refreshKey={discoverTick} />
-          ) : null
-        }
         refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => {
-              setDiscoverTick((n) => n + 1);
-              refresh();
-            }}
-          />
+          // On Discover a pull is a new shuffle.
+          <RefreshControl refreshing={list.refreshing} onRefresh={list.refresh} />
         }
-        onEndReached={loadMore}
+        onEndReached={list.loadMore}
         onEndReachedThreshold={0.6}
         ListEmptyComponent={
-          loading ? (
+          list.loading || (!isDiscoverView && !defaultResolved) ? (
             <View className="py-20 items-center">
-              <ActivityIndicator />
+              <ActivityIndicator accessibilityLabel={t("common.loading")} />
             </View>
-          ) : error ? (
+          ) : list.error ? (
             <View className="px-6 py-20 items-center">
               <Text className="font-ui text-base text-error text-center mb-4">
-                {error}
+                {list.error}
               </Text>
               <Pressable
-                onPress={refresh}
+                onPress={list.refresh}
                 className="  px-5 py-2.5"
                 accessibilityRole="button"
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
@@ -460,15 +528,15 @@ export default function Feed() {
           ) : (
             <View className="px-6 py-20 items-center">
               <Text className="font-ui text-base text-base-content/60 text-center">
-                {t("feed.emptyPullToRefresh")}
+                {list.empty}
               </Text>
             </View>
           )
         }
         ListFooterComponent={
-          loadingMore ? (
+          list.loadingMore ? (
             <View className="py-6 items-center">
-              <ActivityIndicator />
+              <ActivityIndicator accessibilityLabel={t("common.loading")} />
             </View>
           ) : null
         }

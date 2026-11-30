@@ -514,7 +514,7 @@ export default function CircleDetail() {
                             <Text
                               className="text-primary font-bold"
                               accessibilityRole="link"
-                              onPress={() => router.push("/discover")}
+                              onPress={() => router.push("/feed?view=discover")}
                             />
                           ),
                         }}

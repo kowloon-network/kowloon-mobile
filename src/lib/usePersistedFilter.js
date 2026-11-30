@@ -43,6 +43,15 @@ export function usePersistedFilter(accountId, fallbackDefaults) {
   const storageKey = keyFor(accountId);
   const hydrated = hydratedKey === storageKey;
   const awaitingFallback = useRef(false);
+  // Latest fallback, read when the async storage load finishes -- the value
+  // captured when the load started may already be stale by then (it arrives
+  // after server prefs + the new-user check), and the late-fallback effect
+  // below has already run and won't fire again.
+  const latestFallback = useRef(fallbackDefaults);
+  latestFallback.current = fallbackDefaults;
+  // Whether this device has a saved default for the account (set by an
+  // explicit "set as default"). The feed uses it to skip the new-user check.
+  const [storedDefault, setStoredDefault] = useState(false);
 
   // Apply a default to BOTH the default and the current selection (used on
   // hydration — the feed opens to its default).
@@ -62,6 +71,7 @@ export function usePersistedFilter(accountId, fallbackDefaults) {
     // Start each account from the hard defaults so a view that only exists
     // for the previous account (e.g. its circle) never carries over.
     applyDefault(HARD_DEFAULTS.viewKey, HARD_DEFAULTS.activeTypes);
+    setStoredDefault(false);
     if (!storageKey) {
       setHydratedKey(storageKey);
       return;
@@ -72,14 +82,15 @@ export function usePersistedFilter(accountId, fallbackDefaults) {
       try {
         const raw = await AsyncStorage.getItem(storageKey);
         if (cancelled) return;
+        setStoredDefault(!!raw);
         if (raw) {
           const parsed = JSON.parse(raw);
           applyDefault(
             typeof parsed.viewKey === "string" ? parsed.viewKey : undefined,
             Array.isArray(parsed.activeTypes) ? parsed.activeTypes : undefined
           );
-        } else if (fallbackHasValues(fallbackDefaults)) {
-          applyDefault(fallbackDefaults.viewKey, fallbackDefaults.activeTypes);
+        } else if (fallbackHasValues(latestFallback.current)) {
+          applyDefault(latestFallback.current.viewKey, latestFallback.current.activeTypes);
         } else {
           // Storage empty, no fallback yet — apply it when it arrives.
           awaitingFallback.current = true;
@@ -114,6 +125,7 @@ export function usePersistedFilter(accountId, fallbackDefaults) {
   // Save the current view as the default (leaves the type-filter default alone).
   function saveDefaultView() {
     setDefaultView(viewKey);
+    setStoredDefault(true);
     persistDefault({ viewKey, activeTypes: defaultTypes });
     return viewKey;
   }
@@ -137,6 +149,7 @@ export function usePersistedFilter(accountId, fallbackDefaults) {
 
   return {
     hydrated,
+    storedDefault,
     viewKey,
     setViewKey,
     activeTypes,

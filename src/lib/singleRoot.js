@@ -25,6 +25,9 @@ let owner = null;
 const waiting = new Set();
 
 export function withSingleRoot(App) {
+  // react-native-web (the `npm run web` preview) has no RootTagContext and
+  // only ever one root; without this guard the preview crashed on start.
+  if (!RootTagContext) return App;
   function SingleRootApp(props) {
     const tag = useContext(RootTagContext);
     const [, rerender] = useReducer((n) => n + 1, 0);

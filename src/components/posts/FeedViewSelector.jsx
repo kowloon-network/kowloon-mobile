@@ -1,10 +1,11 @@
 // FeedViewSelector — pick what you're reading.
 //
-// Choices: All Posts (merged public + server), one of the user's circles, or a
-// joined group. The trigger is the current view's title; tapping opens a
+// Choices: Discover (a shuffled mix, see useDiscoverFeed), All Posts (merged
+// public + server), one of the user's circles, or a joined group. The trigger is the current view's title; tapping opens a
 // dropdown anchored directly below the trigger (not a bottom sheet).
 //
 // Returns the active feed view key:
+//   "discover"     — getDiscoverFeed()  (posts, groups, circles, people, media)
 //   "all"          — getServerPosts()  (merged public + server firehose)
 //   "circle:<id>"  — getCirclePosts({ circleId })
 //   "group:<id>"   — getGroupPosts({ groupId })   (joined groups)
@@ -20,7 +21,6 @@ import {
   View,
 } from "react-native";
 import { useSelector } from "react-redux";
-import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Compass, Pin } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -50,9 +50,9 @@ export function FeedViewSelector({ value, onChange, subject }) {
     typeof value === "string" &&
     (value.startsWith("circle:") || value.startsWith("group:"));
   const isMineView = value === "mine";
+  const isDiscoverView = value === "discover";
   const account = useSelector(selectActiveAccount);
   const client = useActiveClient();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const ink = useInk();
@@ -148,6 +148,7 @@ export function FeedViewSelector({ value, onChange, subject }) {
   // Icon for the collapsed trigger: server overlay for Public/Server, the
   // circle's / group's hex avatar otherwise.
   function iconFor(value, size = 20) {
+    if (value === "discover") return <DiscoverIcon size={size} />;
     if (value === "mine") {
       return (
         <HexAvatar
@@ -175,6 +176,7 @@ export function FeedViewSelector({ value, onChange, subject }) {
   }
 
   const currentLabel =
+    (isDiscoverView && t("discoverFeed.title")) ||
     (isMineView && t("feed.myPosts")) ||
     circles.find((c) => c.id === value)?.name ||
     groups.find((g) => g.id === value)?.name ||
@@ -241,11 +243,6 @@ export function FeedViewSelector({ value, onChange, subject }) {
     120,
     Math.floor((availableHeight - 300) / 2)
   );
-
-  function goDiscover() {
-    close();
-    router.push("/discover");
-  }
 
   return (
     <>
@@ -317,13 +314,21 @@ export function FeedViewSelector({ value, onChange, subject }) {
               </View>
             ) : null}
 
-            {/* Community + My Posts stay fixed at the top */}
+            {/* Discover, Community + My Posts stay fixed at the top */}
+            <Row
+              key="discover"
+              label={t("discoverFeed.title")}
+              summary={t("discoverFeed.summary")}
+              selected={isDiscoverView}
+              onPress={() => select("discover")}
+              icon={<DiscoverIcon size={22} />}
+            />
             {serverViews.map((v) => (
               <Row
                 key={v.value}
                 label={v.label}
                 summary={v.summary}
-                selected={!isSubjectView && !isMineView}
+                selected={!isSubjectView && !isMineView && !isDiscoverView}
                 onPress={() => select(v.value)}
                 icon={
                   <ServerFeedIcon iconUrl={serverIcon} variant="public" size={22} />
@@ -409,24 +414,23 @@ export function FeedViewSelector({ value, onChange, subject }) {
               </Text>
             ) : null}
 
-            {/* Discover footer — pinned below the scroll, always reachable */}
-            <Pressable
-              onPress={goDiscover}
-              android_ripple={{ color: "rgba(0,0,0,0.05)" }}
-              accessibilityRole="link"
-              className="flex-row items-center px-4 py-3  "
-            >
-              <View className="me-3">
-                <Compass size={20} color={ink(0.7)} strokeWidth={1.75} />
-              </View>
-              <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content">
-                {t("feed.discover")}
-              </Text>
-            </Pressable>
           </Pressable>
         </Pressable>
       </Modal>
     </>
+  );
+}
+
+// Discover's icon: a compass on the Klein-blue square the app uses for
+// server-level views.
+function DiscoverIcon({ size = 22 }) {
+  return (
+    <View
+      style={{ width: size, height: size }}
+      className="bg-header items-center justify-center"
+    >
+      <Compass size={Math.round(size * 0.68)} color="#fff" strokeWidth={1.9} />
+    </View>
   );
 }
 

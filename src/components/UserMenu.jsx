@@ -207,7 +207,7 @@ export function UserMenu({ visible, onClose }) {
               onPress={() => go("/notifications")}
               badge={unreadCount}
             />
-            <MenuRow label={t("nav.discover")} onPress={() => go("/discover")} />
+            <MenuRow label={t("nav.discover")} onPress={() => go("/feed?view=discover")} />
             <MenuRow label={t("nav.search")} onPress={() => go("/search")} />
             <MenuRow label={t("nav.circles")} onPress={() => go("/circles")} />
             <MenuRow label={t("nav.groups")} onPress={() => go("/groups")} />
