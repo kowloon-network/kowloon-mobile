@@ -3,7 +3,7 @@
 // Submits via client.activities.updateProfile() and patches the Redux
 // account store so the feed header updates immediately without a re-login.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -56,7 +56,13 @@ export default function ProfileSettings() {
   const account = useSelector(selectActiveAccount);
   const ink = useInk();
 
-  const profile = account?.profile || {};
+  // The copy saved at sign-in can be stale (edited on the web or another
+  // phone since). The form starts from it, then refreshes from the server;
+  // saving sends every field, so a stale start used to quietly undo newer
+  // changes (2026-11-29 audit).
+  const [serverProfile, setServerProfile] = useState(null);
+  const profile = serverProfile || account?.profile || {};
+  const touched = useRef(false);
 
   const [displayName, setDisplayName] = useState(profile.name || "");
   const [bio, setBio] = useState(profile.description || "");
@@ -73,6 +79,35 @@ export default function ProfileSettings() {
     }
     return null;
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!client || !account?.id) return undefined;
+    client.feeds
+      .getUser({ userId: account.id })
+      .then((res) => {
+        const u = res?.item || res?.user || res;
+        const p = u?.profile;
+        if (cancelled || !p || touched.current) return;
+        setServerProfile(p);
+        setDisplayName(p.name || "");
+        setBio(p.description || "");
+        setPronouns(p.pronouns || "");
+        setUrls(p.urls || []);
+        const loc = p.location;
+        setLocation(
+          Array.isArray(loc?.coordinates) && loc.coordinates.length === 2
+            ? { name: loc.name || "", lon: loc.coordinates[0], lat: loc.coordinates[1] }
+            : null
+        );
+        // Keep the app's own copy current too (menu avatar, name).
+        dispatch(updateAccountAndPersist(account.id, { profile: p })).catch?.(() => {});
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [client, account?.id]);
 
   // avatarPick / featuredPick — local uri to display + upload on save; null = no change
   const [avatarPick, setAvatarPick] = useState(null);
@@ -294,7 +329,7 @@ export default function ProfileSettings() {
               <TextInput
                 className={INPUT_CLASS}
                 value={displayName}
-                onChangeText={setDisplayName}
+                onChangeText={(v) => { touched.current = true; setDisplayName(v); }}
                 placeholder="Your name"
                 placeholderTextColor={ink(0.35)}
                 autoCorrect={false}
@@ -306,7 +341,7 @@ export default function ProfileSettings() {
               <TextInput
                 className={INPUT_CLASS}
                 value={bio}
-                onChangeText={setBio}
+                onChangeText={(v) => { touched.current = true; setBio(v); }}
                 placeholder="A little about yourself…"
                 placeholderTextColor={ink(0.35)}
                 multiline
@@ -320,7 +355,7 @@ export default function ProfileSettings() {
               <TextInput
                 className={INPUT_CLASS}
                 value={pronouns}
-                onChangeText={setPronouns}
+                onChangeText={(v) => { touched.current = true; setPronouns(v); }}
                 placeholder="e.g. they/them"
                 placeholderTextColor={ink(0.35)}
                 autoCorrect={false}
@@ -329,7 +364,7 @@ export default function ProfileSettings() {
 
             {/* Location */}
             <Field label="Location">
-              <LocationField value={location} onChange={setLocation} />
+              <LocationField value={location} onChange={(v) => { touched.current = true; setLocation(v); }} />
             </Field>
 
             {/* URLs */}
@@ -357,7 +392,7 @@ export default function ProfileSettings() {
                   <TextInput
                     className={`${INPUT_CLASS} flex-1`}
                     value={urlInput}
-                    onChangeText={setUrlInput}
+                    onChangeText={(v) => { touched.current = true; setUrlInput(v); }}
                     onSubmitEditing={addUrl}
                     placeholder="https://example.com"
                     placeholderTextColor={ink(0.35)}
