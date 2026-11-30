@@ -152,8 +152,10 @@ export default function Register() {
   async function handleRegister() {
     setError(null);
     if (!username.trim()) return setError("Choose a username.");
-    if (!/^[a-z0-9_-]{2,32}$/i.test(username.trim())) {
-      return setError("Username can be letters, numbers, _ and -, 2–32 chars.");
+    // Same rule as the server and the website (2026-11-29 audit: the app
+    // let through capitals and hyphens the server then refused).
+    if (!/^[a-z0-9_]{2,32}$/.test(username.trim())) {
+      return setError("Username can be lowercase letters, numbers and _, 2–32 characters.");
     }
     if (!password) return setError("Pick a password.");
     if (password !== confirm) return setError("Passwords don't match.");
@@ -331,7 +333,7 @@ export default function Register() {
                 <Field
                   label="Username"
                   value={username}
-                  onChangeText={setUsername}
+                  onChangeText={(v) => setUsername(v.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
                   placeholder="your_handle"
                   autoCapitalize="none"
                   hint="Letters, numbers, underscores and dashes."
