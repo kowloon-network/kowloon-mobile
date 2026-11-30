@@ -6,6 +6,7 @@
 // from AsyncStorage runs once on mount.
 
 import "../global.css";
+import "../src/lib/i18n.js";
 
 import { useEffect } from "react";
 import { Stack } from "expo-router";
