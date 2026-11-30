@@ -2,6 +2,7 @@
 // editor; Deleted tab offers restore. New bookmark via the header button.
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
   ActivityIndicator,
@@ -21,14 +22,15 @@ import { useInk } from "../../src/lib/useInk.js";
 import { SortableGroups, applyOrder } from "../../src/components/admin/SortableGroups.jsx";
 
 const TABS = [
-  { key: "active", label: "Active" },
-  { key: "deleted", label: "Deleted" },
+  { key: "active", labelKey: "adminContent.active" },
+  { key: "deleted", labelKey: "adminContent.deleted" },
 ];
 
 export default function AdminBookmarks() {
   const router = useRouter();
   const client = useActiveClient();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [tab, setTab] = useState("active");
   const [items, setItems] = useState([]);
@@ -40,25 +42,25 @@ export default function AdminBookmarks() {
   const load = useCallback(
     async (nextTab, { isRefresh = false } = {}) => {
       if (!client) return;
-      const t = nextTab ?? tab;
+      const which = nextTab ?? tab;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
       try {
-        const res = await client.admin.getBookmarks({ showDeleted: t === "deleted", limit: 100 });
+        const res = await client.admin.getBookmarks({ showDeleted: which === "deleted", limit: 100 });
         setItems(res?.orderedItems || res?.items || []);
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load bookmarks."
+            ? t("adminContent.noAccess")
+            : e?.message || t("adminContent.bookmarks.couldNotLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, tab]
+    [client, tab, t]
   );
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export default function AdminBookmarks() {
       await client.admin.restoreBookmark({ bookmarkId: item.id });
       setItems((arr) => arr.filter((b) => b.id !== item.id));
     } catch (e) {
-      Alert.alert("Couldn't restore", e?.message || "Please try again.");
+      Alert.alert(t("adminContent.couldNotRestore"), e?.message || t("adminContent.tryAgain"));
     } finally {
       setBusyId(null);
     }
@@ -98,6 +100,7 @@ export default function AdminBookmarks() {
             : router.push(`/admin/bookmark/${encodeURIComponent(item.id)}`)
         }
         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+        accessible={false}
         className="flex-row items-center px-5 py-3.5 border-b border-base-200"
       >
         {handle}
@@ -110,17 +113,21 @@ export default function AdminBookmarks() {
         </View>
         <View className="flex-1 min-w-0">
           <Text className="font-ui text-base text-base-content" numberOfLines={1}>
-            {item.title || "Untitled"}
+            {item.title || t("adminContent.untitled")}
           </Text>
           <Text className="font-ui text-xs text-base-content/50" numberOfLines={1}>
-            {item.href || item.type}
-            {item.to && item.to !== "@public" ? " · server" : ""}
+            {item.to && item.to !== "@public"
+              ? t("adminContent.metaServer", { meta: item.href || item.type })
+              : item.href || item.type}
           </Text>
         </View>
         {isDeleted ? (
           <Pressable
             onPress={() => restore(item)}
             disabled={busyId === item.id}
+            accessibilityRole="button"
+            accessibilityLabel={t("adminContent.a11y.restoreItem", { name: item.title || t("adminContent.untitled") })}
+            accessibilityState={{ disabled: busyId === item.id, busy: busyId === item.id }}
             className="px-3 py-1.5 bg-base-200"
             android_ripple={{ color: "rgba(0,0,0,0.08)" }}
           >
@@ -128,7 +135,7 @@ export default function AdminBookmarks() {
               <ActivityIndicator size="small" />
             ) : (
               <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content">
-                Restore
+                {t("adminContent.restore")}
               </Text>
             )}
           </Pressable>
@@ -145,7 +152,7 @@ export default function AdminBookmarks() {
     try {
       await client.admin.reorderBookmarks({ ids });
     } catch (e) {
-      Alert.alert("Couldn't save the new order", e?.message || "Please try again.");
+      Alert.alert(t("adminContent.orderFailed"), e?.message || t("adminContent.tryAgain"));
       load(tab);
     }
   }
@@ -155,8 +162,8 @@ export default function AdminBookmarks() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Bookmarks"
-        right={<HeaderButton label="New" onPress={() => router.push("/admin/bookmark/new")} />}
+        title={t("adminContent.bookmarks.title")}
+        right={<HeaderButton label={t("adminContent.new")} onPress={() => router.push("/admin/bookmark/new")} />}
       />
 
       <View className="flex-row border-b border-base-200">
@@ -166,6 +173,8 @@ export default function AdminBookmarks() {
             <Pressable
               key={tb.key}
               onPress={() => setTab(tb.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
               className={`flex-1 items-center py-3 ${active ? "border-b-2 border-primary" : ""}`}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
             >
@@ -174,7 +183,7 @@ export default function AdminBookmarks() {
                   active ? "text-base-content" : "text-base-content/45"
                 }`}
               >
-                {tb.label}
+                {t(tb.labelKey)}
               </Text>
             </Pressable>
           );
@@ -189,7 +198,7 @@ export default function AdminBookmarks() {
           renderRow={renderRow}
           refreshing={refreshing}
           onRefresh={() => load(tab, { isRefresh: true })}
-          hint="Drag the handle to change the order bookmarks appear in."
+          hint={t("adminContent.bookmarks.dragHint")}
         />
       ) : (
         <ScrollView
@@ -207,11 +216,11 @@ export default function AdminBookmarks() {
           ) : items.length === 0 ? (
             <View className="px-6 py-20 items-center">
               <Text className="font-ui text-base text-base-content/70 text-center mb-1">
-                {isDeleted ? "No deleted bookmarks." : "No bookmarks yet."}
+                {isDeleted ? t("adminContent.bookmarks.emptyDeleted") : t("adminContent.bookmarks.empty")}
               </Text>
               {!isDeleted ? (
                 <Text className="font-ui text-sm text-base-content/45 text-center leading-6">
-                  Tap New to create your first bookmark.
+                  {t("adminContent.bookmarks.emptyHint")}
                 </Text>
               ) : null}
             </View>

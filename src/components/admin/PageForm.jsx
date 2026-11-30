@@ -6,6 +6,7 @@
 // Folder/nav-ordering is a later addition.
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Pressable,
@@ -99,6 +100,7 @@ export function PageForm({
   const editorRef = useRef(null);
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   function onTitleChange(v) {
     setTitle(v);
@@ -131,25 +133,27 @@ export function PageForm({
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 }}
         >
           <View className="mb-4">
-            <FieldLabel>Title</FieldLabel>
+            <FieldLabel>{t("adminContent.field.title")}</FieldLabel>
             <TextInput
               value={title}
               onChangeText={onTitleChange}
-              placeholder="Page title"
+              placeholder={t("adminContent.placeholder.pageTitle")}
+              accessibilityLabel={t("adminContent.field.title")}
               placeholderTextColor={ink(0.35)}
               className={inputCls}
             />
           </View>
 
           <View className="mb-4">
-            <FieldLabel>Slug</FieldLabel>
+            <FieldLabel>{t("adminContent.field.slug")}</FieldLabel>
             <TextInput
               value={slug}
               onChangeText={(v) => {
                 slugTouched.current = true;
                 setSlug(v);
               }}
-              placeholder="page-url-slug"
+              placeholder={t("adminContent.placeholder.pageSlug")}
+              accessibilityLabel={t("adminContent.field.slug")}
               placeholderTextColor={ink(0.35)}
               autoCapitalize="none"
               autoCorrect={false}
@@ -158,28 +162,31 @@ export function PageForm({
           </View>
 
           <View className="mb-4">
-            <FieldLabel>Summary (optional)</FieldLabel>
+            <FieldLabel>{t("adminContent.field.summaryOptional")}</FieldLabel>
             <TextInput
               value={summary}
               onChangeText={setSummary}
-              placeholder="A short description"
+              placeholder={t("adminContent.placeholder.shortDescription")}
+              accessibilityLabel={t("adminContent.field.summary")}
               placeholderTextColor={ink(0.35)}
               className={inputCls}
             />
           </View>
 
           <View>
-            <FieldLabel>Visibility</FieldLabel>
+            <FieldLabel>{t("adminContent.field.visibility")}</FieldLabel>
             <View className="flex-row">
               {[
-                { key: "public", label: "Public" },
-                { key: "server", label: "Server" },
+                { key: "public", label: t("visibility.Public") },
+                { key: "server", label: t("visibility.Server") },
               ].map((o) => {
                 const active = visibility === o.key;
                 return (
                   <Pressable
                     key={o.key}
                     onPress={() => setVisibility(o.key)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
                     className={`flex-1 items-center py-2.5 border ${
                       active ? "bg-primary border-primary" : "border-base-300"
                     }`}
@@ -203,7 +210,7 @@ export function PageForm({
       {/* Content — the editor fills the remaining space, with its own internal
           scroll; shrinks above the keyboard when focused. */}
       <View style={{ flex: 3 }} className="px-5">
-        <FieldLabel>Content</FieldLabel>
+        <FieldLabel>{t("adminContent.field.content")}</FieldLabel>
         <PageBodyEditor initialHtml={initialValues.body} editorRef={editorRef} />
       </View>
 
@@ -216,14 +223,22 @@ export function PageForm({
         className="flex-row items-center justify-end px-5 pt-3 border-t border-base-200"
         style={{ paddingBottom: insets.bottom + 12 }}
       >
-        <Pressable onPress={onCancel} hitSlop={6} className="px-4 py-2.5 mr-2">
+        <Pressable
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+          className="px-4 py-2.5 mr-2"
+        >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-            Cancel
+            {t("common.cancel")}
           </Text>
         </Pressable>
         <Pressable
           onPress={handleSave}
           disabled={!canSave}
+          accessibilityRole="button"
+          accessibilityLabel={mode === "edit" ? t("common.save") : t("common.create")}
+          accessibilityState={{ disabled: !canSave, busy: submitting }}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
           className={`px-5 py-2.5 bg-primary ${canSave ? "" : "opacity-40"}`}
         >
@@ -231,7 +246,7 @@ export function PageForm({
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {mode === "edit" ? "Save" : "Create"}
+              {mode === "edit" ? t("common.save") : t("common.create")}
             </Text>
           )}
         </Pressable>

@@ -5,6 +5,7 @@
 // (the admin route doesn't accept one).
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Pressable,
@@ -25,8 +26,8 @@ import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 import { useInk } from "../../lib/useInk.js";
 
 const VISIBILITY_OPTIONS = [
-  { value: "public", label: "Public" },
-  { value: "server", label: "Server" },
+  { value: "public", labelKey: "visibility.Public" },
+  { value: "server", labelKey: "visibility.Server" },
 ];
 
 function FieldLabel({ children }) {
@@ -49,6 +50,7 @@ export function AdminGroupForm({
   const { keyboardInset } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [name, setName] = useState(initialValues.name || "");
   const [summary, setSummary] = useState(initialValues.summary || "");
@@ -92,6 +94,13 @@ export function AdminGroupForm({
   }
 
   const canSave = !!name.trim() && !submitting;
+  // Policy names and summaries from the phrasebook (same values and order
+  // as RSVP_POLICIES).
+  const rsvpOptions = RSVP_POLICIES.map((o) => ({
+    ...o,
+    label: t(`adminContent.rsvp.${o.value}.label`),
+    summary: t(`adminContent.rsvp.${o.value}.summary`),
+  }));
   const previewGroup = { icon: iconAsset?.uri || iconUrl, name };
 
   return (
@@ -101,18 +110,24 @@ export function AdminGroupForm({
         contentContainerStyle={{ padding: 20, paddingBottom: 20 + keyboardInset }}
       >
         <View className="flex-row items-center mb-5">
-          <Pressable onPress={pickIcon} className="relative">
+          <Pressable
+            onPress={pickIcon}
+            accessibilityRole="button"
+            accessibilityLabel={t("adminContent.a11y.changeIcon")}
+            className="relative"
+          >
             <GroupAvatar group={previewGroup} size={64} />
             <View className="absolute -bottom-1 -right-1 bg-base-100 p-1">
               <ImagePlus size={13} color={ink(0.85)} strokeWidth={1.75} />
             </View>
           </Pressable>
           <View className="flex-1 ml-4">
-            <FieldLabel>Name</FieldLabel>
+            <FieldLabel>{t("adminContent.field.name")}</FieldLabel>
             <TextInput
               value={name}
               onChangeText={setName}
-              placeholder="Group name"
+              placeholder={t("adminContent.placeholder.groupName")}
+              accessibilityLabel={t("adminContent.field.name")}
               placeholderTextColor={ink(0.35)}
               className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
             />
@@ -120,33 +135,38 @@ export function AdminGroupForm({
         </View>
 
         <View className="mb-5">
-          <FieldLabel>Description</FieldLabel>
+          <FieldLabel>{t("adminContent.field.description")}</FieldLabel>
           <TextInput
             value={summary}
             onChangeText={setSummary}
             multiline
-            placeholder="What's this group for?"
+            placeholder={t("adminContent.placeholder.groupFor")}
+            accessibilityLabel={t("adminContent.field.description")}
             placeholderTextColor={ink(0.35)}
             className="bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-20"
           />
         </View>
 
         <View className="mb-5">
-          <FieldLabel>Visibility</FieldLabel>
-          <SegmentedControl options={VISIBILITY_OPTIONS} value={visibility} onChange={setVisibility} />
+          <FieldLabel>{t("adminContent.field.visibility")}</FieldLabel>
+          <SegmentedControl
+            options={VISIBILITY_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+            value={visibility}
+            onChange={setVisibility}
+          />
         </View>
 
         <View>
-          <FieldLabel>Joining</FieldLabel>
+          <FieldLabel>{t("adminContent.field.joining")}</FieldLabel>
           <BottomSheetPicker
-            label="Policy"
+            label={t("adminContent.field.policy")}
             value={rsvpPolicy}
-            options={RSVP_POLICIES}
+            options={rsvpOptions}
             onChange={setRsvpPolicy}
-            title="How people join"
+            title={t("adminContent.field.howPeopleJoin")}
           />
           <Text className="font-ui text-xs text-base-content/55 mt-1.5">
-            {RSVP_POLICIES.find((o) => o.value === rsvpPolicy)?.summary || ""}
+            {rsvpOptions.find((o) => o.value === rsvpPolicy)?.summary || ""}
           </Text>
         </View>
 
@@ -159,14 +179,22 @@ export function AdminGroupForm({
         className="flex-row items-center justify-end px-5 pt-3 border-t border-base-200"
         style={{ paddingBottom: (keyboardInset > 0 ? 0 : insets.bottom) + 12 }}
       >
-        <Pressable onPress={onCancel} hitSlop={6} className="px-4 py-2.5 mr-2">
+        <Pressable
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+          className="px-4 py-2.5 mr-2"
+        >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-            Cancel
+            {t("common.cancel")}
           </Text>
         </Pressable>
         <Pressable
           onPress={handleSave}
           disabled={!canSave}
+          accessibilityRole="button"
+          accessibilityLabel={mode === "edit" ? t("common.save") : t("common.create")}
+          accessibilityState={{ disabled: !canSave, busy: submitting }}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
           className={`px-5 py-2.5 bg-primary ${canSave ? "" : "opacity-40"}`}
         >
@@ -174,7 +202,7 @@ export function AdminGroupForm({
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {mode === "edit" ? "Save" : "Create"}
+              {mode === "edit" ? t("common.save") : t("common.create")}
             </Text>
           )}
         </Pressable>

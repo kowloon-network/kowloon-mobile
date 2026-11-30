@@ -5,6 +5,7 @@
 // just Public/Server (this is a server-owned circle, not a personal one).
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Pressable,
@@ -23,8 +24,8 @@ import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 import { useInk } from "../../lib/useInk.js";
 
 const VISIBILITY_OPTIONS = [
-  { value: "public", label: "Public" },
-  { value: "server", label: "Server" },
+  { value: "public", labelKey: "visibility.Public" },
+  { value: "server", labelKey: "visibility.Server" },
 ];
 
 function FieldLabel({ children }) {
@@ -47,6 +48,7 @@ export function AdminCircleForm({
   const { keyboardInset } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [name, setName] = useState(initialValues.name || "");
   const [summary, setSummary] = useState(initialValues.summary || "");
@@ -97,18 +99,24 @@ export function AdminCircleForm({
         contentContainerStyle={{ padding: 20, paddingBottom: 20 + keyboardInset }}
       >
         <View className="flex-row items-center mb-5">
-          <Pressable onPress={pickIcon} className="relative">
+          <Pressable
+            onPress={pickIcon}
+            accessibilityRole="button"
+            accessibilityLabel={t("adminContent.a11y.changeIcon")}
+            className="relative"
+          >
             <CircleAvatar circle={previewCircle} size={64} />
             <View className="absolute -bottom-1 -right-1 bg-base-100 p-1">
               <ImagePlus size={13} color={ink(0.85)} strokeWidth={1.75} />
             </View>
           </Pressable>
           <View className="flex-1 ml-4">
-            <FieldLabel>Name</FieldLabel>
+            <FieldLabel>{t("adminContent.field.name")}</FieldLabel>
             <TextInput
               value={name}
               onChangeText={setName}
-              placeholder="Circle name"
+              placeholder={t("adminContent.placeholder.circleName")}
+              accessibilityLabel={t("adminContent.field.name")}
               placeholderTextColor={ink(0.35)}
               className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
             />
@@ -116,20 +124,25 @@ export function AdminCircleForm({
         </View>
 
         <View className="mb-5">
-          <FieldLabel>Summary</FieldLabel>
+          <FieldLabel>{t("adminContent.field.summary")}</FieldLabel>
           <TextInput
             value={summary}
             onChangeText={setSummary}
             multiline
-            placeholder="What's this circle for?"
+            placeholder={t("adminContent.placeholder.circleFor")}
+            accessibilityLabel={t("adminContent.field.summary")}
             placeholderTextColor={ink(0.35)}
             className="bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-16"
           />
         </View>
 
         <View>
-          <FieldLabel>Visibility</FieldLabel>
-          <SegmentedControl options={VISIBILITY_OPTIONS} value={visibility} onChange={setVisibility} />
+          <FieldLabel>{t("adminContent.field.visibility")}</FieldLabel>
+          <SegmentedControl
+            options={VISIBILITY_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+            value={visibility}
+            onChange={setVisibility}
+          />
         </View>
 
         {error ? (
@@ -141,14 +154,22 @@ export function AdminCircleForm({
         className="flex-row items-center justify-end px-5 pt-3 border-t border-base-200"
         style={{ paddingBottom: (keyboardInset > 0 ? 0 : insets.bottom) + 12 }}
       >
-        <Pressable onPress={onCancel} hitSlop={6} className="px-4 py-2.5 mr-2">
+        <Pressable
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+          className="px-4 py-2.5 mr-2"
+        >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-            Cancel
+            {t("common.cancel")}
           </Text>
         </Pressable>
         <Pressable
           onPress={handleSave}
           disabled={!canSave}
+          accessibilityRole="button"
+          accessibilityLabel={mode === "edit" ? t("common.save") : t("common.create")}
+          accessibilityState={{ disabled: !canSave, busy: submitting }}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
           className={`px-5 py-2.5 bg-primary ${canSave ? "" : "opacity-40"}`}
         >
@@ -156,7 +177,7 @@ export function AdminCircleForm({
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {mode === "edit" ? "Save" : "Create"}
+              {mode === "edit" ? t("common.save") : t("common.create")}
             </Text>
           )}
         </Pressable>

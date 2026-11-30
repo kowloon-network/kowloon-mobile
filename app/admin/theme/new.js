@@ -1,6 +1,7 @@
 // Create a new theme, prefilled from the site's Light theme.
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -12,6 +13,7 @@ import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 export default function NewAdminTheme() {
   const router = useRouter();
   const client = useActiveClient();
+  const { t } = useTranslation();
 
   const [presets, setPresets] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,8 +29,8 @@ export default function NewAdminTheme() {
         if (cancelled) return;
         const themes = res?.themes ?? [];
         setPresets({
-          light: themes.find((t) => t.id === "kowloon-light"),
-          dark: themes.find((t) => t.id === "kowloon-dark"),
+          light: themes.find((th) => th.id === "kowloon-light"),
+          dark: themes.find((th) => th.id === "kowloon-dark"),
         });
       })
       .catch(() => {})
@@ -46,14 +48,14 @@ export default function NewAdminTheme() {
       await client.themes.create(values);
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't create the theme.");
+      setError(e?.message || t("adminContent.themes.couldNotCreate"));
       setSubmitting(false);
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="New Theme" />
+      <AppHeader back title={t("adminContent.themes.newTheme")} />
       {loading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator />

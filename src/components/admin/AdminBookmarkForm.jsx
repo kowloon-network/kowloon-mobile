@@ -6,6 +6,7 @@
 // the folder picker only appears for type === "Bookmark".
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Pressable,
@@ -22,13 +23,13 @@ import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 import { useInk } from "../../lib/useInk.js";
 
 const VISIBILITY_OPTIONS = [
-  { value: "public", label: "Public" },
-  { value: "server", label: "Server" },
+  { value: "public", labelKey: "visibility.Public" },
+  { value: "server", labelKey: "visibility.Server" },
 ];
 
 const TYPE_OPTIONS = [
-  { value: "Bookmark", label: "Bookmark" },
-  { value: "Folder", label: "Folder" },
+  { value: "Bookmark", labelKey: "adminContent.bookmarks.typeBookmark" },
+  { value: "Folder", labelKey: "adminContent.folder" },
 ];
 
 function FieldLabel({ children }) {
@@ -53,6 +54,7 @@ export function AdminBookmarkForm({
   const { keyboardInset } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [title, setTitle] = useState(initialValues.title || "");
   const [summary, setSummary] = useState(initialValues.summary || "");
@@ -74,7 +76,7 @@ export function AdminBookmarkForm({
     if (type !== "Bookmark" || !href.trim() || !client) return;
     const url = href.trim();
     let cancelled = false;
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         new URL(url);
       } catch {
@@ -97,13 +99,13 @@ export function AdminBookmarkForm({
     }, 600);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [href, type, client]);
 
   const folderOptions = [
-    { value: null, label: "None (top level)" },
+    { value: null, label: t("adminContent.noneTopLevel") },
     ...folders.map((f) => ({ value: f.id, label: f.title })),
   ];
 
@@ -134,12 +136,13 @@ export function AdminBookmarkForm({
         {type === "Bookmark" ? (
           <View className="mb-5">
             <FieldLabel>
-              URL{fetchingPreview ? "  ·  fetching preview…" : ""}
+              {fetchingPreview ? t("adminContent.field.urlFetching") : t("adminContent.field.url")}
             </FieldLabel>
             <TextInput
               value={href}
               onChangeText={setHref}
-              placeholder="https://…"
+              placeholder={t("adminContent.placeholder.url")}
+              accessibilityLabel={t("adminContent.field.url")}
               placeholderTextColor={ink(0.35)}
               autoCapitalize="none"
               autoCorrect={false}
@@ -150,16 +153,21 @@ export function AdminBookmarkForm({
         ) : null}
 
         <View className="mb-5">
-          <FieldLabel>Type</FieldLabel>
-          <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={setType} />
+          <FieldLabel>{t("adminContent.field.type")}</FieldLabel>
+          <SegmentedControl
+            options={TYPE_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+            value={type}
+            onChange={setType}
+          />
         </View>
 
         <View className="mb-5">
-          <FieldLabel>Title</FieldLabel>
+          <FieldLabel>{t("adminContent.field.title")}</FieldLabel>
           <TextInput
             value={title}
             onChangeText={setTitle}
-            placeholder="Bookmark title"
+            placeholder={t("adminContent.placeholder.bookmarkTitle")}
+            accessibilityLabel={t("adminContent.field.title")}
             placeholderTextColor={ink(0.35)}
             className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
           />
@@ -168,33 +176,38 @@ export function AdminBookmarkForm({
         {type === "Bookmark" ? (
           <>
             <View className="mb-5">
-              <FieldLabel>Summary</FieldLabel>
+              <FieldLabel>{t("adminContent.field.summary")}</FieldLabel>
               <TextInput
                 value={summary}
                 onChangeText={setSummary}
                 multiline
-                placeholder="Optional short summary"
+                placeholder={t("adminContent.placeholder.optionalSummary")}
+                accessibilityLabel={t("adminContent.field.summary")}
                 placeholderTextColor={ink(0.35)}
                 className="bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-16"
               />
             </View>
 
             <View className="mb-5">
-              <FieldLabel>Folder</FieldLabel>
+              <FieldLabel>{t("adminContent.folder")}</FieldLabel>
               <BottomSheetPicker
-                label="Folder"
+                label={t("adminContent.folder")}
                 value={parentFolder}
                 options={folderOptions}
                 onChange={setParentFolder}
-                title="Place in folder"
+                title={t("adminContent.field.placeInFolder")}
               />
             </View>
           </>
         ) : null}
 
         <View>
-          <FieldLabel>Visibility</FieldLabel>
-          <SegmentedControl options={VISIBILITY_OPTIONS} value={visibility} onChange={setVisibility} />
+          <FieldLabel>{t("adminContent.field.visibility")}</FieldLabel>
+          <SegmentedControl
+            options={VISIBILITY_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+            value={visibility}
+            onChange={setVisibility}
+          />
         </View>
 
         {error ? (
@@ -206,14 +219,22 @@ export function AdminBookmarkForm({
         className="flex-row items-center justify-end px-5 pt-3 border-t border-base-200"
         style={{ paddingBottom: (keyboardInset > 0 ? 0 : insets.bottom) + 12 }}
       >
-        <Pressable onPress={onCancel} hitSlop={6} className="px-4 py-2.5 mr-2">
+        <Pressable
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+          className="px-4 py-2.5 mr-2"
+        >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-            Cancel
+            {t("common.cancel")}
           </Text>
         </Pressable>
         <Pressable
           onPress={handleSave}
           disabled={!canSave}
+          accessibilityRole="button"
+          accessibilityLabel={mode === "edit" ? t("common.save") : t("common.create")}
+          accessibilityState={{ disabled: !canSave, busy: submitting }}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
           className={`px-5 py-2.5 bg-primary ${canSave ? "" : "opacity-40"}`}
         >
@@ -221,7 +242,7 @@ export function AdminBookmarkForm({
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {mode === "edit" ? "Save" : "Create"}
+              {mode === "edit" ? t("common.save") : t("common.create")}
             </Text>
           )}
         </Pressable>

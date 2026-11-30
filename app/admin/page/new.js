@@ -1,6 +1,7 @@
 // Create a server Page.
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -17,6 +18,7 @@ function serverDomainOf(client) {
 export default function NewPage() {
   const router = useRouter();
   const client = useActiveClient();
+  const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -28,14 +30,14 @@ export default function NewPage() {
       await client.admin.createPage(values);
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't create the page.");
+      setError(e?.message || t("adminContent.pages.couldNotCreate"));
       setSubmitting(false);
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="New Page" />
+      <AppHeader back title={t("adminContent.pages.newPage")} />
       <PageForm
         mode="create"
         serverDomain={serverDomainOf(client)}

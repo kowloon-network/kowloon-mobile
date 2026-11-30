@@ -2,6 +2,7 @@
 // created by this server (user-owned circles aren't editable here).
 
 import { useCallback, useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,6 +24,7 @@ export default function EditAdminCircle() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const client = useActiveClient();
+  const { t } = useTranslation();
   const isMod = useStaffRole() === "mod"; // moderators edit, but don't delete
 
   const [circle, setCircle] = useState(null);
@@ -39,11 +41,11 @@ export default function EditAdminCircle() {
       const res = await client.admin.getCircle({ circleId: String(id) });
       setCircle(res?.circle || res?.item || res || null);
     } catch (e) {
-      setLoadError(e?.message || "Couldn't load this circle.");
+      setLoadError(e?.message || t("adminContent.circles.couldNotLoadOne"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -74,18 +76,18 @@ export default function EditAdminCircle() {
     } catch (e) {
       setError(
         e?.status === 403 || e?.statusCode === 403
-          ? "Only circles this server created can be edited here."
-          : e?.message || "Couldn't save changes."
+          ? t("adminContent.circles.onlyServer")
+          : e?.message || t("adminContent.couldNotSaveChanges")
       );
       setSubmitting(false);
     }
   }
 
   function handleDelete() {
-    Alert.alert("Delete circle?", "It can be restored later from the Deleted tab.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("adminContent.circles.confirmDelete"), t("adminContent.restorableLater"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
@@ -93,10 +95,10 @@ export default function EditAdminCircle() {
             router.back();
           } catch (e) {
             Alert.alert(
-              "Couldn't delete",
+              t("adminContent.couldNotDelete"),
               e?.status === 403 || e?.statusCode === 403
-                ? "Only circles this server created can be deleted here."
-                : e?.message || "Please try again."
+                ? t("adminContent.circles.onlyServerDelete")
+                : e?.message || t("adminContent.tryAgain")
             );
           }
         },
@@ -108,8 +110,8 @@ export default function EditAdminCircle() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Edit Circle"
-        right={circle && !isMod ? <HeaderButton label="Delete" onPress={handleDelete} /> : null}
+        title={t("adminContent.circles.editCircle")}
+        right={circle && !isMod ? <HeaderButton label={t("common.delete")} onPress={handleDelete} /> : null}
       />
 
       {loading ? (
@@ -119,17 +121,21 @@ export default function EditAdminCircle() {
       ) : loadError ? (
         <View className="py-20 items-center px-6">
           <Text className="font-ui text-base text-error text-center mb-4">{loadError}</Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : circle ? (
         <>
         <Pressable
           onPress={() => router.push(`/circle/${encodeURIComponent(String(circle.id))}`)}
+          accessibilityRole="link"
           className="px-5 pt-4"
         >
           <Text className="font-ui text-sm text-base-content/60">
-            {circle.memberCount ?? circle.members?.length ?? 0} members.{" "}
-            <Text className="text-primary">Add or remove members</Text> on the circle's page.
+            <Trans
+              i18nKey="adminContent.circles.membersLink"
+              count={circle.memberCount ?? circle.members?.length ?? 0}
+              components={{ link: <Text className="text-primary" /> }}
+            />
           </Text>
         </Pressable>
         <AdminCircleForm

@@ -13,6 +13,7 @@
 // several draggable lists share one scroll view.
 
 import { RefreshControl, Text, View, Pressable } from "react-native";
+import { useTranslation } from "react-i18next";
 import {
   NestableScrollContainer,
   NestableDraggableFlatList,
@@ -48,12 +49,16 @@ export function SortableGroups({
   parentKey,
   onReorder,            // (siblingIdsInNewOrder) => void
   renderRow,            // (item, { handle, isActive }) => element (no key needed)
-  groupLabel = (parent) => `In ${parent.title || "Untitled"}`,
+  groupLabel,
   refreshing = false,
   onRefresh,
   hint,
 }) {
   const ink = useInk();
+  const { t } = useTranslation();
+  const labelFor =
+    groupLabel ||
+    ((parent) => t("adminContent.inParent", { name: parent.title || t("adminContent.untitled") }));
   const groups = buildGroups(items, parentKey);
 
   return (
@@ -67,8 +72,11 @@ export function SortableGroups({
       {groups.map((g) => (
         <View key={g.parent?.id || "__root"}>
           {g.parent ? (
-            <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/45 px-5 pt-5 pb-1.5">
-              {groupLabel(g.parent)}
+            <Text
+              accessibilityRole="header"
+              className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/45 px-5 pt-5 pb-1.5"
+            >
+              {labelFor(g.parent)}
             </Text>
           ) : null}
           <NestableDraggableFlatList
@@ -84,7 +92,8 @@ export function SortableGroups({
                   onPressIn={drag}
                   delayLongPress={0}
                   hitSlop={8}
-                  accessibilityLabel="Drag to reorder"
+                  accessibilityRole="button"
+                  accessibilityLabel={t("adminContent.dragToReorder")}
                   className="pr-3 py-2"
                 >
                   <GripVertical size={18} color={ink(isActive ? 0.8 : 0.35)} strokeWidth={1.75} />

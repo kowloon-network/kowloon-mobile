@@ -2,6 +2,7 @@
 // tab offers restore. New page via the header button.
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
   Alert,
@@ -23,14 +24,15 @@ import { EmptyState } from "../../src/components/ui/EmptyState.jsx";
 import { ErrorState } from "../../src/components/ui/ErrorState.jsx";
 
 const TABS = [
-  { key: "active", label: "Active" },
-  { key: "deleted", label: "Deleted" },
+  { key: "active", labelKey: "adminContent.active" },
+  { key: "deleted", labelKey: "adminContent.deleted" },
 ];
 
 export default function AdminPages() {
   const router = useRouter();
   const client = useActiveClient();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [tab, setTab] = useState("active");
   const [items, setItems] = useState([]);
@@ -42,25 +44,25 @@ export default function AdminPages() {
   const load = useCallback(
     async (nextTab, { isRefresh = false } = {}) => {
       if (!client) return;
-      const t = nextTab ?? tab;
+      const which = nextTab ?? tab;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
       try {
-        const res = await client.admin.getPages({ showDeleted: t === "deleted", limit: 100 });
+        const res = await client.admin.getPages({ showDeleted: which === "deleted", limit: 100 });
         setItems(res?.orderedItems || res?.items || []);
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load pages."
+            ? t("adminContent.noAccess")
+            : e?.message || t("adminContent.pages.couldNotLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, tab]
+    [client, tab, t]
   );
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export default function AdminPages() {
       await client.admin.restorePage({ pageId: page.id });
       setItems((arr) => arr.filter((p) => p.id !== page.id));
     } catch (e) {
-      Alert.alert("Couldn't restore", e?.message || "Please try again.");
+      Alert.alert(t("adminContent.couldNotRestore"), e?.message || t("adminContent.tryAgain"));
     } finally {
       setBusyId(null);
     }
@@ -100,6 +102,7 @@ export default function AdminPages() {
             : router.push(`/admin/page/${encodeURIComponent(page.id)}`)
         }
         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+        accessible={false}
         className="flex-row items-center px-5 py-3.5 border-b border-base-200"
       >
         {handle}
@@ -112,17 +115,21 @@ export default function AdminPages() {
         </View>
         <View className="flex-1 min-w-0">
           <Text className="font-ui text-base text-base-content" numberOfLines={1}>
-            {page.title || "Untitled"}
+            {page.title || t("adminContent.untitled")}
           </Text>
           <Text className="font-ui text-xs text-base-content/50" numberOfLines={1}>
-            {page.slug ? `/${page.slug}` : page.id}
-            {page.to && page.to !== "@public" ? " · server" : ""}
+            {page.to && page.to !== "@public"
+              ? t("adminContent.metaServer", { meta: page.slug ? `/${page.slug}` : page.id })
+              : page.slug ? `/${page.slug}` : page.id}
           </Text>
         </View>
         {isDeleted ? (
           <Pressable
             onPress={() => restore(page)}
             disabled={busyId === page.id}
+            accessibilityRole="button"
+            accessibilityLabel={t("adminContent.a11y.restoreItem", { name: page.title || t("adminContent.untitled") })}
+            accessibilityState={{ disabled: busyId === page.id, busy: busyId === page.id }}
             className="px-3 py-1.5 bg-base-200"
             android_ripple={{ color: "rgba(0,0,0,0.08)" }}
           >
@@ -130,7 +137,7 @@ export default function AdminPages() {
               <Spinner size="sm" />
             ) : (
               <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content">
-                Restore
+                {t("adminContent.restore")}
               </Text>
             )}
           </Pressable>
@@ -147,7 +154,7 @@ export default function AdminPages() {
     try {
       await client.admin.reorderPages({ ids });
     } catch (e) {
-      Alert.alert("Couldn't save the new order", e?.message || "Please try again.");
+      Alert.alert(t("adminContent.orderFailed"), e?.message || t("adminContent.tryAgain"));
       load(tab);
     }
   }
@@ -157,8 +164,8 @@ export default function AdminPages() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Pages"
-        right={<HeaderButton label="New" onPress={() => router.push("/admin/page/new")} />}
+        title={t("adminContent.pages.title")}
+        right={<HeaderButton label={t("adminContent.new")} onPress={() => router.push("/admin/page/new")} />}
       />
 
       <View className="flex-row border-b border-base-200">
@@ -168,6 +175,8 @@ export default function AdminPages() {
             <Pressable
               key={tb.key}
               onPress={() => setTab(tb.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
               className={`flex-1 items-center py-3 ${active ? "border-b-2 border-primary" : ""}`}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
             >
@@ -176,7 +185,7 @@ export default function AdminPages() {
                   active ? "text-base-content" : "text-base-content/45"
                 }`}
               >
-                {tb.label}
+                {t(tb.labelKey)}
               </Text>
             </Pressable>
           );
@@ -191,7 +200,7 @@ export default function AdminPages() {
           renderRow={renderRow}
           refreshing={refreshing}
           onRefresh={() => load(tab, { isRefresh: true })}
-          hint="Drag the handle to change the order pages appear in."
+          hint={t("adminContent.pages.dragHint")}
         />
       ) : (
         <ScrollView
@@ -208,8 +217,8 @@ export default function AdminPages() {
             <EmptyState
               message={
                 isDeleted
-                  ? "No deleted pages."
-                  : "No pages yet. Tap New to create your first page."
+                  ? t("adminContent.pages.emptyDeleted")
+                  : t("adminContent.pages.emptyApp")
               }
             />
           ) : (

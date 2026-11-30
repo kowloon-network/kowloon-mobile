@@ -7,6 +7,7 @@
 // (source.content) on save.
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Image,
@@ -40,13 +41,13 @@ const TOOLBAR_ITEMS = DEFAULT_TOOLBAR_ITEMS.filter(
 const TOOLBAR_HEIGHT = 44;
 
 const TYPE_OPTIONS = [
-  { value: "Note", label: "Note" },
-  { value: "Article", label: "Article" },
+  { value: "Note", labelKey: "postTypes.Note" },
+  { value: "Article", labelKey: "postTypes.Article" },
 ];
 
 const VISIBILITY_OPTIONS = [
-  { value: "public", label: "Public" },
-  { value: "server", label: "Server" },
+  { value: "public", labelKey: "visibility.Public" },
+  { value: "server", labelKey: "visibility.Server" },
 ];
 
 function FieldLabel({ children }) {
@@ -108,6 +109,7 @@ export function AdminPostForm({
   const editorRef = useRef(null);
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   async function pickImage() {
     try {
@@ -137,7 +139,7 @@ export function AdminPostForm({
       type,
       title: type !== "Note" ? title.trim() : undefined,
       source: { content: markdown, mediaType: "text/markdown" },
-      tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
+      tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean),
       to,
       imageAsset,
       imageUrl,
@@ -154,17 +156,22 @@ export function AdminPostForm({
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 }}
         >
           <View className="mb-4">
-            <FieldLabel>Type</FieldLabel>
-            <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={setType} />
+            <FieldLabel>{t("adminContent.field.type")}</FieldLabel>
+            <SegmentedControl
+              options={TYPE_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+              value={type}
+              onChange={setType}
+            />
           </View>
 
           {type !== "Note" ? (
             <View className="mb-4">
-              <FieldLabel>Title</FieldLabel>
+              <FieldLabel>{t("adminContent.field.title")}</FieldLabel>
               <TextInput
                 value={title}
                 onChangeText={setTitle}
-                placeholder="Post title"
+                placeholder={t("adminContent.placeholder.postTitle")}
+                accessibilityLabel={t("adminContent.field.title")}
                 placeholderTextColor={ink(0.35)}
                 className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
               />
@@ -172,16 +179,19 @@ export function AdminPostForm({
           ) : null}
 
           <View className="mb-4">
-            <FieldLabel>Featured Image</FieldLabel>
+            <FieldLabel>{t("adminContent.featuredImage")}</FieldLabel>
             {imageAsset?.uri || imageUrl ? (
               <View className="relative">
                 <Image
                   source={{ uri: imageAsset?.uri || imageUrl }}
                   className="w-full h-40 bg-base-200"
+                  accessible={false}
                   resizeMode="cover"
                 />
                 <Pressable
                   onPress={() => { setImageAsset(null); setImageUrl(null); }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("adminContent.removeImage")}
                   className="absolute top-2 right-2 bg-base-100/90 p-1"
                 >
                   <X size={14} color={ink(0.85)} strokeWidth={1.75} />
@@ -190,23 +200,25 @@ export function AdminPostForm({
             ) : (
               <Pressable
                 onPress={pickImage}
+                accessibilityRole="button"
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                 className="flex-row items-center justify-center py-6 border border-dashed border-base-300"
               >
                 <ImagePlus size={16} color={ink(0.45)} strokeWidth={1.75} />
                 <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/45 ml-2">
-                  Upload image
+                  {t("adminContent.uploadImage")}
                 </Text>
               </Pressable>
             )}
           </View>
 
           <View className="mb-4">
-            <FieldLabel>Tags</FieldLabel>
+            <FieldLabel>{t("adminContent.field.tags")}</FieldLabel>
             <TextInput
               value={tags}
               onChangeText={setTags}
-              placeholder="comma, separated"
+              placeholder={t("adminContent.placeholder.tags")}
+              accessibilityLabel={t("adminContent.field.tags")}
               placeholderTextColor={ink(0.35)}
               autoCapitalize="none"
               className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
@@ -214,14 +226,18 @@ export function AdminPostForm({
           </View>
 
           <View>
-            <FieldLabel>Visibility</FieldLabel>
-            <SegmentedControl options={VISIBILITY_OPTIONS} value={visibility} onChange={setVisibility} />
+            <FieldLabel>{t("adminContent.field.visibility")}</FieldLabel>
+            <SegmentedControl
+            options={VISIBILITY_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+            value={visibility}
+            onChange={setVisibility}
+          />
           </View>
         </ScrollView>
       </View>
 
       <View style={{ flex: 3 }} className="px-5">
-        <FieldLabel>Content</FieldLabel>
+        <FieldLabel>{t("adminContent.field.content")}</FieldLabel>
         <PostBodyEditor
           initialHtml={initialValues.body}
           editorRef={editorRef}
@@ -237,14 +253,22 @@ export function AdminPostForm({
         className="flex-row items-center justify-end px-5 pt-3 border-t border-base-200"
         style={{ paddingBottom: insets.bottom + 12 }}
       >
-        <Pressable onPress={onCancel} hitSlop={6} className="px-4 py-2.5 mr-2">
+        <Pressable
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+          className="px-4 py-2.5 mr-2"
+        >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-            Cancel
+            {t("common.cancel")}
           </Text>
         </Pressable>
         <Pressable
           onPress={handleSave}
           disabled={!canSave}
+          accessibilityRole="button"
+          accessibilityLabel={mode === "edit" ? t("common.save") : t("common.create")}
+          accessibilityState={{ disabled: !canSave, busy: submitting }}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
           className={`px-5 py-2.5 bg-primary ${canSave ? "" : "opacity-40"}`}
         >
@@ -252,7 +276,7 @@ export function AdminPostForm({
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {mode === "edit" ? "Save" : "Create"}
+              {mode === "edit" ? t("common.save") : t("common.create")}
             </Text>
           )}
         </Pressable>

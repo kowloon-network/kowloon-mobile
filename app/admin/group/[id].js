@@ -2,6 +2,7 @@
 // created by this server.
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Alert, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,6 +23,7 @@ export default function EditAdminGroup() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const client = useActiveClient();
+  const { t } = useTranslation();
 
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -37,11 +39,11 @@ export default function EditAdminGroup() {
       const res = await client.admin.getGroup({ groupId: String(id) });
       setGroup(res?.group || res?.item || res || null);
     } catch (e) {
-      setLoadError(e?.message || "Couldn't load this group.");
+      setLoadError(e?.message || t("adminContent.groups.couldNotLoadOne"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -72,25 +74,25 @@ export default function EditAdminGroup() {
     } catch (e) {
       setError(
         e?.status === 403 || e?.statusCode === 403
-          ? "Only groups this server created can be edited here."
-          : e?.message || "Couldn't save changes."
+          ? t("adminContent.groups.onlyServer")
+          : e?.message || t("adminContent.couldNotSaveChanges")
       );
       setSubmitting(false);
     }
   }
 
   function handleDelete() {
-    Alert.alert("Delete group?", "It can be restored later from the Deleted tab.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("adminContent.groups.confirmDelete"), t("adminContent.restorableLater"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await client.admin.deleteGroup({ groupId: String(id) });
             router.back();
           } catch (e) {
-            Alert.alert("Couldn't delete", e?.message || "Please try again.");
+            Alert.alert(t("adminContent.couldNotDelete"), e?.message || t("adminContent.tryAgain"));
           }
         },
       },
@@ -101,8 +103,8 @@ export default function EditAdminGroup() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Edit Group"
-        right={group ? <HeaderButton label="Delete" onPress={handleDelete} /> : null}
+        title={t("adminContent.groups.editGroup")}
+        right={group ? <HeaderButton label={t("common.delete")} onPress={handleDelete} /> : null}
       />
 
       {loading ? (
@@ -112,7 +114,7 @@ export default function EditAdminGroup() {
       ) : loadError ? (
         <View className="py-20 items-center px-6">
           <Text className="font-ui text-base text-error text-center mb-4">{loadError}</Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : group ? (
         <AdminGroupForm

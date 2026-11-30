@@ -11,6 +11,7 @@
 // the text field is the only way to set an oklch value by hand.
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ColorPicker, { Panel1, HueSlider, Preview } from "reanimated-color-picker";
@@ -25,6 +26,7 @@ export function ColorField({ label, hint, token, value, onChange }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(swatchSeed(value));
   const ink = useInk();
+  const { t } = useTranslation();
 
   return (
     <View className="flex-1 min-w-[45%] gap-1">
@@ -42,12 +44,15 @@ export function ColorField({ label, hint, token, value, onChange }) {
             setOpen(true);
           }}
           style={{ backgroundColor: value || "#888888" }}
+          accessibilityRole="button"
+          accessibilityLabel={t("adminContent.a11y.pickColorFor", { name: label })}
           className="w-10 h-10 border border-base-300"
         />
         <TextInput
           value={value}
           onChangeText={onChange}
-          placeholder="#hex or oklch(…)"
+          placeholder={t("adminContent.placeholder.color")}
+          accessibilityLabel={t("adminContent.a11y.colorValue", { name: label })}
           placeholderTextColor={ink(0.3)}
           autoCapitalize="none"
           autoCorrect={false}
@@ -65,11 +70,19 @@ export function ColorField({ label, hint, token, value, onChange }) {
         onRequestClose={() => setOpen(false)}
         statusBarTranslucent
       >
-        <Pressable className="flex-1 bg-black/40 justify-end" onPress={() => setOpen(false)}>
-          <Pressable onPress={() => {}}>
+        <Pressable
+          className="flex-1 bg-black/40 justify-end"
+          onPress={() => setOpen(false)}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
+        >
+          <Pressable onPress={() => {}} accessible={false}>
             <SafeAreaView edges={["bottom"]} className="bg-base-100">
               <View className="px-5 pt-5 pb-2">
-                <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-4">
+                <Text
+                  accessibilityRole="header"
+                  className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 mb-4"
+                >
                   {label}
                 </Text>
                 <ColorPicker
@@ -84,13 +97,13 @@ export function ColorField({ label, hint, token, value, onChange }) {
               </View>
               <View className="flex-row px-5 pb-3 pt-2 gap-3">
                 <Button
-                  label="Cancel"
+                  label={t("common.cancel")}
                   variant="ghost"
                   onPress={() => setOpen(false)}
                   className="flex-1"
                 />
                 <Button
-                  label="Use Color"
+                  label={t("adminContent.themes.useColor")}
                   onPress={() => {
                     onChange(draft);
                     setOpen(false);

@@ -3,6 +3,7 @@
 // restore. New circle via the header button.
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
   ActivityIndicator,
@@ -22,14 +23,15 @@ import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useInk } from "../../src/lib/useInk.js";
 
 const TABS = [
-  { key: "active", label: "Active" },
-  { key: "deleted", label: "Deleted" },
+  { key: "active", labelKey: "adminContent.active" },
+  { key: "deleted", labelKey: "adminContent.deleted" },
 ];
 
 export default function AdminCircles() {
   const router = useRouter();
   const client = useActiveClient();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [tab, setTab] = useState("active");
   const [items, setItems] = useState([]);
@@ -41,25 +43,25 @@ export default function AdminCircles() {
   const load = useCallback(
     async (nextTab, { isRefresh = false } = {}) => {
       if (!client) return;
-      const t = nextTab ?? tab;
+      const which = nextTab ?? tab;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
       try {
-        const res = await client.admin.getCircles({ showDeleted: t === "deleted" });
+        const res = await client.admin.getCircles({ showDeleted: which === "deleted" });
         setItems(res?.orderedItems || res?.items || []);
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load circles."
+            ? t("adminContent.noAccess")
+            : e?.message || t("adminContent.circles.couldNotLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, tab]
+    [client, tab, t]
   );
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export default function AdminCircles() {
       await client.admin.restoreCircle({ circleId: circle.id });
       setItems((arr) => arr.filter((c) => c.id !== circle.id));
     } catch (e) {
-      Alert.alert("Couldn't restore", e?.message || "Please try again.");
+      Alert.alert(t("adminContent.couldNotRestore"), e?.message || t("adminContent.tryAgain"));
     } finally {
       setBusyId(null);
     }
@@ -91,8 +93,8 @@ export default function AdminCircles() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Circles"
-        right={<HeaderButton label="New" onPress={() => router.push("/admin/circle/new")} />}
+        title={t("adminContent.circles.title")}
+        right={<HeaderButton label={t("adminContent.new")} onPress={() => router.push("/admin/circle/new")} />}
       />
 
       <View className="flex-row border-b border-base-200">
@@ -102,6 +104,8 @@ export default function AdminCircles() {
             <Pressable
               key={tb.key}
               onPress={() => setTab(tb.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
               className={`flex-1 items-center py-3 ${active ? "border-b-2 border-primary" : ""}`}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
             >
@@ -110,7 +114,7 @@ export default function AdminCircles() {
                   active ? "text-base-content" : "text-base-content/45"
                 }`}
               >
-                {tb.label}
+                {t(tb.labelKey)}
               </Text>
             </Pressable>
           );
@@ -132,11 +136,11 @@ export default function AdminCircles() {
         ) : items.length === 0 ? (
           <View className="px-6 py-20 items-center">
             <Text className="font-ui text-base text-base-content/70 text-center mb-1">
-              {isDeleted ? "No deleted circles." : "No circles yet."}
+              {isDeleted ? t("adminContent.circles.emptyDeleted") : t("adminContent.circles.empty")}
             </Text>
             {!isDeleted ? (
               <Text className="font-ui text-sm text-base-content/45 text-center leading-6">
-                Tap New to create your first circle.
+                {t("adminContent.circles.emptyHint")}
               </Text>
             ) : null}
           </View>
@@ -150,22 +154,26 @@ export default function AdminCircles() {
                   : router.push(`/admin/circle/${encodeURIComponent(circle.id)}`)
               }
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+              accessible={!isDeleted}
+              accessibilityRole={isDeleted ? undefined : "button"}
               className="flex-row items-center px-5 py-3.5 border-b border-base-200"
             >
               <CircleAvatar circle={circle} size={36} />
               <View className="flex-1 min-w-0 ml-3">
                 <Text className="font-ui text-base text-base-content" numberOfLines={1}>
-                  {circle.name || "Untitled"}
+                  {circle.name || t("adminContent.untitled")}
                 </Text>
                 <Text className="font-ui text-xs text-base-content/50" numberOfLines={1}>
-                  {circle.actorId} · {circle.memberCount ?? 0} member
-                  {circle.memberCount === 1 ? "" : "s"}
+                  {circle.actorId} · {t("common.members", { count: circle.memberCount ?? 0 })}
                 </Text>
               </View>
               {isDeleted ? (
                 <Pressable
                   onPress={() => restore(circle)}
                   disabled={busyId === circle.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("adminContent.a11y.restoreItem", { name: circle.name || t("adminContent.untitled") })}
+                  accessibilityState={{ disabled: busyId === circle.id, busy: busyId === circle.id }}
                   className="px-3 py-1.5 bg-base-200"
                   android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                 >
@@ -173,7 +181,7 @@ export default function AdminCircles() {
                     <ActivityIndicator size="small" />
                   ) : (
                     <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content">
-                      Restore
+                      {t("adminContent.restore")}
                     </Text>
                   )}
                 </Pressable>

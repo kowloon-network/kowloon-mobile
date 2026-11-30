@@ -1,6 +1,7 @@
 // Edit an existing (non-built-in) theme, or delete it.
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Alert, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,6 +14,7 @@ export default function EditAdminTheme() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const client = useActiveClient();
+  const { t } = useTranslation();
 
   const [theme, setTheme] = useState(null);
   const [presets, setPresets] = useState(null);
@@ -28,22 +30,22 @@ export default function EditAdminTheme() {
     try {
       const res = await client.themes.list();
       const themes = res?.themes ?? [];
-      const found = themes.find((t) => t.id === String(id));
+      const found = themes.find((th) => th.id === String(id));
       if (!found) {
-        setLoadError("Theme not found.");
+        setLoadError(t("adminContent.themes.notFound"));
       } else {
         setTheme(found);
         setPresets({
-          light: themes.find((t) => t.id === "kowloon-light"),
-          dark: themes.find((t) => t.id === "kowloon-dark"),
+          light: themes.find((th) => th.id === "kowloon-light"),
+          dark: themes.find((th) => th.id === "kowloon-dark"),
         });
       }
     } catch (e) {
-      setLoadError(e?.message || "Couldn't load this theme.");
+      setLoadError(e?.message || t("adminContent.themes.couldNotLoadOne"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -57,23 +59,23 @@ export default function EditAdminTheme() {
       await client.themes.update(String(id), values);
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't save changes.");
+      setError(e?.message || t("adminContent.couldNotSaveChanges"));
       setSubmitting(false);
     }
   }
 
   function handleDelete() {
-    Alert.alert("Delete theme?", `"${theme?.name}" will be permanently removed.`, [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("adminContent.themes.confirmDelete"), t("adminContent.themes.permanentlyRemoved", { name: theme?.name }), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await client.themes.delete(String(id));
             router.back();
           } catch (e) {
-            Alert.alert("Couldn't delete", e?.message || "Please try again.");
+            Alert.alert(t("adminContent.couldNotDelete"), e?.message || t("adminContent.tryAgain"));
           }
         },
       },
@@ -84,8 +86,8 @@ export default function EditAdminTheme() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Edit Theme"
-        right={theme ? <HeaderButton label="Delete" onPress={handleDelete} /> : null}
+        title={t("adminContent.themes.editTheme")}
+        right={theme ? <HeaderButton label={t("common.delete")} onPress={handleDelete} /> : null}
       />
 
       {loading ? (

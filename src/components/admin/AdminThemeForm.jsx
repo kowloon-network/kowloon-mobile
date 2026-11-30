@@ -4,6 +4,7 @@
 // prefilling a new theme from the site's Light theme instead of blank fields.
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -12,74 +13,33 @@ import { SegmentedControl } from "../ui/SegmentedControl.jsx";
 import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 import { useInk } from "../../lib/useInk.js";
 
-const SCHEME_OPTIONS = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
-];
+const SCHEME_OPTIONS = ["light", "dark", "system"];
 
+// Labels and hints come from the phrasebook (adminContent.themes.*), shared
+// with the web theme editor.
 const TOKEN_GROUPS = [
   {
-    title: "Backgrounds & Text",
-    tokens: [
-      { key: "base-100", label: "Page Background", hint: "The main background behind all content" },
-      { key: "base-200", label: "Card Background", hint: "Cards, panels, and hover states" },
-      { key: "base-300", label: "Borders & Dividers", hint: "Lines between sections and around boxes" },
-      { key: "base-content", label: "Body Text", hint: "The default text color" },
-    ],
+    id: "base",
+    tokens: ["base-100", "base-200", "base-300", "base-content"],
   },
+  { id: "primary", tokens: ["primary", "primary-content"] },
+  { id: "secondary", tokens: ["secondary", "secondary-content"] },
+  { id: "accent", tokens: ["accent", "accent-content"] },
+  { id: "neutral", tokens: ["neutral", "neutral-content"] },
   {
-    title: "Primary Color",
+    id: "status",
     tokens: [
-      { key: "primary", label: "Primary Color", hint: "Buttons, links, and highlights" },
-      { key: "primary-content", label: "Text on Primary", hint: "Text and icons shown on the primary color" },
-    ],
-  },
-  {
-    title: "Secondary Color",
-    tokens: [
-      { key: "secondary", label: "Secondary Color", hint: "Sidebar and secondary buttons" },
-      { key: "secondary-content", label: "Text on Secondary", hint: "Text and icons shown on the secondary color" },
-    ],
-  },
-  {
-    title: "Accent Color",
-    tokens: [
-      { key: "accent", label: "Accent Color", hint: "Extra highlights and decorative touches" },
-      { key: "accent-content", label: "Text on Accent", hint: "Text and icons shown on the accent color" },
-    ],
-  },
-  {
-    title: "Dark Surface",
-    tokens: [
-      { key: "neutral", label: "Dark Surface", hint: "Dark menus and panels" },
-      { key: "neutral-content", label: "Text on Dark Surface", hint: "Text and icons on dark panels" },
-    ],
-  },
-  {
-    title: "Status Colors",
-    tokens: [
-      { key: "info", label: "Info Color", hint: "Informational messages" },
-      { key: "info-content", label: "Text on Info", hint: "" },
-      { key: "success", label: "Success Color", hint: "Confirmations and successful actions" },
-      { key: "success-content", label: "Text on Success", hint: "" },
-      { key: "warning", label: "Warning Color", hint: "Warnings and caution messages" },
-      { key: "warning-content", label: "Text on Warning", hint: "" },
-      { key: "error", label: "Error Color", hint: "Errors and destructive actions" },
-      { key: "error-content", label: "Text on Error", hint: "" },
+      "info", "info-content", "success", "success-content",
+      "warning", "warning-content", "error", "error-content",
     ],
   },
 ];
-const COLOR_TOKENS = TOKEN_GROUPS.flatMap((g) => g.tokens.map((t) => t.key));
+// "base-content" -> "baseContent", "base-100" -> "base100"
+const tokenKey = (token) => token.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
-const POST_COLOR_FIELDS = [
-  { key: "note", label: "Note Posts" },
-  { key: "article", label: "Article Posts" },
-  { key: "media", label: "Media Posts" },
-  { key: "link", label: "Link Posts" },
-  { key: "event", label: "Event Posts" },
-];
-const POST_COLOR_KEYS = POST_COLOR_FIELDS.map((f) => f.key);
+const COLOR_TOKENS = TOKEN_GROUPS.flatMap((g) => g.tokens);
+
+const POST_COLOR_KEYS = ["note", "article", "media", "link", "event"];
 
 const BLANK_COLORS = Object.fromEntries(COLOR_TOKENS.map((t) => [t, ""]));
 const BLANK_POST_COLORS = Object.fromEntries(POST_COLOR_KEYS.map((k) => [k, "#888888"]));
@@ -104,6 +64,7 @@ export function AdminThemeForm({
   const { keyboardInset } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
   const isEdit = mode === "edit";
   const lightPreset = presets?.light;
   const darkPreset = presets?.dark;
@@ -155,44 +116,47 @@ export function AdminThemeForm({
       >
         {(lightPreset || darkPreset) && (
           <View className="gap-2">
-            <FieldLabel>Start From</FieldLabel>
+            <FieldLabel>{t("adminContent.field.startFrom")}</FieldLabel>
             <View className="flex-row gap-2">
               {lightPreset ? (
                 <Pressable
                   onPress={() => applyPreset(lightPreset, "light")}
+                  accessibilityRole="button"
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                   className="px-4 py-2 border border-base-300"
                 >
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content">
-                    Light Theme
+                    {t("adminContent.themes.lightTheme")}
                   </Text>
                 </Pressable>
               ) : null}
               {darkPreset ? (
                 <Pressable
                   onPress={() => applyPreset(darkPreset, "dark")}
+                  accessibilityRole="button"
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                   className="px-4 py-2 border border-base-300"
                 >
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content">
-                    Dark Theme
+                    {t("adminContent.themes.darkTheme")}
                   </Text>
                 </Pressable>
               ) : null}
             </View>
             <Text className="font-reading text-xs text-base-content/40 italic">
-              Fills in every color below as a starting point — change any of them afterward.
+              {t("adminContent.themes.presetHint")}
             </Text>
           </View>
         )}
 
         {!isEdit ? (
           <View>
-            <FieldLabel>ID</FieldLabel>
+            <FieldLabel>{t("adminContent.field.id")}</FieldLabel>
             <TextInput
               value={id}
               onChangeText={(v) => setId(v.toLowerCase().replace(/\s+/g, "-"))}
-              placeholder="my-theme"
+              placeholder={t("adminContent.placeholder.themeId")}
+              accessibilityLabel={t("adminContent.field.id")}
               placeholderTextColor={ink(0.3)}
               autoCapitalize="none"
               autoCorrect={false}
@@ -202,52 +166,64 @@ export function AdminThemeForm({
         ) : null}
 
         <View>
-          <FieldLabel>Name</FieldLabel>
+          <FieldLabel>{t("adminContent.field.name")}</FieldLabel>
           <TextInput
             value={name}
             onChangeText={setName}
-            placeholder="Theme name"
+            placeholder={t("adminContent.placeholder.themeName")}
+            accessibilityLabel={t("adminContent.field.name")}
             placeholderTextColor={ink(0.35)}
             className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
           />
         </View>
 
         <View>
-          <FieldLabel>Description</FieldLabel>
+          <FieldLabel>{t("adminContent.field.description")}</FieldLabel>
           <TextInput
             value={description}
             onChangeText={setDescription}
-            placeholder="Optional"
+            placeholder={t("adminContent.placeholder.optional")}
+            accessibilityLabel={t("adminContent.field.description")}
             placeholderTextColor={ink(0.35)}
             className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
           />
         </View>
 
         <View>
-          <FieldLabel>Color Scheme</FieldLabel>
-          <SegmentedControl options={SCHEME_OPTIONS} value={colorScheme} onChange={setColorScheme} />
+          <FieldLabel>{t("adminContent.field.colorScheme")}</FieldLabel>
+          <SegmentedControl
+            options={SCHEME_OPTIONS.map((v) => ({ value: v, label: t(`adminContent.themes.scheme.${v}`) }))}
+            value={colorScheme}
+            onChange={setColorScheme}
+          />
         </View>
 
         {colorScheme !== "system" ? (
           <>
             <View className="gap-5">
-              <Text className="font-ui text-lg text-base-content border-b border-base-300 pb-1">
-                UI Colors
+              <Text
+                accessibilityRole="header"
+                className="font-ui text-lg text-base-content border-b border-base-300 pb-1"
+              >
+                {t("adminContent.themes.uiColors")}
               </Text>
               {TOKEN_GROUPS.map((group) => (
-                <View key={group.title} className="gap-2.5">
-                  <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/50">
-                    {group.title}
+                <View key={group.id} className="gap-2.5">
+                  <Text
+                    accessibilityRole="header"
+                    className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/50"
+                  >
+                    {t(`adminContent.themes.group.${group.id}`)}
                   </Text>
                   <View className="flex-row flex-wrap gap-3">
-                    {group.tokens.map((t) => (
+                    {group.tokens.map((token) => (
                       <ColorField
-                        key={t.key}
-                        token={t.key}
-                        label={t.label}
-                        hint={t.hint}
-                        value={colors[t.key] ?? ""}
-                        onChange={(v) => setColor(t.key, v)}
+                        key={token}
+                        token={token}
+                        label={t(`adminContent.themes.token.${tokenKey(token)}.label`)}
+                        hint={t(`adminContent.themes.token.${tokenKey(token)}.hint`)}
+                        value={colors[token] ?? ""}
+                        onChange={(v) => setColor(token, v)}
                       />
                     ))}
                   </View>
@@ -256,18 +232,21 @@ export function AdminThemeForm({
             </View>
 
             <View className="gap-1">
-              <Text className="font-ui text-lg text-base-content border-b border-base-300 pb-1">
-                Post Type Colors
+              <Text
+                accessibilityRole="header"
+                className="font-ui text-lg text-base-content border-b border-base-300 pb-1"
+              >
+                {t("adminContent.themes.postTypeColors")}
               </Text>
               <Text className="font-reading text-xs text-base-content/40 italic mb-1">
-                The accent color shown next to each kind of post in the feed.
+                {t("adminContent.themes.postTypeColorsHint")}
               </Text>
               <View className="flex-row flex-wrap gap-3">
-                {POST_COLOR_FIELDS.map(({ key, label }) => (
+                {POST_COLOR_KEYS.map((key) => (
                   <ColorField
                     key={key}
                     token={key}
-                    label={label}
+                    label={t(`adminContent.themes.postColor.${key}`)}
                     value={postColors[key] ?? ""}
                     onChange={(v) => setPostColor(key, v)}
                   />
@@ -284,14 +263,22 @@ export function AdminThemeForm({
         className="flex-row items-center justify-end px-5 pt-3 border-t border-base-200"
         style={{ paddingBottom: (keyboardInset > 0 ? 0 : insets.bottom) + 12 }}
       >
-        <Pressable onPress={onCancel} hitSlop={6} className="px-4 py-2.5 mr-2">
+        <Pressable
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+          className="px-4 py-2.5 mr-2"
+        >
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-            Cancel
+            {t("common.cancel")}
           </Text>
         </Pressable>
         <Pressable
           onPress={handleSave}
           disabled={!canSave}
+          accessibilityRole="button"
+          accessibilityLabel={isEdit ? t("common.save") : t("common.create")}
+          accessibilityState={{ disabled: !canSave, busy: submitting }}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
           className={`px-5 py-2.5 bg-primary ${canSave ? "" : "opacity-40"}`}
         >
@@ -299,7 +286,7 @@ export function AdminThemeForm({
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {isEdit ? "Save" : "Create"}
+              {isEdit ? t("common.save") : t("common.create")}
             </Text>
           )}
         </Pressable>
