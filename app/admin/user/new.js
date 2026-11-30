@@ -9,6 +9,7 @@
 //    holds it until dismissed and offers a copy button.
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
@@ -44,6 +45,7 @@ export default function NewAdminUser() {
   const router = useRouter();
   const client = useActiveClient();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [username, setUsername] = useState("");
   const [name, setName] = useState("");
@@ -72,7 +74,7 @@ export default function NewAdminUser() {
       });
       setCreated(res);
     } catch (e) {
-      setError(e?.message || "Couldn't create the user.");
+      setError(e?.message || t("admin.userNew.couldNotCreateApp"));
     } finally {
       setSubmitting(false);
     }
@@ -100,16 +102,16 @@ export default function NewAdminUser() {
         className="flex-1 bg-base-100"
         edges={["left", "right", "bottom"]}
       >
-        <AppHeader back title="User created" />
+        <AppHeader back title={t("admin.userNew.createdApp")} />
         <ScrollView contentContainerStyle={{ padding: 24 }}>
           <Text className="font-ui text-base text-base-content mb-5">
-            {created.user?.id} is ready to use.
+            {t("admin.userNew.readyApp", { name: created.user?.id })}
           </Text>
 
           {created.generatedPassword ? (
             <View className="border-2 border-primary bg-base-200 p-4 mb-5">
               <Text className="font-ui uppercase tracking-[0.22em] text-[11px] text-base-content/70 mb-2">
-                Generated password
+                {t("admin.userNew.generatedPassword")}
               </Text>
               <View className="flex-row items-center">
                 <Text className="flex-1 font-mono text-base text-base-content">
@@ -119,7 +121,7 @@ export default function NewAdminUser() {
                   onPress={copyPassword}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="Copy password"
+                  accessibilityLabel={copied ? t("admin.userNew.passwordCopied") : t("admin.userNew.copyPassword")}
                   className="pl-3"
                 >
                   {copied ? (
@@ -130,19 +132,18 @@ export default function NewAdminUser() {
                 </Pressable>
               </View>
               <Text className="font-ui text-xs text-base-content/50 mt-3">
-                Shown once, and never recoverable — copy it now and give it to
-                them. They can change it in Settings.
+                {t("admin.userNew.passwordOnceApp")}
               </Text>
             </View>
           ) : (
             <Text className="font-ui text-xs text-base-content/50 mb-5">
-              They can sign in with the password you set.
+              {t("admin.userNew.signInWithSet")}
             </Text>
           )}
 
-          <Button label="Create another" variant="secondary" onPress={reset} />
+          <Button label={t("admin.userNew.createAnother")} variant="secondary" onPress={reset} />
           <View className="h-3" />
-          <Button label="Done" onPress={() => router.back()} />
+          <Button label={t("common.done")} onPress={() => router.back()} />
         </ScrollView>
       </SafeAreaView>
     );
@@ -153,7 +154,7 @@ export default function NewAdminUser() {
       className="flex-1 bg-base-100"
       edges={["left", "right", "bottom"]}
     >
-      <AppHeader back title="New User" />
+      <AppHeader back title={t("admin.userNew.title")} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -164,51 +165,51 @@ export default function NewAdminUser() {
           keyboardShouldPersistTaps="handled"
         >
           <Field
-            label="Username"
+            label={t("auth.username")}
             value={username}
             onChangeText={setUsername}
-            placeholder="jane_doe"
+            placeholder={t("admin.userNew.usernamePlaceholder")}
             autoCapitalize="none"
             error={
               badUsername
-                ? "2–32 characters, lowercase letters, numbers or underscores only."
+                ? t("admin.userNew.badUsernameApp")
                 : undefined
             }
             hint={
               badUsername
                 ? undefined
-                : "Becomes their handle and can't be changed later."
+                : t("admin.userNew.usernameHintApp")
             }
           />
 
           <Field
-            label="Display name"
+            label={t("auth.displayName")}
             value={name}
             onChangeText={setName}
-            placeholder="Jane Doe"
+            placeholder={t("admin.userNew.namePlaceholder")}
             autoCapitalize="words"
           />
 
           <Field
-            label="Email"
+            label={t("auth.email")}
             value={email}
             onChangeText={setEmail}
-            placeholder="jane@example.com"
+            placeholder={t("admin.userNew.emailPlaceholder")}
             autoCapitalize="none"
             keyboardType="email-address"
           />
 
           <Field
-            label="Password"
+            label={t("auth.password")}
             value={password}
             onChangeText={setPassword}
-            placeholder="Leave blank to generate one"
+            placeholder={t("admin.userNew.passwordPlaceholder")}
             autoCapitalize="none"
-            error={badPassword ? "At least 8 characters." : undefined}
+            error={badPassword ? t("admin.userNew.badPassword") : undefined}
             hint={
               badPassword
                 ? undefined
-                : "Leave blank and a strong one is generated for you."
+                : t("admin.userNew.passwordHint")
             }
           />
         </ScrollView>
@@ -221,6 +222,9 @@ export default function NewAdminUser() {
           <Pressable
             onPress={canSubmit ? submit : undefined}
             disabled={!canSubmit}
+            accessibilityRole="button"
+            accessibilityLabel={t("admin.userNew.createUser")}
+            accessibilityState={{ disabled: !canSubmit, busy: submitting }}
             className="bg-primary items-center justify-center h-12 mb-3"
             android_ripple={{ color: "rgba(255,255,255,0.15)" }}
             style={{ opacity: canSubmit ? 1 : 0.5 }}
@@ -229,11 +233,11 @@ export default function NewAdminUser() {
               <ActivityIndicator color="#FAF4E8" />
             ) : (
               <Text className="font-ui uppercase tracking-[0.14em] text-sm text-primary-content">
-                Create User
+                {t("admin.userNew.createUser")}
               </Text>
             )}
           </Pressable>
-          <Button label="Cancel" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.cancel")} variant="ghost" onPress={() => router.back()} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
