@@ -13,6 +13,8 @@
 
 import { Linking, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { t as translate } from "../../lib/i18n.js";
 
 import { openKowloonLink } from "../../lib/parseKowloonUrl.js";
 import { Avatar } from "./Avatar.jsx";
@@ -99,7 +101,7 @@ function formatEventRange(post) {
   }
   return {
     primary: `${sDate}, ${sTime}`,
-    secondary: `Until ${dateFmt.format(endD)}, ${timeFmt.format(endD)}`,
+    secondary: translate("post.eventUntil", { date: dateFmt.format(endD), time: timeFmt.format(endD) }),
   };
 }
 
@@ -140,6 +142,7 @@ function MediaAttachments({ attachments }) {
 // mediaHidden / onRevealMedia: photos and video marked sensitive stay
 // covered until tapped (see ContentWarning.jsx).
 export function PostBody({ post, typography, mediaHidden = false, onRevealMedia }) {
+  const { t } = useTranslation();
   const viewer = useImageViewer();
   const title = post?.title || post?.name;
   const html = post?.body || "";
@@ -168,7 +171,7 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
       {type === "Link" ? (
         <>
           {title ? (
-            <Pressable onPress={openHref}>
+            <Pressable onPress={openHref} accessibilityRole="link">
               <Text className="font-ui text-3xl text-post-link leading-tight mb-2">
                 {title}
               </Text>
@@ -183,6 +186,10 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
             <Pressable
               onPress={() => router.push(`/user/${encodeURIComponent(post.targetActor.id)}`)}
               className="flex-row items-center mb-2"
+              accessibilityRole="link"
+              accessibilityLabel={t("post.a11y.openProfile", {
+                name: post.targetActor.name ?? post.targetActor.id,
+              })}
             >
               <Avatar actor={post.targetActor} size={22} />
               <Text className="font-ui text-sm text-base-content ml-2 shrink" numberOfLines={1}>
@@ -194,7 +201,7 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
               </Text>
             </Pressable>
           ) : post?.href ? (
-            <Pressable onPress={openHref}>
+            <Pressable onPress={openHref} accessibilityRole="link">
               <Text className="font-ui uppercase tracking-[0.18em] text-xs text-base-content/55 mb-2">
                 ({hostOf(post.href)})
               </Text>
@@ -221,7 +228,7 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
       {type === "Event" && eventRange ? (
         <View className="  pl-4 mb-5">
           <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/55 mb-1">
-            When
+            {t("post.when")}
           </Text>
           <Text className="font-ui text-lg font-bold text-base-content leading-snug">
             {eventRange.primary}
@@ -240,7 +247,13 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
       {hero ? (
         <SensitiveCover hidden={mediaHidden} onReveal={onRevealMedia} className="mb-5">
         {type === "Link" && post?.href ? (
-          <HeaderImage uri={hero} info={post?.featuredImageInfo} className="mb-5" onPress={openHref} />
+          <HeaderImage
+            uri={hero}
+            info={post?.featuredImageInfo}
+            className="mb-5"
+            onPress={openHref}
+            accessibilityLabel={t("post.a11y.openLink", { title: title || hostOf(post.href) })}
+          />
         ) : (
           <HeaderImage
             uri={hero}
@@ -272,7 +285,7 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
         />
       ) : !title ? (
         <Text className="font-ui text-base text-base-content/50">
-          No content.
+          {t("post.noContent")}
         </Text>
       ) : null}
 

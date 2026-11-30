@@ -17,6 +17,8 @@ import {
   Smile,
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { t as translate } from "../../lib/i18n.js";
 
 import { ReactButton } from "./ReactButton.jsx";
 import { BookmarkComposer } from "../bookmarks/BookmarkComposer.jsx";
@@ -33,7 +35,9 @@ function CountIcon({ Icon, count, onPress, label, size = "md", disabled }) {
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
       hitSlop={8}
       android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
       className={`flex-row items-center ${disabled ? "opacity-30" : ""}`}
@@ -115,8 +119,8 @@ function deriveBookmarkTitle(post) {
       ? firstLine.slice(0, 80).replace(/\s+\S*$/, "") + "…"
       : firstLine;
   }
-  const author = post?.actor?.name || post?.actor?.id || "Unknown";
-  return `Post by ${author}`;
+  const author = post?.actor?.name || post?.actor?.id || translate("post.unknownAuthor");
+  return translate("post.postBy", { author });
 }
 
 // Seed the bookmark's notes with the original post's summary/excerpt as plain
@@ -152,6 +156,7 @@ export function PostActionBar({
   size = "md",
   className = "",
 }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [bookmarking, setBookmarking] = useState(false);
   const shareUrl = postShareUrl(client, post);
@@ -171,8 +176,8 @@ export function PostActionBar({
     const tier = postAudienceTier(post);
     if (tier === "restricted") {
       Alert.alert(
-        "Can't reshare",
-        "This post was shared with a specific circle (or privately), so it can't be reshared."
+        t("post.cantReshareTitle"),
+        t("post.cantReshareMessage")
       );
       return;
     }
@@ -204,7 +209,7 @@ export function PostActionBar({
   async function handleShare() {
     if (!shareUrl) return;
     if (!isPublicPost(post)) {
-      Alert.alert("Private post", "This post is private — it can't be shared.");
+      Alert.alert(t("post.privatePostTitle"), t("post.privatePostMessage"));
       return;
     }
     const title = post?.title || post?.name || "";
@@ -243,7 +248,11 @@ export function PostActionBar({
           Icon={MessageCircle}
           count={post?.replyCount}
           onPress={handleReply}
-          label="Reply"
+          label={
+            post?.replyCount > 0
+              ? t("post.a11y.replyWithCount", { count: post.replyCount })
+              : t("post.reply")
+          }
           size={size}
         />
 
@@ -259,7 +268,11 @@ export function PostActionBar({
             Icon={Smile}
             count={post?.reactCount}
             onPress={() => {}}
-            label="React"
+            label={
+              post?.reactCount > 0
+                ? t("post.a11y.reactWithCount", { count: post.reactCount })
+                : t("post.react")
+            }
             size={size}
             disabled
           />
@@ -269,7 +282,7 @@ export function PostActionBar({
           <CountIcon
             Icon={Repeat2}
             onPress={handleRepost}
-            label="Repost"
+            label={t("post.repost")}
             size={size}
             disabled={!shareUrl}
           />
@@ -278,7 +291,7 @@ export function PostActionBar({
         <CountIcon
           Icon={Share2}
           onPress={handleShare}
-          label="Share"
+          label={t("post.share")}
           size={size}
           disabled={!canShare}
         />
@@ -287,7 +300,7 @@ export function PostActionBar({
           <CountIcon
             Icon={Bookmark}
             onPress={handleBookmark}
-            label="Bookmark"
+            label={t("post.bookmark")}
             size={size}
           />
         ) : null}

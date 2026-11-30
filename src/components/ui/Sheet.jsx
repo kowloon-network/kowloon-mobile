@@ -13,6 +13,7 @@
 
 import { Modal, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 export function Sheet({
   visible,
@@ -22,6 +23,7 @@ export function Sheet({
   footer,
   maxHeight = "80%",
 }) {
+  const { t } = useTranslation();
   return (
     <Modal
       visible={visible}
@@ -30,12 +32,14 @@ export function Sheet({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <Pressable className="flex-1 bg-black/40 justify-end" onPress={onClose}>
+      {/* accessible={false} on both: an accessible wrapper would hide the
+          sheet's own controls from screen readers. */}
+      <Pressable className="flex-1 bg-black/40 justify-end" onPress={onClose} accessible={false}>
         {/* Inner Pressable swallows taps so they don't dismiss via the backdrop. */}
-        <Pressable onPress={() => {}} style={{ maxHeight }}>
+        <Pressable onPress={() => {}} style={{ maxHeight }} accessible={false}>
           <SafeAreaView edges={["bottom"]} className="bg-base-100">
             {title ? (
-              <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/45 px-5 pt-4 pb-3">
+              <Text accessibilityRole="header" className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/45 px-5 pt-4 pb-3">
                 {title}
               </Text>
             ) : null}
@@ -46,22 +50,25 @@ export function Sheet({
               <View className="flex-row border-t border-base-200">
                 <Pressable
                   onPress={footer.onCancel ?? onClose}
+                  accessibilityRole="button"
                   className="flex-1 py-4 items-center"
                   android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                 >
                   <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content">
-                    {footer.cancelLabel ?? "Cancel"}
+                    {footer.cancelLabel ?? t("common.cancel")}
                   </Text>
                 </Pressable>
                 <Pressable
                   onPress={footer.onConfirm}
                   disabled={footer.confirmDisabled}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !!footer.confirmDisabled }}
                   className="flex-1 py-4 items-center bg-primary"
                   style={{ opacity: footer.confirmDisabled ? 0.4 : 1 }}
                   android_ripple={{ color: "rgba(255,255,255,0.15)" }}
                 >
                   <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-primary-content">
-                    {footer.confirmLabel ?? "Confirm"}
+                    {footer.confirmLabel ?? t("common.confirm")}
                   </Text>
                 </Pressable>
               </View>

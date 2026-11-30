@@ -1,4 +1,5 @@
 import { View, Text } from "react-native";
+import { useTranslation } from "react-i18next";
 
 // EmptyState — consistent zero-state placeholder. message (string), action
 // (optional ReactNode, e.g. a "Create one" Button).
@@ -9,7 +10,9 @@ import { View, Text } from "react-native";
 // sentence-case, and read as a friendly sentence rather than a label.
 //
 // Contract: kowloon-design/components/StateFeedback.md
-export function EmptyState({ message = "Nothing here yet.", action }) {
+export function EmptyState({ message, action }) {
+  const { t } = useTranslation();
+  message = message ?? t("feed.nothingHere");
   return (
     <View className="items-center gap-4 py-16 px-6">
       <Text className="font-ui text-sm uppercase tracking-widest text-base-content/65 text-center">

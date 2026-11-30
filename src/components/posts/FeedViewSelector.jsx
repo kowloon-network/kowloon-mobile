@@ -23,6 +23,7 @@ import { useSelector } from "react-redux";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Compass, Pin } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import { sortByPins, togglePin } from "@kowloon/client";
 
 import { useActiveClient } from "../../lib/useActiveClient.js";
@@ -52,6 +53,7 @@ export function FeedViewSelector({ value, onChange, subject }) {
   const client = useActiveClient();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const ink = useInk();
   const triggerRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -99,13 +101,13 @@ export function FeedViewSelector({ value, onChange, subject }) {
     () => [
       {
         value: "all",
-        label: "Community Posts",
-        summary: `All public and community posts from ${
-          account?.serverName || account?.server || "this server"
-        }.`,
+        label: t("feed.communityPosts"),
+        summary: t("feed.communityPostsSummaryFrom", {
+          server: account?.serverName || account?.server || t("feed.thisServer"),
+        }),
       },
     ],
-    [account?.serverName, account?.server]
+    [account?.serverName, account?.server, t]
   );
 
   useEffect(() => {
@@ -172,11 +174,11 @@ export function FeedViewSelector({ value, onChange, subject }) {
   }
 
   const currentLabel =
-    (isMineView && "My Posts") ||
+    (isMineView && t("feed.myPosts")) ||
     circles.find((c) => c.id === value)?.name ||
     groups.find((g) => g.id === value)?.name ||
     subjectForValue?.name ||
-    "Community Posts";
+    t("feed.communityPosts");
 
   function openDropdown() {
     // Refetch circles AND groups on every open so newly added circles / joined
@@ -251,6 +253,10 @@ export function FeedViewSelector({ value, onChange, subject }) {
         onPress={openDropdown}
         hitSlop={6}
         className="flex-row items-center shrink min-w-0"
+        accessibilityRole="button"
+        accessibilityLabel={currentLabel}
+        accessibilityHint={t("feed.a11y.chooseFeed")}
+        accessibilityState={{ expanded: open }}
       >
         <View className="mr-2.5">{iconFor(value, 26)}</View>
         {/* shrink + numberOfLines so a long circle/group name truncates instead
@@ -271,10 +277,11 @@ export function FeedViewSelector({ value, onChange, subject }) {
         onRequestClose={close}
       >
         {/* Full-screen dismiss backdrop */}
-        <Pressable className="flex-1" onPress={close}>
+        <Pressable className="flex-1" onPress={close} accessible={false}>
           {/* Stop propagation so tapping inside the dropdown doesn't close it */}
           <Pressable
             onPress={() => {}}
+            accessible={false}
             style={{
               position: "absolute",
               top: dropPos.top,
@@ -298,7 +305,8 @@ export function FeedViewSelector({ value, onChange, subject }) {
                 <TextInput
                   value={search}
                   onChangeText={setSearch}
-                  placeholder="Search circles & groups..."
+                  placeholder={t("feed.searchCirclesGroups")}
+                  accessibilityLabel={t("feed.searchCirclesGroups")}
                   placeholderTextColor={ink(0.3)}
                   autoCorrect={false}
                   autoCapitalize="none"
@@ -323,8 +331,8 @@ export function FeedViewSelector({ value, onChange, subject }) {
             ))}
             <Row
               key="mine"
-              label="My Posts"
-              summary="Everything you've posted, to any audience."
+              label={t("feed.myPosts")}
+              summary={t("feed.myPostsSummary")}
               selected={isMineView}
               onPress={() => select("mine")}
               icon={
@@ -339,7 +347,7 @@ export function FeedViewSelector({ value, onChange, subject }) {
             {filteredCircles.length > 0 ? (
               <View className="mt-1">
                 <Text className="font-ui uppercase tracking-[0.18em] text-[10px] text-base-content/40 px-4 pt-3 pb-1">
-                  Your circles
+                  {t("feed.yourCircles")}
                 </Text>
                 <ScrollView
                   keyboardShouldPersistTaps="handled"
@@ -369,7 +377,7 @@ export function FeedViewSelector({ value, onChange, subject }) {
             {filteredGroups.length > 0 ? (
               <View className="mt-1">
                 <Text className="font-ui uppercase tracking-[0.18em] text-[10px] text-base-content/40 px-4 pt-3 pb-1">
-                  Your groups
+                  {t("feed.yourGroups")}
                 </Text>
                 <ScrollView
                   keyboardShouldPersistTaps="handled"
@@ -396,7 +404,7 @@ export function FeedViewSelector({ value, onChange, subject }) {
 
             {noMatches ? (
               <Text className="font-ui text-xs text-base-content/40 px-4 py-3">
-                No circles or groups match.
+                {t("feed.noMatches")}
               </Text>
             ) : null}
 
@@ -404,13 +412,14 @@ export function FeedViewSelector({ value, onChange, subject }) {
             <Pressable
               onPress={goDiscover}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+              accessibilityRole="link"
               className="flex-row items-center px-4 py-3  "
             >
               <View className="mr-3">
                 <Compass size={20} color={ink(0.7)} strokeWidth={1.75} />
               </View>
               <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content">
-                Discover...
+                {t("feed.discover")}
               </Text>
             </Pressable>
           </Pressable>
@@ -421,12 +430,15 @@ export function FeedViewSelector({ value, onChange, subject }) {
 }
 
 function Row({ label, summary, selected, onPress, icon, pinned, onTogglePin }) {
+  const { t } = useTranslation();
   const ink = useInk();
   return (
     <View className={`flex-row items-center ${selected ? "bg-secondary" : ""}`}>
       <Pressable
         onPress={onPress}
         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+        accessibilityRole="button"
+        accessibilityState={{ selected: !!selected }}
         className="flex-row items-center flex-1 min-w-0 px-4 py-3"
       >
         {icon ? <View className="mr-3">{icon}</View> : null}
@@ -456,7 +468,8 @@ function Row({ label, summary, selected, onPress, icon, pinned, onTogglePin }) {
           hitSlop={8}
           android_ripple={{ color: "rgba(0,0,0,0.08)", borderless: true }}
           className="px-4 py-3"
-          accessibilityLabel={pinned ? "Unpin" : "Pin to top"}
+          accessibilityRole="button"
+          accessibilityLabel={pinned ? t("feed.unpin") : t("feed.pinToTop")}
         >
           <Pin
             size={15}

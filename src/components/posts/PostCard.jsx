@@ -7,6 +7,7 @@
 import { memo, useCallback, useMemo } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { Play, Music } from "lucide-react-native";
 
 import { resolveEmbed } from "@kowloon/client";
@@ -72,29 +73,37 @@ const TYPE_META = {
 // Event calendar tear-off block — ported from web's EventCard.jsx (Card.md
 // decision 3). Month strip in the post-event color, day number in display
 // type, day-of-week below.
-const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-const DAYS = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
-
 function formatStartTime(start) {
   if (!start) return null;
   return new Date(start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true });
 }
 
 function CalendarBlock({ date }) {
+  const { i18n } = useTranslation();
   if (!date) return null;
   const d = new Date(date);
   if (Number.isNaN(d.getTime())) return null;
+  // Month and weekday names come from Intl in the app's language ("SEP",
+  // "MON" in English), so they translate themselves.
+  const lang = i18n.language;
+  const month = d.toLocaleDateString(lang, { month: "short" }).toLocaleUpperCase(lang);
+  const dow = d.toLocaleDateString(lang, { weekday: "short" }).toLocaleUpperCase(lang);
+  const full = d.toLocaleDateString(lang, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   return (
-    <View className="w-14 border-2 border-base-300 overflow-hidden">
+    <View
+      className="w-14 border-2 border-base-300 overflow-hidden"
+      accessible
+      accessibilityLabel={full}
+    >
       <View className="items-center justify-center py-0.5 bg-post-event">
         <Text className="font-ui text-[10px] font-bold uppercase tracking-widest text-white">
-          {MONTHS[d.getMonth()]}
+          {month}
         </Text>
       </View>
       <View className="items-center justify-center py-1 bg-base-100">
         <Text className="font-display text-3xl leading-none text-base-content">{d.getDate()}</Text>
         <Text className="font-ui text-[9px] uppercase tracking-widest text-base-content/40 mt-0.5">
-          {DAYS[d.getDay()]}
+          {dow}
         </Text>
       </View>
     </View>
@@ -113,10 +122,11 @@ function hostOf(url) {
 // generateSummary), so its presence is the signal that the card is an excerpt.
 // Shown for every truncatable type (Note/Article/Event and now Link/Media).
 function ContinueReading({ show }) {
+  const { t } = useTranslation();
   if (!show) return null;
   return (
     <Text className="font-ui italic text-base-content/45 mt-2 text-right">
-      Continue reading…
+      {t("post.continueReading")}
     </Text>
   );
 }
@@ -125,6 +135,7 @@ function ContinueReading({ show }) {
 // with stable props (feed passes the stable removePost via onRemove instead of
 // a per-render closure) unchanged cards skip re-rendering.
 export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const viewer = useImageViewer();
   const client = useActiveClient();
@@ -199,6 +210,9 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
       onPress={open}
       android_ripple={{ color: "rgba(0,0,0,0.04)" }}
       className="  bg-base-100"
+      // Not one big accessible element: screen readers would then skip every
+      // control inside the card. The type/time corner below opens the post.
+      accessible={false}
     >
       <View className="px-5 py-5">
         {/* Author row — left side (avatar + name/handle) navigates to the
@@ -211,6 +225,8 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
             }}
             android_ripple={{ color: "rgba(0,0,0,0.05)" }}
             className="flex-row items-center flex-1 min-w-0"
+            accessibilityRole="link"
+            accessibilityLabel={t("post.a11y.openProfile", { name: name || handle })}
           >
             <Avatar actor={actor} size={38} />
             <View className="flex-1 ml-3">
@@ -225,16 +241,24 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
               </Text>
             </View>
           </Pressable>
-          <View className="items-end ml-2">
+          <Pressable
+            onPress={open}
+            className="items-end ml-2"
+            accessibilityRole="link"
+            accessibilityLabel={t("post.a11y.openPostTyped", {
+              type: t(`postTypes.${post?.type || "Note"}`, { defaultValue: meta.label }),
+              time: timeAgo(post?.publishedAt || post?.createdAt),
+            })}
+          >
             <Text
               className={`font-ui text-[10px] uppercase tracking-[0.16em] ${meta.accent}`}
             >
-              {meta.label}
+              {t(`postTypes.${post?.type || "Note"}`, { defaultValue: meta.label })}
             </Text>
             <Text className="font-ui text-xs text-base-content/50 mt-0.5">
               {timeAgo(post?.publishedAt || post?.createdAt)}
             </Text>
-          </View>
+          </Pressable>
         </View>
 
         {cw.stage === "warned" ? (
@@ -285,7 +309,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
                       renderOverlay={(i) =>
                         extra > 0 && i === shown.length - 1 ? (
                           <View className="absolute inset-0 bg-black/60 items-center justify-center">
-                            <Text className="font-ui text-sm uppercase tracking-widest text-white">+{extra} more</Text>
+                            <Text className="font-ui text-sm uppercase tracking-widest text-white">{t("post.moreMedia", { count: extra })}</Text>
                           </View>
                         ) : null
                       }
@@ -326,13 +350,18 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
             {embed?.mode === "inline" ? (
               <EmbedPlayer embed={embed} poster={image} />
             ) : image ? (
-              <Pressable onPress={openExternal} className="mb-3">
+              <Pressable
+                onPress={openExternal}
+                className="mb-3"
+                accessibilityRole="link"
+                accessibilityLabel={t("post.a11y.openLink", { title: title || linkHost })}
+              >
                 <HeaderImage uri={image} info={post?.featuredImageInfo} />
               </Pressable>
             ) : null}
             </SensitiveCover>
             {title ? (
-              <Pressable onPress={openExternal}>
+              <Pressable onPress={openExternal} accessibilityRole="link">
                 <Text className={`${meta.accent} mb-1`} style={titleStyle}>
                   {title}
                 </Text>
@@ -348,6 +377,10 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
               <Pressable
                 onPress={() => router.push(`/user/${encodeURIComponent(post.targetActor.id)}`)}
                 android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                accessibilityRole="link"
+                accessibilityLabel={t("post.a11y.openProfile", {
+                  name: post.targetActor.name ?? post.targetActor.id,
+                })}
                 className="flex-row items-center mb-1"
               >
                 <Avatar actor={post.targetActor} size={20} />
@@ -398,7 +431,12 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
 
             {image ? (
               <SensitiveCover hidden={cw.mediaHidden} onReveal={cw.revealMedia} className="mb-3">
-              <Pressable onPress={() => viewer?.open([image], 0)} className="mb-3">
+              <Pressable
+                onPress={() => viewer?.open([image], 0)}
+                className="mb-3"
+                accessibilityRole="imagebutton"
+                accessibilityLabel={t("post.a11y.viewImage")}
+              >
                 <HeaderImage uri={image} info={post?.featuredImageInfo} />
               </Pressable>
               </SensitiveCover>
@@ -441,7 +479,12 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
             {/* Featured/hero image above the body — always, like the web. */}
             {image ? (
               <SensitiveCover hidden={cw.mediaHidden} onReveal={cw.revealMedia} className="mb-3 mt-1">
-              <Pressable onPress={() => viewer?.open([image], 0)} className="mb-3 mt-1">
+              <Pressable
+                onPress={() => viewer?.open([image], 0)}
+                className="mb-3 mt-1"
+                accessibilityRole="imagebutton"
+                accessibilityLabel={t("post.a11y.viewImage")}
+              >
                 <HeaderImage uri={image} info={post?.featuredImageInfo} />
               </Pressable>
               </SensitiveCover>

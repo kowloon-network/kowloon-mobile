@@ -1,10 +1,12 @@
 import { Pressable, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { PostTypeIcon } from "./PostTypeIcon.jsx";
 import { POST_TYPE_NAMES } from "../../lib/postTypes.js";
 import { usePostColor } from "../../lib/usePostColor.js";
 
 export function TypeFilter({ activeTypes = [], onSetTypes }) {
+  const { t } = useTranslation();
   const postColor = usePostColor();
   const isAll = !activeTypes || activeTypes.length === 0;
 
@@ -28,7 +30,14 @@ export function TypeFilter({ activeTypes = [], onSetTypes }) {
       {POST_TYPE_NAMES.map((type) => {
         const active = isAll || activeTypes.includes(type);
         return (
-          <Pressable key={type} onPress={() => handlePress(type)} hitSlop={8}>
+          <Pressable
+            key={type}
+            onPress={() => handlePress(type)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t(`postTypes.${type}`)}
+            accessibilityState={{ selected: !isAll && activeTypes.includes(type) }}
+          >
             <PostTypeIcon
               type={type}
               size={20}

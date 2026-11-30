@@ -1,4 +1,5 @@
 import { View, Text, Pressable } from "react-native";
+import { useTranslation } from "react-i18next";
 
 // ErrorState — error display with optional retry action. message (string),
 // onRetry (optional fn).
@@ -14,7 +15,9 @@ import { View, Text, Pressable } from "react-native";
 // same as a screen-reader interrupt.
 //
 // Contract: kowloon-design/components/StateFeedback.md
-export function ErrorState({ message = "Something went wrong.", onRetry }) {
+export function ErrorState({ message, onRetry }) {
+  const { t } = useTranslation();
+  message = message ?? t("common.somethingWrong");
   return (
     <View
       accessibilityRole="alert"
@@ -25,9 +28,9 @@ export function ErrorState({ message = "Something went wrong.", onRetry }) {
         {message}
       </Text>
       {onRetry ? (
-        <Pressable onPress={onRetry} hitSlop={8}>
+        <Pressable onPress={onRetry} hitSlop={8} accessibilityRole="button">
           <Text className="font-ui text-xs uppercase tracking-widest text-base-content/60 underline">
-            Retry
+            {t("feed.retry")}
           </Text>
         </Pressable>
       ) : null}

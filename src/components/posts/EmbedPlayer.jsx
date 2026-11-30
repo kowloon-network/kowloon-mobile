@@ -10,6 +10,7 @@ import { useState } from "react";
 import { View, Pressable, Image } from "react-native";
 import { WebView } from "react-native-webview";
 import { Play } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import { EMBED_WEBVIEW_USER_AGENT } from "@kowloon/client";
 import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 
@@ -35,6 +36,7 @@ function hostOfUrl(url) {
 }
 
 export function EmbedPlayer({ embed, poster }) {
+  const { t } = useTranslation();
   const [playing, setPlaying] = useState(false);
   if (!embed?.embedUrl) return null;
 
@@ -93,6 +95,8 @@ export function EmbedPlayer({ embed, poster }) {
         <Pressable
           onPress={() => setPlaying(true)}
           className="flex-1 items-center justify-center"
+          accessibilityRole="button"
+          accessibilityLabel={t("post.a11y.play", { title: embed?.title || t("post.embeddedMedia") })}
           android_ripple={{ color: "rgba(255,255,255,0.12)" }}
         >
           {thumb ? (

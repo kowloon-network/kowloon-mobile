@@ -11,6 +11,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { View, Pressable } from "react-native";
+import { useTranslation } from "react-i18next";
 import {
   layoutImageRows,
   naturalRatio,
@@ -52,6 +53,7 @@ export function toLayoutItem(att, kind) {
 // onPressItem(index), renderOverlay(index) -> node (e.g. "+3 more").
 // renderPlaceholder(item) -> node for non-image cells (video/audio icons).
 export function ImageRows({ items, onPressItem, renderOverlay, renderPlaceholder, limits = FEED_IMAGE_LIMITS }) {
+  const { t } = useTranslation();
   const [sizes, onMeasured] = useMeasured();
 
   const sized = useMemo(
@@ -85,8 +87,8 @@ export function ImageRows({ items, onPressItem, renderOverlay, renderPlaceholder
               <Pressable
                 key={`${it.uri}-${index}`}
                 onPress={onPressItem ? () => onPressItem(index) : undefined}
-                accessibilityRole={it.kind === "image" ? "image" : "button"}
-                accessibilityLabel={it.alt || undefined}
+                accessibilityRole={it.kind === "image" ? (onPressItem ? "imagebutton" : "image") : "button"}
+                accessibilityLabel={it.alt || (onPressItem ? t("post.a11y.viewImage") : undefined)}
                 style={{
                   flexGrow: grow,
                   flexBasis: 0,
@@ -121,7 +123,10 @@ export function ImageRows({ items, onPressItem, renderOverlay, renderPlaceholder
 // A single header image (Article/Note/Event/Link): keeps its shape between
 // 5:4 and 2.5:1 by default, cropped around its focus point.
 // info: { width, height, focus } -- the post's featuredImageInfo.
-export function HeaderImage({ uri, info, onPress, limits = HEADER_IMAGE_LIMITS, className = "" }) {
+// accessibilityLabel: what tapping does, when onPress is set (defaults to
+// "View image").
+export function HeaderImage({ uri, info, onPress, limits = HEADER_IMAGE_LIMITS, className = "", accessibilityLabel }) {
+  const { t } = useTranslation();
   const [sizes, onMeasured] = useMeasured();
   const known = naturalRatio(info) ? info : sizes[uri];
   const ratio = displayRatio(known, limits);
@@ -139,5 +144,15 @@ export function HeaderImage({ uri, info, onPress, limits = HEADER_IMAGE_LIMITS, 
       />
     </View>
   );
-  return onPress ? <Pressable onPress={onPress}>{image}</Pressable> : image;
+  return onPress ? (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="imagebutton"
+      accessibilityLabel={accessibilityLabel || t("post.a11y.viewImage")}
+    >
+      {image}
+    </Pressable>
+  ) : (
+    image
+  );
 }

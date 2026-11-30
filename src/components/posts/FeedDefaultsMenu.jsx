@@ -7,6 +7,7 @@
 import { useRef, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import { Check, MoreVertical } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
 
@@ -18,6 +19,7 @@ export function FeedDefaultsMenu({
   onSetDefaultView,
   onSetDefaultTypes,
 }) {
+  const { t } = useTranslation();
   const triggerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, right: 0 });
@@ -38,27 +40,31 @@ export function FeedDefaultsMenu({
         hitSlop={8}
         android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
         className="ml-3"
+        accessibilityRole="button"
+        accessibilityLabel={t("feed.defaults")}
+        accessibilityState={{ expanded: open }}
       >
         <MoreVertical size={22} color={ink(0.55)} strokeWidth={2} />
       </Pressable>
 
       <Modal visible={open} transparent animationType="none" onRequestClose={() => setOpen(false)}>
-        <Pressable className="flex-1" onPress={() => setOpen(false)}>
+        <Pressable className="flex-1" onPress={() => setOpen(false)} accessible={false}>
           <Pressable
             onPress={() => {}}
+            accessible={false}
             style={{ position: "absolute", top: pos.top, right: pos.right, width: DROPDOWN_WIDTH }}
             className="bg-base-100 border border-base-300"
           >
             <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/40 px-4 pt-3 pb-1">
-              Set as default
+              {t("feed.setAsDefault")}
             </Text>
             <Row
-              label="Current view"
+              label={t("feed.currentView")}
               isDefault={isViewDefault}
               onPress={() => onSetDefaultView?.()}
             />
             <Row
-              label="Current filters"
+              label={t("feed.currentFilters")}
               isDefault={isTypesDefault}
               onPress={() => onSetDefaultTypes?.()}
               last
@@ -71,11 +77,14 @@ export function FeedDefaultsMenu({
 }
 
 function Row({ label, isDefault, onPress, last }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       onPress={isDefault ? undefined : onPress}
       disabled={isDefault}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!isDefault, checked: !!isDefault }}
       className={`flex-row items-center justify-between px-4 py-3 ${
         last ? "" : " "
       }`}
@@ -91,12 +100,12 @@ function Row({ label, isDefault, onPress, last }) {
         <View className="flex-row items-center">
           <Check size={14} color="#5588B1" strokeWidth={2.5} />
           <Text className="font-ui uppercase tracking-[0.12em] text-[9px] text-base-content/40 ml-1.5">
-            Default
+            {t("feed.defaultLabel")}
           </Text>
         </View>
       ) : (
         <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-primary">
-          Set
+          {t("feed.setDefault")}
         </Text>
       )}
     </Pressable>

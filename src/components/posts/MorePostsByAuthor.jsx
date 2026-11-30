@@ -3,6 +3,7 @@
 // "More Posts By {name}". Renders nothing if there are none.
 import { useEffect, useState } from "react";
 import { View, Text } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { PostCard } from "./PostCard.jsx";
 import { useActiveClient } from "../../lib/useActiveClient.js";
@@ -10,6 +11,7 @@ import { useActiveClient } from "../../lib/useActiveClient.js";
 const COUNT = 2;
 
 export function MorePostsByAuthor({ post }) {
+  const { t } = useTranslation();
   const client = useActiveClient();
   const [items, setItems] = useState([]);
 
@@ -31,12 +33,12 @@ export function MorePostsByAuthor({ post }) {
 
   if (items.length === 0) return null;
 
-  const name = post.actor?.name || post.actor?.id || "this author";
+  const name = post.actor?.name || post.actor?.id || t("post.thisAuthor");
 
   return (
     <View className="pt-6 mt-4 border-t border-base-300">
-      <Text className="px-5 font-ui text-lg font-bold text-base-content mb-1">
-        More Posts By {name}
+      <Text accessibilityRole="header" className="px-5 font-ui text-lg font-bold text-base-content mb-1">
+        {t("post.moreBy", { name })}
       </Text>
       {items.map((p) => (
         <View key={p.id} className="border-t border-base-300">

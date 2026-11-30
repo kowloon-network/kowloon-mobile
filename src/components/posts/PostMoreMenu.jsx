@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { Alert, Modal, Pressable, Text, View } from "react-native";
 import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import {
   Ban,
   BellOff,
@@ -52,6 +53,7 @@ function postUrl(client, post) {
 }
 
 export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const ink = useInk();
   const triggerRef = useRef(null);
@@ -78,11 +80,11 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
       setCwOpen(false);
       requestFeedRefresh();
       Alert.alert(
-        contentWarning || sensitive ? "Content warning saved" : "Content warning removed",
-        "The author has been told."
+        contentWarning || sensitive ? t("post.cw.saved") : t("post.cw.removed"),
+        t("post.cw.authorTold")
       );
     } catch (e) {
-      Alert.alert("Couldn't change the warning", e?.message || "Please try again.");
+      Alert.alert(t("post.cw.changeFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setCwBusy(false);
     }
@@ -111,19 +113,19 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
   function handleDelete() {
     close();
     Alert.alert(
-      "Delete post?",
-      "This can't be undone.",
+      t("post.deleteTitle"),
+      t("post.cantBeUndone"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("common.delete"),
           style: "destructive",
           onPress: async () => {
             try {
               await client.activities.deletePost({ postId: post.id });
               onDeleted?.();
             } catch (e) {
-              Alert.alert("Couldn't delete", e?.message || "Please try again.");
+              Alert.alert(t("post.deleteFailedTitle"), e?.message || t("post.pleaseTryAgain"));
             }
           },
         },
@@ -141,22 +143,22 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
     setFlagOpen(false);
     try {
       await client.activities.flag({ targetId: post.id, reason });
-      Alert.alert("Reported", "Thanks — a moderator will review this post.");
+      Alert.alert(t("post.reportedTitle"), t("post.reportedMessage"));
     } catch (e) {
-      Alert.alert("Couldn't report", e?.message || "Please try again.");
+      Alert.alert(t("post.reportFailed"), e?.message || t("post.pleaseTryAgain"));
     }
   }
 
   function handleBlock() {
     close();
-    const name = post?.actor?.name || authorId || "this user";
+    const name = post?.actor?.name || authorId || t("post.thisUser");
     Alert.alert(
-      `Block ${name}?`,
-      "They won't be able to interact with you and their posts won't appear in your feed.",
+      t("post.blockTitle", { name }),
+      t("post.blockMessage"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Block",
+          text: t("common.block"),
           style: "destructive",
           onPress: async () => {
             try {
@@ -165,9 +167,9 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
               // audit: nothing happened visibly, so people tapped again).
               requestFeedRefresh();
               onDeleted?.();
-              Alert.alert("Blocked", `You won't see ${name} or hear from them.`);
+              Alert.alert(t("post.blockedTitle"), t("post.blockedMessage", { name }));
             } catch (e) {
-              Alert.alert("Couldn't block", e?.message || "Please try again.");
+              Alert.alert(t("post.blockFailed"), e?.message || t("post.pleaseTryAgain"));
             }
           },
         },
@@ -178,23 +180,23 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
 
   function handleMute() {
     close();
-    const name = post?.actor?.name || authorId || "this user";
+    const name = post?.actor?.name || authorId || t("post.thisUser");
     Alert.alert(
-      `Mute ${name}?`,
-      "Their posts won't appear in your feed. You can undo this from your settings.",
+      t("post.muteTitle", { name }),
+      t("post.muteMessage"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Mute",
+          text: t("common.mute"),
           style: "destructive",
           onPress: async () => {
             try {
               await client.activities.mute({ userId: authorId });
               requestFeedRefresh();
               onDeleted?.();
-              Alert.alert("Muted", `${name}'s posts won't show in your feeds.`);
+              Alert.alert(t("post.mutedTitle"), t("post.mutedMessage", { name }));
             } catch (e) {
-              Alert.alert("Couldn't mute", e?.message || "Please try again.");
+              Alert.alert(t("post.muteFailed"), e?.message || t("post.pleaseTryAgain"));
             }
           },
         },
@@ -254,11 +256,11 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
   const items = [];
 
   if (isOwner) {
-    items.push({ key: "edit", Icon: Pencil, label: "Edit", onPress: handleEdit });
+    items.push({ key: "edit", Icon: Pencil, label: t("common.edit"), onPress: handleEdit });
     items.push({
       key: "delete",
       Icon: Trash2,
-      label: "Delete",
+      label: t("common.delete"),
       danger: true,
       onPress: handleDelete,
     });
@@ -266,19 +268,19 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
 
   if (currentUser) {
     if (items.length > 0) items.push({ key: "sep1", sep: true });
-    items.push({ key: "flag", Icon: Flag, label: "Report", onPress: handleFlag });
+    items.push({ key: "flag", Icon: Flag, label: t("common.report"), onPress: handleFlag });
     // Don't offer block/mute on your own posts.
     if (!isSelf && authorId) {
       items.push({
         key: "block",
         Icon: Ban,
-        label: "Block Author",
+        label: t("post.blockAuthor"),
         onPress: handleBlock,
       });
       items.push({
         key: "mute",
         Icon: BellOff,
-        label: "Mute Author",
+        label: t("post.muteAuthor"),
         onPress: handleMute,
       });
     }
@@ -287,17 +289,17 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
   if (post?.source?.content || post?.body || post?.textPreview) {
     const hasContent = items.some((i) => !i.sep);
     if (hasContent) items.push({ key: "septext", sep: true });
-    items.push({ key: "copytext", Icon: Copy, label: "Copy Text", onPress: handleCopyText });
+    items.push({ key: "copytext", Icon: Copy, label: t("post.copyText"), onPress: handleCopyText });
   }
 
   if (shareUrl) {
     const hasContent = items.some((i) => !i.sep);
     if (hasContent) items.push({ key: "sep2", sep: true });
-    items.push({ key: "copy", Icon: Copy, label: "Copy Link", onPress: handleCopyLink });
+    items.push({ key: "copy", Icon: Copy, label: t("post.copyLink"), onPress: handleCopyLink });
     items.push({
       key: "browser",
       Icon: ExternalLink,
-      label: "Open in Browser",
+      label: t("post.openInBrowser"),
       onPress: handleOpenBrowser,
     });
   }
@@ -307,7 +309,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
     items.push({
       key: "discover",
       Icon: Compass,
-      label: "Add to Discovery",
+      label: t("post.addToDiscovery"),
       onPress: () => {
         close();
         afterModalCloses(() => setDiscoveryOpen(true));
@@ -317,7 +319,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
       items.push({
         key: "contentwarning",
         Icon: TriangleAlert,
-        label: post?.contentWarning || post?.sensitive ? "Change Warning" : "Add Content Warning",
+        label: post?.contentWarning || post?.sensitive ? t("post.cw.change") : t("post.cw.add"),
         onPress: () => {
           close();
           afterModalCloses(() => setCwOpen(true));
@@ -336,7 +338,9 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
         onPress={openMenu}
         hitSlop={8}
         android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
-        accessibilityLabel="More options"
+        accessibilityRole="button"
+        accessibilityLabel={t("post.moreActions")}
+        accessibilityState={{ expanded: open }}
       >
         <MoreHorizontal size={20} color={ink(0.45)} strokeWidth={STROKE} />
       </Pressable>
@@ -348,9 +352,12 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
         onRequestClose={close}
       >
         {/* Transparent full-screen backdrop — tap anywhere outside to close */}
-        <Pressable className="flex-1" onPress={close}>
+        {/* accessible={false}: an accessible backdrop would swallow the menu
+            items for screen readers (iOS groups children of accessible views). */}
+        <Pressable className="flex-1" onPress={close} accessible={false}>
           <Pressable
             onPress={() => {}}
+            accessible={false}
             style={{
               position: "absolute",
               top: dropPos.top,
@@ -358,6 +365,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
               width: DROPDOWN_WIDTH,
             }}
             className="bg-base-100  "
+            accessibilityRole="menu"
           >
             {items.map((item) =>
               item.sep ? (
@@ -367,6 +375,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
                   key={item.key}
                   onPress={item.onPress}
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                  accessibilityRole="menuitem"
                   className="flex-row items-center px-4 py-3"
                 >
                   <item.Icon
@@ -398,8 +407,8 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
       {cwOpen ? (
         <ContentWarningSheet
           visible
-          title="Content warning (moderator)"
-          doneLabel="Save"
+          title={t("post.cw.moderatorTitle")}
+          doneLabel={t("common.save")}
           value={post?.contentWarning || null}
           sensitive={!!post?.sensitive}
           showSensitive={

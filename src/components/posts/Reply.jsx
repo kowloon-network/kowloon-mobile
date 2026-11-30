@@ -11,6 +11,7 @@
 
 import { useState } from "react";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "./Avatar.jsx";
 import { HtmlContent } from "../HtmlContent.jsx";
@@ -25,7 +26,7 @@ import {
   ContentWarningSheet,
 } from "./ContentWarning.jsx";
 import { useStaffRole } from "../../lib/useIsAdmin.js";
-import { timeAgo } from "@kowloon/client";
+import { timeAgo, contentWarningCategoryLabel } from "@kowloon/client";
 import { useInk } from "../../lib/useInk.js";
 import { useTypography } from "../../lib/TypographyContext.js";
 
@@ -41,6 +42,7 @@ export function Reply({
   childReplies = [],
   childComposer = null,
 }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const { resolved } = useTypography();
   const actor = reply?.actor || {};
@@ -75,7 +77,7 @@ export function Reply({
       onUpdated?.({ ...reply, contentWarning: res?.contentWarning ?? null, sensitive: !!res?.sensitive });
       setCwSheet(null);
     } catch (e) {
-      setError(e?.message || "Couldn't change the warning.");
+      setError(e?.message || t("post.cw.changeFailedInline"));
     } finally {
       setCwBusy(false);
     }
@@ -101,7 +103,7 @@ export function Reply({
       });
       setEditing(false);
     } catch (e) {
-      setError(e?.message || "Couldn't save reply.");
+      setError(e?.message || t("post.saveReplyFailed"));
     } finally {
       setSaving(false);
     }
@@ -109,11 +111,11 @@ export function Reply({
 
   function confirmDelete() {
     Alert.alert(
-      "Delete reply?",
-      "This can't be undone.",
+      t("post.deleteReplyTitle"),
+      t("post.cantBeUndone"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Delete", style: "destructive", onPress: handleDelete },
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("common.delete"), style: "destructive", onPress: handleDelete },
       ],
       { cancelable: true }
     );
@@ -127,10 +129,21 @@ export function Reply({
       await client.activities.deleteReply({ replyId: reply.id });
       onDeleted?.(reply.id);
     } catch (e) {
-      setError(e?.message || "Couldn't delete reply.");
+      setError(e?.message || t("post.deleteReplyFailed"));
       setDeleting(false);
     }
   }
+
+  // The collapsed line for a hidden reply names the categories the reader
+  // hides, like a post's, but says "Reply hidden".
+  const hiddenReplyLabel = () => {
+    const prefs = client?.auth?.getUser?.()?.prefs;
+    const cats = (reply?.contentWarning?.categories || [])
+      .filter((k) => prefs?.contentWarnings?.[k] === "hide")
+      .map((k) => contentWarningCategoryLabel(k, t).toLocaleLowerCase())
+      .join(", ");
+    return t("post.cw.replyHidden", { categories: cats });
+  };
 
   return (
     <View>
@@ -144,7 +157,7 @@ export function Reply({
             className="font-ui text-sm font-bold text-base-content"
             numberOfLines={1}
           >
-            {actor?.name || actor?.id || "Someone"}
+            {actor?.name || actor?.id || t("post.someone")}
           </Text>
           <Text className="font-ui text-xs text-base-content/45 ml-2">
             {timeAgo(reply?.publishedAt || reply?.createdAt)}
@@ -158,7 +171,8 @@ export function Reply({
               onChangeText={setDraft}
               multiline
               autoFocus
-              placeholder="Edit your reply…"
+              placeholder={t("post.editReplyPlaceholder")}
+              accessibilityLabel={t("post.editReplyPlaceholder")}
               placeholderTextColor={ink(0.35)}
               className="  bg-field px-3 py-2 font-ui text-sm text-base-content min-h-20"
             />
@@ -175,21 +189,24 @@ export function Reply({
                 }}
                 hitSlop={6}
                 className="px-3 py-1.5 mr-1"
+                accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/60">
-                  Cancel
+                  {t("common.cancel")}
                 </Text>
               </Pressable>
               <Pressable
                 onPress={handleSave}
                 disabled={!draft.trim() || saving}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !draft.trim() || saving }}
                 className={`px-3 py-1.5 bg-primary ${
                   !draft.trim() || saving ? "opacity-40" : ""
                 }`}
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-                  {saving ? "Saving…" : "Save"}
+                  {saving ? t("common.saving") : t("common.save")}
                 </Text>
               </Pressable>
             </View>
@@ -197,7 +214,7 @@ export function Reply({
         ) : cw.stage === "hidden" ? (
           <HiddenPostLine
             compact
-            label={cw.decision.hiddenLabel.replace(/^Post/, "Reply")}
+            label={hiddenReplyLabel()}
             onShow={cw.reveal}
           />
         ) : cw.stage === "warned" ? (
@@ -230,15 +247,16 @@ export function Reply({
                 onPress={() => onReplyPress?.(reply)}
                 hitSlop={6}
                 className="mr-4"
+                accessibilityRole="button"
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/45">
-                  Reply
+                  {t("post.reply")}
                 </Text>
               </Pressable>
             ) : null}
             {showReply && replyCount > 0 ? (
               <Text className="font-ui text-[10px] text-base-content/35 mr-4">
-                {replyCount} {replyCount === 1 ? "reply" : "replies"}
+                {t("post.threadReplyCount", { count: replyCount })}
               </Text>
             ) : null}
             {isAuthor ? (
@@ -247,32 +265,41 @@ export function Reply({
                   onPress={() => setEditing(true)}
                   hitSlop={6}
                   className="mr-4"
+                  accessibilityRole="button"
                 >
                   <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/45">
-                    Edit
+                    {t("common.edit")}
                   </Text>
                 </Pressable>
                 <Pressable
                   onPress={confirmDelete}
                   disabled={deleting}
                   hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: deleting }}
                 >
                   <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-error/70">
-                    {deleting ? "Deleting…" : "Delete"}
+                    {deleting ? t("common.deleting") : t("common.delete")}
                   </Text>
                 </Pressable>
               </>
             ) : currentUserId ? (
-              <Pressable onPress={() => setReportOpen(true)} hitSlop={6} className="mr-4">
+              <Pressable
+                onPress={() => setReportOpen(true)}
+                hitSlop={6}
+                className="mr-4"
+                accessibilityRole="button"
+                accessibilityLabel={t("post.reportReply")}
+              >
                 <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/45">
-                  Report
+                  {t("common.report")}
                 </Text>
               </Pressable>
             ) : null}
             {isStaff ? (
-              <Pressable onPress={() => setCwSheet("staff")} hitSlop={6}>
+              <Pressable onPress={() => setCwSheet("staff")} hitSlop={6} accessibilityRole="button">
                 <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/45">
-                  Warning
+                  {t("post.cw.warningShort")}
                 </Text>
               </Pressable>
             ) : null}
@@ -300,8 +327,8 @@ export function Reply({
       {cwSheet === "staff" ? (
       <ContentWarningSheet
         visible
-        title="Content warning (moderator)"
-        doneLabel="Save"
+        title={t("post.cw.moderatorTitle")}
+        doneLabel={t("common.save")}
         allowRemove={!!reply?.contentWarning}
         busy={cwBusy}
         value={reply?.contentWarning || null}

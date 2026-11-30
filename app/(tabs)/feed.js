@@ -18,6 +18,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { PostCard } from "../../src/components/posts/PostCard.jsx";
 import { Avatar } from "../../src/components/posts/Avatar.jsx";
@@ -59,6 +60,7 @@ export default function Feed() {
   const dispatch = useDispatch();
   const account = useSelector(selectActiveAccount);
   const client = useActiveClient();
+  const { t } = useTranslation();
   const ink = useInk();
   const { count: unreadCount } = useUnreadCount();
   const params = useLocalSearchParams();
@@ -280,7 +282,9 @@ export default function Feed() {
             hitSlop={8}
             android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
             className="-ml-1 mr-2 p-1"
-            accessibilityLabel="Menu"
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.openMenu")}
+            accessibilityState={{ expanded: drawerOpen }}
           >
             <Menu size={24} color={ink(0.85)} strokeWidth={1.9} />
           </Pressable>
@@ -308,7 +312,8 @@ export default function Feed() {
             hitSlop={8}
             android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
             className="w-9 h-9 items-center justify-center mr-1"
-            accessibilityLabel="Search"
+            accessibilityRole="button"
+            accessibilityLabel={t("common.search")}
           >
             <Search size={20} color={ink(0.85)} strokeWidth={1.9} />
           </Pressable>
@@ -316,6 +321,14 @@ export default function Feed() {
             onPress={() => setMenuOpen(true)}
             hitSlop={8}
             android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.userMenu")}
+            accessibilityState={{ expanded: menuOpen }}
+            accessibilityValue={
+              unreadCount > 0
+                ? { text: t("a11y.notificationCount", { count: unreadCount }) }
+                : undefined
+            }
           >
             <View className="relative">
               <Avatar
@@ -377,7 +390,7 @@ export default function Feed() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => {
-              setDiscoverTick((t) => t + 1);
+              setDiscoverTick((n) => n + 1);
               refresh();
             }}
           />
@@ -397,17 +410,18 @@ export default function Feed() {
               <Pressable
                 onPress={refresh}
                 className="  px-5 py-2.5"
+                accessibilityRole="button"
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content">
-                  Retry
+                  {t("feed.retry")}
                 </Text>
               </Pressable>
             </View>
           ) : (
             <View className="px-6 py-20 items-center">
               <Text className="font-ui text-base text-base-content/60 text-center">
-                No posts in your feed yet. Pull to refresh.
+                {t("feed.emptyPullToRefresh")}
               </Text>
             </View>
           )

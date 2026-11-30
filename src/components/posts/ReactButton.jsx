@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Smile } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
 
@@ -65,6 +66,7 @@ async function getEmojis(client) {
 }
 
 export function ReactButton({ client, post, onReacted, size = "md" }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const [open, setOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -132,7 +134,7 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
     } catch (e) {
       setMyReact(prevReact);
       setCount(prevCount);
-      setError(e?.message || "Reaction failed.");
+      setError(e?.message || t("reacts.failed"));
     } finally {
       setPending(false);
     }
@@ -158,6 +160,10 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
           disabled={pending}
           hitSlop={8}
           android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
+          accessibilityRole="button"
+          accessibilityLabel={myReact ? t("post.reactRemove") : t("post.react")}
+          accessibilityHint={t("reacts.a11y.longPressHint")}
+          accessibilityState={{ disabled: pending, expanded: open }}
           className="flex-row items-center"
         >
           {myReact ? (
@@ -193,6 +199,9 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
                 key={name}
                 onPress={() => react(emoji, name)}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                accessibilityRole="button"
+                accessibilityLabel={name}
+                accessibilityState={{ selected: emoji === myReact }}
                 style={{ width: PICKER_CELL }}
                 className="items-center justify-center py-2"
               >
@@ -217,13 +226,15 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
         <View className="flex-1 justify-end">
           <Pressable
             onPress={() => setSheetOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.closeSelf")}
             style={StyleSheet.absoluteFill}
             className="bg-black/40"
           />
           <SafeAreaView edges={["bottom"]} className="bg-base-100">
             <View className=" ">
-              <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 px-5 pt-4 pb-3">
-                React
+              <Text accessibilityRole="header" className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 px-5 pt-4 pb-3">
+                {t("post.react")}
               </Text>
               <View className="flex-row flex-wrap px-3 pb-4">
                 {emojis.map(({ emoji, name }) => (
@@ -231,6 +242,9 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
                     key={name}
                     onPress={() => react(emoji, name)}
                     android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                    accessibilityRole="button"
+                    accessibilityLabel={name}
+                    accessibilityState={{ selected: emoji === myReact }}
                     className="items-center w-1/4 py-3"
                   >
                     <Text style={{ fontSize: 32 }}>{emoji}</Text>

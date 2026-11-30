@@ -21,8 +21,10 @@ import { TriangleAlert, EyeOff } from "lucide-react-native";
 import {
   CW_CATEGORIES,
   CW_NOTE_MAX,
+  contentWarningCategoryLabel,
   getContentWarningDecision,
 } from "@kowloon/client";
+import { useTranslation } from "react-i18next";
 import { useActiveClient } from "../../lib/useActiveClient.js";
 import { useInk } from "../../lib/useInk.js";
 import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
@@ -30,9 +32,10 @@ import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 // ── Reading ─────────────────────────────────────────────────────────────────
 
 export function useContentWarning(post) {
+  const { t } = useTranslation();
   const client = useActiveClient();
   const user = client?.auth?.getUser?.() || null;
-  const decision = getContentWarningDecision(post, { prefs: user?.prefs, viewerId: user?.id });
+  const decision = getContentWarningDecision(post, { prefs: user?.prefs, viewerId: user?.id, t });
   const initial = decision.mode === "hide" ? "hidden" : decision.mode === "warn" ? "warned" : "open";
   const [stage, setStage] = useState(initial);
   const [mediaShown, setMediaShown] = useState(false);
@@ -63,15 +66,16 @@ export function useContentWarning(post) {
 
 // One collapsed line in place of a post the reader chose to hide.
 export function HiddenPostLine({ label, onShow, compact = false }) {
+  const { t } = useTranslation();
   const ink = useInk();
   return (
     <View className={`flex-row items-center bg-base-100 ${compact ? "py-1" : "px-5 py-3"}`}>
       <EyeOff size={15} color={ink(0.45)} />
       <Text className="flex-1 font-ui text-sm text-base-content/55 ml-2" numberOfLines={1}>
-        {label || "Post hidden"}
+        {label || t("post.cw.postHidden")}
       </Text>
-      <Pressable onPress={onShow} hitSlop={8} className="px-2 py-1">
-        <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70">Show</Text>
+      <Pressable onPress={onShow} hitSlop={8} className="px-2 py-1" accessibilityRole="button">
+        <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70">{t("post.cw.show")}</Text>
       </Pressable>
     </View>
   );
@@ -79,6 +83,7 @@ export function HiddenPostLine({ label, onShow, compact = false }) {
 
 // The bar that stands in for a warned post's title, body and media.
 export function WarningBar({ decision, onShow, noun = "post" }) {
+  const { t } = useTranslation();
   const ink = useInk();
   return (
     <View className="border border-base-300 bg-base-200 px-4 py-3 mb-2">
@@ -86,20 +91,23 @@ export function WarningBar({ decision, onShow, noun = "post" }) {
         <TriangleAlert size={16} color={ink(0.6)} style={{ marginTop: 2 }} />
         <View className="flex-1 ml-2">
           <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55">
-            Content warning
+            {t("post.cw.title")}
           </Text>
           <Text className="font-ui text-base text-base-content mt-0.5">{decision.label}</Text>
           {decision.byModerator ? (
-            <Text className="font-ui text-xs text-base-content/50 mt-1">Added by a moderator</Text>
+            <Text className="font-ui text-xs text-base-content/50 mt-1">{t("post.cw.addedByModerator")}</Text>
           ) : null}
         </View>
       </View>
       <Pressable
         onPress={onShow}
         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+        accessibilityRole="button"
         className="self-start mt-3 px-4 py-2 bg-base-100 border border-base-300"
       >
-        <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content">Show {noun}</Text>
+        <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content">
+          {noun === "reply" ? t("post.cw.showReply") : t("post.cw.showPost")}
+        </Text>
       </Pressable>
     </View>
   );
@@ -108,14 +116,16 @@ export function WarningBar({ decision, onShow, noun = "post" }) {
 // Small label above the body of a post that is shown but carries a warning
 // (the reader chose Show, they opened it, or it's their own post).
 export function WarningChip({ decision }) {
+  const { t } = useTranslation();
   const ink = useInk();
   if (!decision?.hasWarning) return null;
   return (
     <View className="flex-row items-center mb-2">
       <TriangleAlert size={12} color={ink(0.5)} />
       <Text className="font-ui text-xs text-base-content/55 ml-1.5 shrink" numberOfLines={2}>
-        {decision.label}
-        {decision.byModerator ? " -- added by a moderator" : ""}
+        {decision.byModerator
+          ? t("post.cw.chipByModerator", { label: decision.label })
+          : decision.label}
       </Text>
     </View>
   );
@@ -124,6 +134,7 @@ export function WarningChip({ decision }) {
 // Covers photos and video marked sensitive until tapped. Children keep
 // their own size; the cover sits on top of them.
 export function SensitiveCover({ hidden, onReveal, children, style, className = "" }) {
+  const { t } = useTranslation();
   const ink = useInk();
   if (!hidden) return children;
   return (
@@ -131,12 +142,13 @@ export function SensitiveCover({ hidden, onReveal, children, style, className = 
       {children}
       <Pressable
         onPress={onReveal}
+        accessibilityRole="button"
         className="absolute inset-0 bg-base-300 items-center justify-center px-4"
         style={{ minHeight: 120 }}
       >
         <EyeOff size={22} color={ink(0.55)} />
         <Text className="font-ui text-sm text-base-content/70 mt-2 text-center">
-          Sensitive -- tap to show
+          {t("post.cw.sensitiveTap")}
         </Text>
       </Pressable>
     </View>
@@ -149,6 +161,7 @@ const hasWarning = (v) => !!(v && ((v.categories && v.categories.length) || v.no
 
 // Toolbar icon. Tinted when a warning (or blur) is set.
 export function ContentWarningButton({ value, sensitive, onPress, size = 20 }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const active = hasWarning(value) || !!sensitive;
   return (
@@ -157,7 +170,7 @@ export function ContentWarningButton({ value, sensitive, onPress, size = 20 }) {
       hitSlop={8}
       className="p-2"
       accessibilityRole="button"
-      accessibilityLabel={active ? "Content warning (set)" : "Add a content warning"}
+      accessibilityLabel={active ? t("post.cw.a11y.set") : t("post.cw.a11y.add")}
     >
       <TriangleAlert size={size} color={active ? "#c0841a" : ink(0.6)} strokeWidth={2} />
     </Pressable>
@@ -185,11 +198,14 @@ export function ContentWarningSheet({
   locked = false,
   onDone,
   onClose,
-  title = "Content warning",
-  doneLabel = "Done",
+  title,
+  doneLabel,
   allowRemove = false,
   busy = false,
 }) {
+  const { t } = useTranslation();
+  title = title ?? t("post.cw.title");
+  doneLabel = doneLabel ?? t("common.done");
   const ink = useInk();
   const { keyboardInset } = useKeyboardInset();
   const [cats, setCats] = useState(value?.categories || []);
@@ -219,26 +235,27 @@ export function ContentWarningSheet({
         className="flex-1 bg-black/40 items-center justify-center px-6"
         style={{ paddingBottom: keyboardInset }}
         onPress={onClose}
+        accessible={false}
       >
-        <Pressable onPress={() => {}} className="w-full max-w-sm bg-base-100">
+        <Pressable onPress={() => {}} className="w-full max-w-sm bg-base-100" accessible={false}>
           <View className="px-5 py-3 bg-secondary">
-            <Text className="font-ui text-lg text-secondary-content">{title}</Text>
+            <Text accessibilityRole="header" className="font-ui text-lg text-secondary-content">{title}</Text>
           </View>
           {locked ? (
             <View className="p-5">
               <Text className="font-ui text-base text-base-content">
-                A moderator added a content warning to this post. Only a moderator can change it.
+                {t("post.cw.lockedNotice")}
               </Text>
               <View className="flex-row justify-end mt-5">
-                <Pressable onPress={onClose} className="px-6 py-2.5 bg-primary">
-                  <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">OK</Text>
+                <Pressable onPress={onClose} className="px-6 py-2.5 bg-primary" accessibilityRole="button">
+                  <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">{t("common.ok")}</Text>
                 </Pressable>
               </View>
             </View>
           ) : (
             <View className="p-5">
               <Text className="font-ui text-sm text-base-content/60 mb-3">
-                Readers see the warning first and choose whether to open the post.
+                {t("post.cw.intro")}
               </Text>
               <View className="flex-row flex-wrap" style={{ gap: 6 }}>
                 {CW_CATEGORIES.map((c) => {
@@ -254,27 +271,28 @@ export function ContentWarningSheet({
                       accessibilityState={{ checked: on }}
                     >
                       <Text className={`font-ui text-sm ${on ? "text-primary-content" : "text-base-content"}`}>
-                        {c.label}
+                        {contentWarningCategoryLabel(c.key, t)}
                       </Text>
                     </Pressable>
                   );
                 })}
               </View>
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55 mt-4 mb-1.5">
-                Note (optional)
+                {t("post.cw.noteLabel")}
               </Text>
               <TextInput
                 value={note}
                 onChangeText={(v) => setNote(v.slice(0, CW_NOTE_MAX))}
-                placeholder="e.g. spoilers for the finale"
+                placeholder={t("post.cw.notePlaceholder")}
+                accessibilityLabel={t("post.cw.noteLabel")}
                 placeholderTextColor={ink(0.35)}
                 maxLength={CW_NOTE_MAX}
                 className="bg-field border border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
               />
               {showSensitive ? (
                 <View className="flex-row items-center justify-between mt-4">
-                  <Text className="font-ui text-base text-base-content flex-1 mr-3">Blur photos and video</Text>
-                  <Switch value={blur} onValueChange={setBlur} />
+                  <Text className="font-ui text-base text-base-content flex-1 mr-3">{t("post.cw.blur")}</Text>
+                  <Switch value={blur} onValueChange={setBlur} accessibilityLabel={t("post.cw.blur")} />
                 </View>
               ) : null}
               <View className="flex-row items-center justify-between mt-5">
@@ -290,14 +308,17 @@ export function ContentWarningSheet({
                   }}
                   hitSlop={6}
                   className="px-2 py-2"
+                  accessibilityRole="button"
                 >
                   <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content/60">
-                    {allowRemove ? "Remove warning" : "Clear"}
+                    {allowRemove ? t("post.cw.removeWarning") : t("common.clear")}
                   </Text>
                 </Pressable>
                 <Pressable
                   onPress={busy ? undefined : done}
                   android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+                  accessibilityRole="button"
+                  accessibilityState={{ busy }}
                   className={`px-6 py-2.5 bg-primary ${busy ? "opacity-60" : ""}`}
                 >
                   <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
@@ -319,25 +340,27 @@ export function ContentWarningSheet({
 // card for a post with sensitive photos drops the picture.
 
 export function useDiscoverWarning(item) {
+  const { t } = useTranslation();
   const client = useActiveClient();
   const user = client?.auth?.getUser?.() || null;
   if (item?.refType && item.refType !== "Post") return { covered: false, noImage: false, label: "" };
   const d = getContentWarningDecision(
     { ...item, actorId: item?.actorId || item?.actor?.id },
-    { prefs: user?.prefs, viewerId: user?.id }
+    { prefs: user?.prefs, viewerId: user?.id, t }
   );
   return { covered: d.mode !== "show", noImage: d.mode !== "show" || d.blurMedia, label: d.label };
 }
 
 // Stand-in for a Discover card's text and picture. Fills its parent.
 export function WarningTile({ label, small = false }) {
+  const { t } = useTranslation();
   const ink = useInk();
   return (
     <View className="flex-1 bg-base-200 p-3">
       <View className="flex-row items-center mb-1.5">
         <TriangleAlert size={small ? 11 : 13} color={ink(0.55)} />
         <Text className="font-ui uppercase tracking-[0.16em] text-[9px] text-base-content/55 ml-1.5">
-          Content warning
+          {t("post.cw.title")}
         </Text>
       </View>
       {label ? (

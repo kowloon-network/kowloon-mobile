@@ -3,6 +3,7 @@
 // Join a group) appears only when you're reading someone else's circle or group.
 
 import { View, Text } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { FeedViewSelector } from "./FeedViewSelector.jsx";
 import { FeedViewAction } from "./FeedViewAction.jsx";
@@ -22,16 +23,17 @@ export function FeedHeader({
 }) {
   // Resolve the circle/group behind the current view once, here — both the
   // selector's label fallback and the contextual action read from it.
+  const { t } = useTranslation();
   const { kind, subject, isOwner } = useFeedSubject(viewKey);
 
   return (
     <View className="px-5 pt-2.5 pb-5">
       <View className="flex-row items-center justify-between mb-1.5">
         <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/45">
-          Current feed
+          {t("feed.currentFeedLabel")}
         </Text>
         <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/45">
-          Post Types
+          {t("feed.postTypesLabel")}
         </Text>
       </View>
       <View className="flex-row items-center">

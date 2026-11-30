@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../../../src/components/posts/Avatar.jsx";
 import { AppHeader } from "../../../src/components/nav/AppHeader.jsx";
@@ -77,6 +78,7 @@ function buildReplyTree(replies, rootId) {
 }
 
 export default function PostDetail() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { id, focusReply } = useLocalSearchParams();
   // `focusReply=1` is appended by PostActionBar when the user taps Reply
@@ -122,11 +124,11 @@ export default function PostDetail() {
       setPost(doc);
       setReplies(repliesRes?.orderedItems || repliesRes?.items || []);
     } catch (e) {
-      setError(e?.message || "Couldn't load this post.");
+      setError(e?.message || t("post.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -252,7 +254,7 @@ export default function PostDetail() {
       className="flex-1 bg-base-100"
       edges={keyboardInset > 0 ? ["left", "right"] : ["left", "right", "bottom"]}
     >
-      <AppHeader back title="Post" />
+      <AppHeader back title={t("post.screenTitle")} />
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={{ paddingBottom: 48 + keyboardInset }}
@@ -267,7 +269,7 @@ export default function PostDetail() {
             <Text className="font-ui text-base text-error text-center mb-4">
               {error}
             </Text>
-            <Button label="Back" variant="ghost" onPress={() => router.back()} />
+            <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
           </View>
         ) : post ? (
           <>
@@ -277,7 +279,7 @@ export default function PostDetail() {
             {/* Header */}
             <View className="px-5 pt-4">
               <View className="flex-row items-center justify-between mb-3">
-                <Eyebrow className={typeAccent}>{type}</Eyebrow>
+                <Eyebrow className={typeAccent}>{t(`postTypes.${type}`, { defaultValue: type })}</Eyebrow>
                 <Text className="font-ui text-xs text-base-content/50">
                   {timeAgo(post.publishedAt || post.createdAt)}
                 </Text>
@@ -289,6 +291,8 @@ export default function PostDetail() {
                     router.push(`/user/${encodeURIComponent(actor.id)}`);
                 }}
                 android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                accessibilityRole="link"
+                accessibilityLabel={t("post.a11y.openProfile", { name: actor.name || actor.id })}
                 className="flex-row items-center mb-5"
               >
                 <Avatar actor={actor} size={40} baseUrl={client?.http?.baseUrl} />
@@ -377,9 +381,9 @@ export default function PostDetail() {
                             currentUser={composerUser}
                             canReply={post.canReply}
                             autoFocus
-                            placeholder={`Reply to ${
-                              reply.actor?.name || "this reply"
-                            }…`}
+                            placeholder={t("post.threadReplyPlaceholder", {
+                              name: reply.actor?.name || t("post.thisReply"),
+                            })}
                             parent={reply.contentWarning ? reply : post}
                             onSubmitted={({ duplicated, content, contentWarning }) => {
                               setOpenReplyId(null);
@@ -398,7 +402,7 @@ export default function PostDetail() {
                   ))
                 : (
                   <Text className="font-ui text-sm text-base-content/40 py-4">
-                    No replies yet. Be the first.
+                    {t("post.noRepliesBeFirst")}
                   </Text>
                 )}
 

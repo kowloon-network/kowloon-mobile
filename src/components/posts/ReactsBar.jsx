@@ -5,10 +5,12 @@
 
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { ReactorsModal } from "./ReactorsModal.jsx";
 
 export function ReactsBar({ reactCounts, postId }) {
+  const { t } = useTranslation();
   const [modalOpen, setModalOpen] = useState(false);
   if (!Array.isArray(reactCounts) || reactCounts.length === 0) return null;
   return (
@@ -23,6 +25,9 @@ export function ReactsBar({ reactCounts, postId }) {
             onPress={() => setModalOpen(true)}
             className="flex-row items-center"
             hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel={t("reacts.emojiCount", { count, emoji })}
+            accessibilityHint={t("reacts.a11y.showWho")}
           >
             <Text style={{ fontSize: 16, lineHeight: 20 }}>{emoji}</Text>
             <Text className="font-ui text-sm text-base-content/70 ml-1.5">
