@@ -2,6 +2,7 @@
 // created by this server.
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Alert, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,6 +23,7 @@ export default function EditAdminPost() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const client = useActiveClient();
+  const { t } = useTranslation();
 
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -41,11 +43,11 @@ export default function EditAdminPost() {
       }
       setPost(p);
     } catch (e) {
-      setLoadError(e?.message || "Couldn't load this post.");
+      setLoadError(e?.message || t("adminContent.posts.couldNotLoadOne"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -76,25 +78,25 @@ export default function EditAdminPost() {
     } catch (e) {
       setError(
         e?.status === 403 || e?.statusCode === 403
-          ? "Only posts this server created can be edited here."
-          : e?.message || "Couldn't save changes."
+          ? t("adminContent.posts.onlyServer")
+          : e?.message || t("adminContent.couldNotSaveChanges")
       );
       setSubmitting(false);
     }
   }
 
   function handleDelete() {
-    Alert.alert("Delete post?", "It can be restored later from the Deleted tab.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("adminContent.posts.confirmDelete"), t("adminContent.restorableLater"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await client.admin.deletePost({ postId: String(id) });
             router.back();
           } catch (e) {
-            Alert.alert("Couldn't delete", e?.message || "Please try again.");
+            Alert.alert(t("adminContent.couldNotDelete"), e?.message || t("adminContent.tryAgain"));
           }
         },
       },
@@ -105,8 +107,8 @@ export default function EditAdminPost() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Edit Post"
-        right={post ? <HeaderButton label="Delete" onPress={handleDelete} /> : null}
+        title={t("adminContent.posts.editPost")}
+        right={post ? <HeaderButton label={t("common.delete")} onPress={handleDelete} /> : null}
       />
 
       {loading ? (
@@ -116,7 +118,7 @@ export default function EditAdminPost() {
       ) : loadError ? (
         <View className="py-20 items-center px-6">
           <Text className="font-ui text-base text-error text-center mb-4">{loadError}</Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : post ? (
         <AdminPostForm

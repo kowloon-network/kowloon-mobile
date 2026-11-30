@@ -1,6 +1,7 @@
 // Create a server-announcement post via the admin API.
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -18,6 +19,7 @@ function serverDomainOf(client) {
 export default function NewAdminPost() {
   const router = useRouter();
   const client = useActiveClient();
+  const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -48,14 +50,14 @@ export default function NewAdminPost() {
       });
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't create the post.");
+      setError(e?.message || t("adminContent.posts.couldNotCreate"));
       setSubmitting(false);
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="New Post" />
+      <AppHeader back title={t("adminContent.posts.newPost")} />
       <AdminPostForm
         mode="create"
         serverDomain={serverDomainOf(client)}
