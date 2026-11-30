@@ -26,7 +26,8 @@ import {
   ContentWarningSheet,
 } from "./ContentWarning.jsx";
 import { useStaffRole } from "../../lib/useIsAdmin.js";
-import { timeAgo, contentWarningCategoryLabel } from "@kowloon/client";
+import { contentWarningCategoryLabel } from "@kowloon/client";
+import { timeAgo } from "../../lib/time.js";
 import { useInk } from "../../lib/useInk.js";
 import { useTypography } from "../../lib/TypographyContext.js";
 
@@ -159,7 +160,7 @@ export function Reply({
           >
             {actor?.name || actor?.id || t("post.someone")}
           </Text>
-          <Text className="font-ui text-xs text-base-content/45 ml-2">
+          <Text className="font-ui text-xs text-base-content/45 ml-2" accessibilityLabel={timeAgo(reply?.publishedAt || reply?.createdAt, "long")}>
             {timeAgo(reply?.publishedAt || reply?.createdAt)}
           </Text>
         </View>

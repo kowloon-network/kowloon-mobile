@@ -5,7 +5,7 @@ import { Image, Pressable, Text, View } from "react-native";
 import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 
 import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
-import { timeAgo } from "@kowloon/client";
+import { timeAgo } from "../../lib/time.js";
 
 function hostOf(url) {
   if (!url) return "";
@@ -67,7 +67,7 @@ export function BookmarkCard({ bookmark, baseUrl }) {
                   ·
                 </Text>
               ) : null}
-              <Text className="font-ui text-[10px] text-base-content/55">
+              <Text className="font-ui text-[10px] text-base-content/55" accessibilityLabel={timeAgo(bookmark.createdAt, "long")}>
                 {timeAgo(bookmark.createdAt)}
               </Text>
             </>

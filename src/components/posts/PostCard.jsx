@@ -31,7 +31,7 @@ import { useActiveClient } from "../../lib/useActiveClient.js";
 import { useTypography } from "../../lib/TypographyContext.js";
 import { useInk } from "../../lib/useInk.js";
 import { openKowloonLink } from "../../lib/parseKowloonUrl.js";
-import { timeAgo } from "@kowloon/client";
+import { timeAgo } from "../../lib/time.js";
 
 // Classify an attachment by mediaType, with a fallback for `.m4a` files
 // which Android sometimes labels `video/mp4` even though they're audio.
@@ -247,7 +247,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
             accessibilityRole="link"
             accessibilityLabel={t("post.a11y.openPostTyped", {
               type: t(`postTypes.${post?.type || "Note"}`, { defaultValue: meta.label }),
-              time: timeAgo(post?.publishedAt || post?.createdAt),
+              time: timeAgo(post?.publishedAt || post?.createdAt, "long"),
             })}
           >
             <Text

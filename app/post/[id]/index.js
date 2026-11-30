@@ -27,7 +27,7 @@ import { MorePostsByAuthor } from "../../../src/components/posts/MorePostsByAuth
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { useKeyboardInset } from "../../../src/lib/useKeyboardInset.js";
 import { useTypography } from "../../../src/lib/TypographyContext.js";
-import { timeAgo } from "@kowloon/client";
+import { timeAgo } from "../../../src/lib/time.js";
 
 // Same accent palette as the feed card — keep these in sync.
 const TYPE_BAR = {
@@ -280,7 +280,7 @@ export default function PostDetail() {
             <View className="px-5 pt-4">
               <View className="flex-row items-center justify-between mb-3">
                 <Eyebrow className={typeAccent}>{t(`postTypes.${type}`, { defaultValue: type })}</Eyebrow>
-                <Text className="font-ui text-xs text-base-content/50">
+                <Text className="font-ui text-xs text-base-content/50" accessibilityLabel={timeAgo(post.publishedAt || post.createdAt, "long")}>
                   {timeAgo(post.publishedAt || post.createdAt)}
                 </Text>
               </View>

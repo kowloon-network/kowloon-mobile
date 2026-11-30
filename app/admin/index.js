@@ -46,6 +46,7 @@ import { ReportsList } from "../../src/components/admin/ReportsList.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useStaffRole, MOD_ADMIN_ROUTES } from "../../src/lib/useIsAdmin.js";
 import { useInk } from "../../src/lib/useInk.js";
+import { formatDuration } from "../../src/lib/time.js";
 
 const REPORTS_SHOWN = 5;
 const GUIDE_URL = "https://kowloon.network/docs/admin/quick-start/";
@@ -96,15 +97,6 @@ function fmtKb(n) {
   return `${n} KB`;
 }
 
-function fmtUptime(s) {
-  if (s == null) return "--";
-  const d = Math.floor(s / 86400);
-  const h = Math.floor((s % 86400) / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  if (d) return `${d}d ${h}h`;
-  if (h) return `${h}h ${m}m`;
-  return `${m}m`;
-}
 
 function fmtNum(v) {
   return typeof v === "number" ? v.toLocaleString() : "--";
@@ -392,7 +384,7 @@ export default function AdminHome() {
                 <Text className="font-ui text-xs text-base-content/50">
                   {t("admin.dash.healthSummary", {
                     first: disk ? t("admin.dash.diskUsed", { pct: disk.usedPct }) : t("admin.dash.storage"),
-                    uptime: fmtUptime(srv.uptimeSeconds),
+                    uptime: formatDuration(srv.uptimeSeconds),
                   })}
                 </Text>
               </View>
@@ -424,7 +416,7 @@ export default function AdminHome() {
                   <HealthRow label={t("admin.dash.database")} value={fmtKb(db.storageKb)} />
                 </HealthGroup>
                 <HealthGroup title={t("admin.dash.machine")}>
-                  <HealthRow label={t("admin.dash.uptime")} value={fmtUptime(srv.uptimeSeconds)} />
+                  <HealthRow label={t("admin.dash.uptime")} value={formatDuration(srv.uptimeSeconds)} />
                   <HealthRow
                     label={t("admin.dash.memoryFree")}
                     value={

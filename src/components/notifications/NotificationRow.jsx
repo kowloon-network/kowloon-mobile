@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../posts/Avatar.jsx";
 import { NOTIF_TYPES } from "../../lib/notifications.js";
-import { timeAgo } from "@kowloon/client";
+import { timeAgo } from "../../lib/time.js";
 import { useInk } from "../../lib/useInk.js";
 
 export function NotificationRow({
@@ -47,7 +47,7 @@ export function NotificationRow({
   const rowLabel = t(unread ? "notif.a11y.rowUnread" : "notif.a11y.row", {
     summary,
     type: meta.label,
-    time: when,
+    time: timeAgo(notification?.createdAt, "long"),
   });
 
   return (
