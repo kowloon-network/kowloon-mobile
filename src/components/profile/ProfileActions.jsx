@@ -24,6 +24,7 @@ import { ReportSheet } from "../posts/FlagSheet.jsx";
 import { sortByPins } from "@kowloon/client";
 
 import { useInk } from "../../lib/useInk.js";
+import { afterModalCloses } from "../../lib/afterModalCloses.js";
 import { toast } from "../../lib/toast.js";
 
 export function ProfileActions({ client, account, targetId, name }) {
@@ -202,7 +203,7 @@ export function ProfileActions({ client, account, targetId, name }) {
               <Text className="font-ui text-sm ml-3 text-error">Block</Text>
             </Pressable>
             <Pressable
-              onPress={() => { setMenuOpen(false); setReportOpen(true); }}
+              onPress={() => { setMenuOpen(false); afterModalCloses(() => setReportOpen(true)); }}
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               className="flex-row items-center px-4 py-3"
             >

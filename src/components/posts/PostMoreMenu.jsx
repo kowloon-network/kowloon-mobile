@@ -35,6 +35,7 @@ import { AddToDiscoveryModal } from "../discover/AddToDiscoveryModal.jsx";
 import { useInk } from "../../lib/useInk.js";
 import { useIsStaff } from "../../lib/useIsAdmin.js";
 import { requestFeedRefresh } from "../../lib/feedRefreshSignal.js";
+import { afterModalCloses } from "../../lib/afterModalCloses.js";
 import { ContentWarningSheet } from "./ContentWarning.jsx";
 
 const DROPDOWN_WIDTH = 210;
@@ -133,7 +134,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
 
   function handleFlag() {
     close();
-    setFlagOpen(true);
+    afterModalCloses(() => setFlagOpen(true));
   }
 
   async function submitFlag(reason) {
@@ -160,6 +161,11 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
           onPress: async () => {
             try {
               await client.activities.block({ userId: authorId });
+              // Say it worked and take their posts off screen (2026-11-29
+              // audit: nothing happened visibly, so people tapped again).
+              requestFeedRefresh();
+              onDeleted?.();
+              Alert.alert("Blocked", `You won't see ${name} or hear from them.`);
             } catch (e) {
               Alert.alert("Couldn't block", e?.message || "Please try again.");
             }
@@ -184,6 +190,9 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
           onPress: async () => {
             try {
               await client.activities.mute({ userId: authorId });
+              requestFeedRefresh();
+              onDeleted?.();
+              Alert.alert("Muted", `${name}'s posts won't show in your feeds.`);
             } catch (e) {
               Alert.alert("Couldn't mute", e?.message || "Please try again.");
             }
@@ -301,7 +310,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
       label: "Add to Discovery",
       onPress: () => {
         close();
-        setDiscoveryOpen(true);
+        afterModalCloses(() => setDiscoveryOpen(true));
       },
     });
     if (!isOwner) {
@@ -311,7 +320,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
         label: post?.contentWarning || post?.sensitive ? "Change Warning" : "Add Content Warning",
         onPress: () => {
           close();
-          setCwOpen(true);
+          afterModalCloses(() => setCwOpen(true));
         },
       });
     }
