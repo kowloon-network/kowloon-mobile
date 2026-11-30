@@ -80,6 +80,8 @@ import { pmToMarkdown } from "../src/lib/pmToMarkdown.js";
 import { uploadFile } from "../src/lib/uploadFile.js";
 import { COMPOSABLE_TYPES, POST_TYPES } from "../src/lib/postTypes.js";
 import { useInk, useSolidInk } from "../src/lib/useInk.js";
+import { useTranslation } from "react-i18next";
+import { t as tr } from "../src/lib/i18n.js";
 
 // Bytes for a picked asset — ImagePicker gives fileSize, DocumentPicker gives
 // size; fall back to a filesystem stat when neither is present.
@@ -114,69 +116,70 @@ const ICON_SIZE = 15;
 // underline, strike, h1-h3, bulletList, orderedList, blockquote, code --
 // link (handled separately below, opens a URL prompt plus a conditional
 // unlink button, not a plain toggle like the rest) comes last on both.
+// labelKey: the phrasebook key read out by screen readers for each button.
 const TOOLBAR_ACTIONS = [
   {
-    key: "undo", Icon: Undo2,
+    key: "undo", Icon: Undo2, labelKey: "editor.undo",
     onPress: (editor) => editor.undo(),
     isActive: () => false, isDisabled: (s) => !s.canUndo,
   },
   {
-    key: "redo", Icon: Redo2,
+    key: "redo", Icon: Redo2, labelKey: "editor.redo",
     onPress: (editor) => editor.redo(),
     isActive: () => false, isDisabled: (s) => !s.canRedo,
   },
   {
-    key: "bold", Icon: Bold,
+    key: "bold", Icon: Bold, labelKey: "editor.bold",
     onPress: (editor) => editor.toggleBold(),
     isActive: (s) => s.isBoldActive, isDisabled: (s) => !s.canToggleBold,
   },
   {
-    key: "italic", Icon: Italic,
+    key: "italic", Icon: Italic, labelKey: "editor.italic",
     onPress: (editor) => editor.toggleItalic(),
     isActive: (s) => s.isItalicActive, isDisabled: (s) => !s.canToggleItalic,
   },
   {
-    key: "underline", Icon: UnderlineIcon,
+    key: "underline", Icon: UnderlineIcon, labelKey: "editor.underline",
     onPress: (editor) => editor.toggleUnderline(),
     isActive: (s) => s.isUnderlineActive, isDisabled: (s) => !s.canToggleUnderline,
   },
   {
-    key: "strike", Icon: Strikethrough,
+    key: "strike", Icon: Strikethrough, labelKey: "editor.strike",
     onPress: (editor) => editor.toggleStrike(),
     isActive: (s) => s.isStrikeActive, isDisabled: (s) => !s.canToggleStrike,
   },
   {
-    key: "h1", Icon: Heading1,
+    key: "h1", Icon: Heading1, labelKey: "editor.heading1",
     onPress: (editor) => editor.toggleHeading(1),
     isActive: (s) => s.headingLevel === 1, isDisabled: (s) => !s.canToggleHeading,
   },
   {
-    key: "h2", Icon: Heading2,
+    key: "h2", Icon: Heading2, labelKey: "editor.heading2",
     onPress: (editor) => editor.toggleHeading(2),
     isActive: (s) => s.headingLevel === 2, isDisabled: (s) => !s.canToggleHeading,
   },
   {
-    key: "h3", Icon: Heading3,
+    key: "h3", Icon: Heading3, labelKey: "editor.heading3",
     onPress: (editor) => editor.toggleHeading(3),
     isActive: (s) => s.headingLevel === 3, isDisabled: (s) => !s.canToggleHeading,
   },
   {
-    key: "bulletList", Icon: List,
+    key: "bulletList", Icon: List, labelKey: "editor.bulletList",
     onPress: (editor) => editor.toggleBulletList(),
     isActive: (s) => s.isBulletListActive, isDisabled: (s) => !s.canToggleBulletList,
   },
   {
-    key: "orderedList", Icon: ListOrdered,
+    key: "orderedList", Icon: ListOrdered, labelKey: "editor.orderedList",
     onPress: (editor) => editor.toggleOrderedList(),
     isActive: (s) => s.isOrderedListActive, isDisabled: (s) => !s.canToggleOrderedList,
   },
   {
-    key: "blockquote", Icon: Quote,
+    key: "blockquote", Icon: Quote, labelKey: "editor.blockquote",
     onPress: (editor) => editor.toggleBlockquote(),
     isActive: (s) => s.isBlockquoteActive, isDisabled: (s) => !s.canToggleBlockquote,
   },
   {
-    key: "code", Icon: Code,
+    key: "code", Icon: Code, labelKey: "editor.code",
     onPress: (editor) => editor.toggleCode(),
     isActive: (s) => s.isCodeActive, isDisabled: (s) => !s.canToggleCode,
   },
@@ -222,7 +225,7 @@ function kindFromMime(m) {
 function pickerErrorMessage(e, fallback) {
   const m = String(e?.message || "");
   if (/ActivityResultLauncher|unregistered/i.test(m)) {
-    return "Android reset the media picker. Fully close and reopen Kowloon, then try again.";
+    return tr("composer.pickerReset");
   }
   return e?.message || fallback;
 }
@@ -289,6 +292,7 @@ export default function Compose() {
   const client = useActiveClient();
   const ink = useInk();
   const solidInk = useSolidInk();
+  const { t } = useTranslation();
   // Repost / share-as-Link prefill: the action bar's Repost button navigates
   // here with `?type=Link&href=...&title=...&featuredImage=...` so the user
   // can edit before posting.
@@ -422,13 +426,17 @@ export default function Compose() {
       const mb = (b) => Math.max(1, Math.round(b / (1024 * 1024)));
       const limitMb = Math.round(maxUploadBytes / (1024 * 1024));
       Alert.alert(
-        rejected.length > 1 ? "Some files are too large" : "File too large",
+        t("composer.tooLargeTitle", { count: rejected.length }),
         rejected
-          .map(
-            (r) => `${r.a.fileName || r.a.name || "This file"} is ${mb(r.size)} MB.`
+          .map((r) =>
+            t("composer.fileSize", {
+              name: r.a.fileName || r.a.name || t("composer.thisFile"),
+              size: mb(r.size),
+            })
           )
           .join("\n") +
-          `\n\nThis server allows up to ${limitMb} MB. Trim the clip or lower its capture quality and try again.`
+          "\n\n" +
+          t("composer.serverLimit", { limit: limitMb })
       );
     }
     return accepted;
@@ -518,7 +526,7 @@ export default function Compose() {
         mimeType: asset.mimeType || "image/jpeg",
       });
     } catch (e) {
-      setError(pickerErrorMessage(e, "Couldn't open the photo library."));
+      setError(pickerErrorMessage(e, t("composer.couldNotOpenPhotos")));
     }
   }
 
@@ -631,7 +639,7 @@ export default function Compose() {
         );
       }
     } catch (e) {
-      setError(pickerErrorMessage(e, "Couldn't open the photo library."));
+      setError(pickerErrorMessage(e, t("composer.couldNotOpenPhotos")));
     }
   }
 
@@ -656,7 +664,7 @@ export default function Compose() {
       }));
       setAttachments((prev) => [...prev, ...next]);
     } catch (e) {
-      setError(pickerErrorMessage(e, "Couldn't open audio picker."));
+      setError(pickerErrorMessage(e, t("composer.couldNotOpenAudio")));
     }
   }
 
@@ -831,14 +839,14 @@ export default function Compose() {
   // instead of fighting it.
   useEffect(() => {
     if (!editorState.isFocused || !toolbarBlockRef.current || !scrollViewRef.current) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       toolbarBlockRef.current?.measureLayout(
         scrollViewRef.current,
         (x, y) => scrollViewRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }),
         () => {}
       );
     }, 250);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [editorState.isFocused, isKeyboardUp]);
 
   // Link preview: when the user types/pastes a URL in the Link composer, fetch
@@ -860,7 +868,7 @@ export default function Compose() {
       return;
     }
     let cancelled = false;
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       setPreviewing(true);
       try {
         const meta = await client.feeds.getLinkPreview({ url: href });
@@ -898,7 +906,7 @@ export default function Compose() {
     }, 600);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
     // title intentionally not in deps: we only auto-populate it ONCE when
     // preview first arrives; subsequent edits stay the user's.
@@ -912,24 +920,24 @@ export default function Compose() {
     // Titles are mandatory only for Events and Links; Notes, Articles, and
     // Media may go untitled.
     if ((type === "Event" || type === "Link") && !title.trim()) {
-      setError(type === "Event" ? "Events need a title." : "Links need a title.");
+      setError(type === "Event" ? t("composer.eventNeedsTitle") : t("composer.linkNeedsTitle"));
       return;
     }
     if (type === "Link") {
       const href = linkHref.trim();
       if (!href) {
-        setError("Add a link URL.");
+        setError(t("composer.addLinkUrl"));
         return;
       }
       try {
         new URL(href);
       } catch {
-        setError("That doesn't look like a valid URL.");
+        setError(t("composer.invalidUrl"));
         return;
       }
     }
     if (type === "Event" && !startDatePart) {
-      setError("Events need a start date.");
+      setError(t("composer.eventNeedsStart"));
       return;
     }
 
@@ -937,16 +945,16 @@ export default function Compose() {
     try {
       markdown = pmToMarkdown(await editor.getJSON());
     } catch {
-      setError("Couldn't read the editor content.");
+      setError(t("composer.couldNotReadEditor"));
       return;
     }
     // Notes require content. Media requires at least one attachment OR text.
     if (type === "Note" && !markdown.trim()) {
-      setError("Write something first.");
+      setError(t("composer.writeSomething"));
       return;
     }
     if (type === "Media" && attachments.length === 0 && !markdown.trim()) {
-      setError("Add at least one photo, video, or audio file.");
+      setError(t("composer.addMediaFirst"));
       return;
     }
 
@@ -963,7 +971,7 @@ export default function Compose() {
     // A video still compressing would upload the uncompressed original with
     // no size check -- the Post button is disabled for this too.
     if (attachments.some((a) => a.compressing)) {
-      setError("Wait for video compression to finish.");
+      setError(t("composer.waitForCompression"));
       return;
     }
 
@@ -1007,7 +1015,7 @@ export default function Compose() {
           });
           articleFeaturedFileId = res?.file?.id;
         } catch (e) {
-          setError(`Featured image upload failed: ${e?.message || "unknown"}`);
+          setError(t("composer.featuredUploadFailed", { error: e?.message || t("composer.unknownError") }));
           return; // posting reset in finally
         }
       }
@@ -1046,7 +1054,7 @@ export default function Compose() {
             }))
             .filter((x) => x.fileId);
         } catch (e) {
-          setError(`Attachment upload failed: ${e?.message || "unknown"}`);
+          setError(t("composer.attachmentUploadFailed", { error: e?.message || t("composer.unknownError") }));
           return; // posting reset in finally
         }
       }
@@ -1095,7 +1103,7 @@ export default function Compose() {
       requestFeedRefresh();
       router.back();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Failed to post.");
+      setError(e?.response?.data?.error || e?.message || t("composer.postFailedMessage"));
     } finally {
       // Never leave Post stuck disabled after a failure (harmless after
       // router.back() unmounts us).
@@ -1114,13 +1122,16 @@ export default function Compose() {
             Post (check) icon buttons on the right, replacing the old
             bottom text buttons so they're reachable without scrolling. */}
         <View className="flex-row items-center justify-between px-4 py-3">
-          <PostTypeDropdown value={type} onChange={setType} prefix="Add New" />
+          <PostTypeDropdown value={type} onChange={setType} prefix={t("composer.addNew")} />
           <View className="flex-row items-center">
             <Pressable
               onPress={() => router.back()}
               disabled={posting}
               hitSlop={8}
               className="p-2 mr-1"
+              accessibilityRole="button"
+              accessibilityLabel={t("composer.close")}
+              accessibilityState={{ disabled: posting }}
             >
               <X size={20} color={solidInk(0.6)} strokeWidth={2} />
             </Pressable>
@@ -1130,6 +1141,9 @@ export default function Compose() {
               hitSlop={8}
               className="p-2"
               style={{ opacity: posting || anyCompressing ? 0.5 : 1 }}
+              accessibilityRole="button"
+              accessibilityLabel={posting ? t("composer.posting") : t("composer.post")}
+              accessibilityState={{ disabled: posting || anyCompressing, busy: posting }}
             >
               {posting ? (
                 <ActivityIndicator size="small" color="#5588b1" />
@@ -1149,6 +1163,8 @@ export default function Compose() {
             {type === "Note" ? (
               <TextInput
                 autoFocus
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
                 style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
               />
             ) : null}
@@ -1174,7 +1190,8 @@ export default function Compose() {
                 <TextInput
                   value={linkHref}
                   onChangeText={setLinkHref}
-                  placeholder="https://example.com/article"
+                  placeholder={t("composer.linkUrlExample")}
+                  accessibilityLabel={t("composer.linkUrlLabel")}
                   placeholderTextColor={ink(0.35)}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -1209,7 +1226,7 @@ export default function Compose() {
                     )}
                     <View className="flex-1">
                       <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/45 mb-0.5">
-                        Preview
+                        {t("composer.linkPreview")}
                       </Text>
                       <Text
                         className="font-ui text-sm text-base-content"
@@ -1217,7 +1234,7 @@ export default function Compose() {
                       >
                         {linkPreview?.title ||
                           title ||
-                          (previewing ? "Loading…" : "Untitled")}
+                          (previewing ? t("common.loading") : t("composer.untitled"))}
                       </Text>
                       {linkPreview?.summary ? (
                         <Text
@@ -1243,13 +1260,14 @@ export default function Compose() {
                   onChangeText={setTitle}
                   placeholder={
                     type === "Article"
-                      ? "Article title"
+                      ? t("composer.titleArticle")
                       : type === "Event"
-                      ? "Event title"
+                      ? t("composer.titleEvent")
                       : type === "Link"
-                      ? "Optional title for this link"
-                      : "Optional title"
+                      ? t("composer.titleLinkOptional")
+                      : t("composer.titleOptional")
                   }
+                  accessibilityLabel={t("composer.titleLabel")}
                   placeholderTextColor={ink(0.35)}
                   autoFocus={type === "Article" || type === "Event"}
                   className="  bg-field px-3 py-3 font-ui text-lg text-base-content"
@@ -1261,7 +1279,7 @@ export default function Compose() {
               <View className="px-4 pt-3">
                 <View className="mb-2">
                   <DateTimeField
-                    label="Starts"
+                    label={t("composer.starts")}
                     dateValue={startDatePart}
                     timeValue={startTimePart}
                     onDateChange={handleStartDateChange}
@@ -1269,7 +1287,7 @@ export default function Compose() {
                   />
                 </View>
                 <DateTimeField
-                  label="Ends (optional)"
+                  label={t("composer.endsOptional")}
                   dateValue={endDatePart}
                   timeValue={endTimePart}
                   onDateChange={setEndDatePart}
@@ -1288,10 +1306,12 @@ export default function Compose() {
                     onPress={pickMedia}
                     android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                     className="flex-row items-center justify-center bg-field border border-base-300 py-4"
+                    accessibilityRole="button"
+                    accessibilityLabel={t("composer.addMediaShort")}
                   >
                     <Text className="text-xl text-base-content/45 leading-none mr-2">+</Text>
                     <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content/55">
-                      Add media
+                      {t("composer.addMediaShort")}
                     </Text>
                   </Pressable>
                 ) : (
@@ -1303,6 +1323,12 @@ export default function Compose() {
                           android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                           style={{ aspectRatio: 1 }}
                           className="bg-base-200 overflow-hidden"
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            att.kind !== "audio" && !att.alt?.trim()
+                              ? t("composer.a11y.editAttachmentNoAlt")
+                              : t("composer.a11y.editAttachment")
+                          }
                         >
                           {att.thumbUri ? (
                             <Image
@@ -1316,7 +1342,7 @@ export default function Compose() {
                                 {att.kind === "audio" ? "♪" : "▶"}
                               </Text>
                               <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/45 mt-1">
-                                {att.kind === "audio" ? "Audio" : "Video"}
+                                {att.kind === "audio" ? t("composer.mediaKind.audio") : t("composer.mediaKind.video")}
                               </Text>
                             </View>
                           )}
@@ -1330,7 +1356,7 @@ export default function Compose() {
                           {att.kind !== "audio" && !att.alt?.trim() ? (
                             <View className="absolute bottom-1 left-1 bg-black/55 px-1.5 py-0.5">
                               <Text className="font-ui text-[9px] tracking-wider text-white">
-                                ALT?
+                                {t("composer.altMissing")}
                               </Text>
                             </View>
                           ) : null}
@@ -1351,8 +1377,8 @@ export default function Compose() {
                               <ActivityIndicator color="#fff" />
                               <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-white mt-1">
                                 {compressProgress[att.pickId] != null
-                                  ? `Compressing ${compressProgress[att.pickId]}%`
-                                  : "Compressing…"}
+                                  ? t("composer.compressingPercent", { percent: compressProgress[att.pickId] })
+                                  : t("composer.compressing")}
                               </Text>
                             </View>
                           ) : null}
@@ -1362,6 +1388,8 @@ export default function Compose() {
                           onPress={() => removeAttachment(i)}
                           hitSlop={8}
                           className="absolute top-2 right-2 w-6 h-6 bg-black/60 items-center justify-center"
+                          accessibilityRole="button"
+                          accessibilityLabel={t("composer.a11y.removeAttachment")}
                         >
                           <Text className="text-white text-xs leading-none">✕</Text>
                         </Pressable>
@@ -1373,12 +1401,14 @@ export default function Compose() {
                         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                         style={{ aspectRatio: 1 }}
                         className="bg-field border border-base-300 items-center justify-center"
+                        accessibilityRole="button"
+                        accessibilityLabel={t("composer.addMediaShort")}
                       >
                         <Text className="text-3xl text-base-content/40 leading-none">
                           +
                         </Text>
                         <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55 mt-1">
-                          Add
+                          {t("common.add")}
                         </Text>
                       </Pressable>
                     </View>
@@ -1393,13 +1423,19 @@ export default function Compose() {
             {(type === "Article" || type === "Event") && featuredImage ? (
               <View className="px-4 pt-3">
                 <View className="bg-field">
-                  <Pressable onPress={() => setEditingFeatured(true)} accessibilityLabel="Set the header image's focus point">
+                  <Pressable
+                    onPress={() => setEditingFeatured(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("composer.a11y.setHeaderFocus")}
+                  >
                     <HeaderImage uri={featuredImage.uri} info={{ focus: featuredImage.focus }} />
                   </Pressable>
                   <Pressable
                     onPress={() => setFeaturedImage(null)}
                     hitSlop={6}
                     className="absolute top-1.5 right-1.5 bg-black/65 rounded-full p-1"
+                    accessibilityRole="button"
+                    accessibilityLabel={t("composer.removeFeaturedImage")}
                   >
                     <X size={14} color="white" strokeWidth={2.5} />
                   </Pressable>
@@ -1438,7 +1474,7 @@ export default function Compose() {
                 can't wrap at all), matching web's flex-wrap toolbar exactly
                 rather than a hand-split fixed two-row approximation. */}
             <View ref={toolbarBlockRef} className="mt-3 border-b border-base-300 flex-row flex-wrap items-center">
-              {TOOLBAR_ACTIONS.map(({ key, Icon, onPress, isActive, isDisabled }) => {
+              {TOOLBAR_ACTIONS.map(({ key, Icon, labelKey, onPress, isActive, isDisabled }) => {
                 const active = isActive(editorState);
                 const disabled = isDisabled(editorState);
                 return (
@@ -1449,6 +1485,9 @@ export default function Compose() {
                     hitSlop={4}
                     className="px-2.5 py-2"
                     style={{ opacity: disabled ? 0.3 : 1 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(labelKey)}
+                    accessibilityState={{ selected: !!active, disabled: !!disabled }}
                   >
                     <Icon size={ICON_SIZE} color={active ? "#5588b1" : solidInk(0.6)} strokeWidth={2} />
                   </Pressable>
@@ -1463,11 +1502,20 @@ export default function Compose() {
                 onPress={() => { setLinkPromptValue(editorState.activeLink || ""); setLinkPromptOpen(true); }}
                 hitSlop={4}
                 className="px-2.5 py-2"
+                accessibilityRole="button"
+                accessibilityLabel={t("editor.link")}
+                accessibilityState={{ selected: !!editorState.isLinkActive }}
               >
                 <Link2 size={ICON_SIZE} color={editorState.isLinkActive ? "#5588b1" : solidInk(0.6)} strokeWidth={2} />
               </Pressable>
               {editorState.isLinkActive ? (
-                <Pressable onPress={() => editor.setLink("")} hitSlop={4} className="px-2.5 py-2">
+                <Pressable
+                  onPress={() => editor.setLink("")}
+                  hitSlop={4}
+                  className="px-2.5 py-2"
+                  accessibilityRole="button"
+                  accessibilityLabel={t("editor.unlink")}
+                >
                   <Link2Off size={ICON_SIZE} color={solidInk(0.6)} strokeWidth={2} />
                 </Pressable>
               ) : null}
@@ -1488,12 +1536,13 @@ export default function Compose() {
               >
                 <Pressable onPress={() => {}} className="w-full bg-base-100 p-4">
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/55 mb-3">
-                    Enter URL
+                    {t("editor.enterUrl")}
                   </Text>
                   <TextInput
                     value={linkPromptValue}
                     onChangeText={setLinkPromptValue}
-                    placeholder="https://"
+                    placeholder={t("editor.urlPlaceholder")}
+                    accessibilityLabel={t("editor.enterUrl")}
                     placeholderTextColor={ink(0.35)}
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -1502,17 +1551,18 @@ export default function Compose() {
                     className="border-b border-base-300 px-0 py-2.5 font-ui text-base text-base-content mb-4"
                   />
                   <View className="flex-row justify-end gap-4">
-                    <Pressable onPress={() => setLinkPromptOpen(false)} className="px-3 py-2">
+                    <Pressable onPress={() => setLinkPromptOpen(false)} className="px-3 py-2" accessibilityRole="button">
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/60">
-                        Cancel
+                        {t("common.cancel")}
                       </Text>
                     </Pressable>
                     <Pressable
                       onPress={() => { editor.setLink(linkPromptValue.trim()); setLinkPromptOpen(false); }}
                       className="px-3 py-2"
+                      accessibilityRole="button"
                     >
                       <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary">
-                        Set
+                        {t("editor.setLink")}
                       </Text>
                     </Pressable>
                   </View>
@@ -1595,7 +1645,14 @@ export default function Compose() {
                 />
               </View>
               {type === "Article" || type === "Event" ? (
-                <Pressable onPress={pickFeaturedImage} hitSlop={8} className="p-2">
+                <Pressable
+                  onPress={pickFeaturedImage}
+                  hitSlop={8}
+                  className="p-2"
+                  accessibilityRole="button"
+                  accessibilityLabel={t("composer.addFeaturedImage")}
+                  accessibilityState={{ selected: !!featuredImage }}
+                >
                   <ImageIcon
                     size={20}
                     color={featuredImage ? "#5588b1" : solidInk(0.6)}
@@ -1645,7 +1702,9 @@ export default function Compose() {
         >
           <Pressable onPress={() => {}} className="w-full max-w-sm bg-base-100">
             <View className="px-5 py-3 bg-secondary">
-              <Text className="font-ui text-lg text-secondary-content">Add media</Text>
+              <Text className="font-ui text-lg text-secondary-content" accessibilityRole="header">
+                {t("composer.addMediaShort")}
+              </Text>
             </View>
             <Pressable
               onPress={() => {
@@ -1654,8 +1713,9 @@ export default function Compose() {
               }}
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               className="px-5 py-4 border-b border-base-200"
+              accessibilityRole="button"
             >
-              <Text className="font-ui text-base text-base-content">Photo or Video</Text>
+              <Text className="font-ui text-base text-base-content">{t("composer.addPhotoOrVideo")}</Text>
             </Pressable>
             <Pressable
               onPress={() => {
@@ -1664,15 +1724,17 @@ export default function Compose() {
               }}
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               className="px-5 py-4 border-b border-base-200"
+              accessibilityRole="button"
             >
-              <Text className="font-ui text-base text-base-content">Audio</Text>
+              <Text className="font-ui text-base text-base-content">{t("composer.addAudio")}</Text>
             </Pressable>
             <Pressable
               onPress={() => setMediaSheetOpen(false)}
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               className="px-5 py-4"
+              accessibilityRole="button"
             >
-              <Text className="font-ui text-base text-base-content/55">Cancel</Text>
+              <Text className="font-ui text-base text-base-content/55">{t("common.cancel")}</Text>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -1720,22 +1782,24 @@ export default function Compose() {
                   )}
                   <View className="p-5">
                     <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55 mb-1.5">
-                      Title
+                      {t("composer.fieldTitle")}
                     </Text>
                     <TextInput
                       value={attachments[editingIndex].title}
                       onChangeText={(v) => updateAttachment(editingIndex, { title: v })}
-                      placeholder="Optional title"
+                      placeholder={t("composer.titleOptional")}
+                      accessibilityLabel={t("composer.attachmentTitleLabel")}
                       placeholderTextColor={ink(0.35)}
                       className="bg-field border border-base-300 px-3 py-2.5 font-ui text-base text-base-content mb-4"
                     />
                     <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55 mb-1.5">
-                      Alt text
+                      {t("composer.altText")}
                     </Text>
                     <TextInput
                       value={attachments[editingIndex].alt}
                       onChangeText={(v) => updateAttachment(editingIndex, { alt: v })}
-                      placeholder="Describe this for screen readers"
+                      placeholder={t("composer.altPlaceholder")}
+                      accessibilityLabel={t("composer.attachmentAltLabel")}
                       placeholderTextColor={ink(0.35)}
                       multiline
                       style={{ minHeight: 64 }}
@@ -1750,18 +1814,20 @@ export default function Compose() {
                         }}
                         hitSlop={6}
                         className="px-2 py-2"
+                        accessibilityRole="button"
                       >
                         <Text className="font-ui uppercase tracking-[0.14em] text-xs text-error">
-                          Delete
+                          {t("common.delete")}
                         </Text>
                       </Pressable>
                       <Pressable
                         onPress={() => setEditingIndex(null)}
                         android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                         className="px-6 py-2.5 bg-primary"
+                        accessibilityRole="button"
                       >
                         <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-                          Done
+                          {t("common.done")}
                         </Text>
                       </Pressable>
                     </View>
@@ -1797,8 +1863,9 @@ export default function Compose() {
                 onPress={() => setEditingFeatured(false)}
                 android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                 className="px-6 py-2.5 bg-primary"
+                accessibilityRole="button"
               >
-                <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">Done</Text>
+                <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">{t("common.done")}</Text>
               </Pressable>
             </View>
           </Pressable>

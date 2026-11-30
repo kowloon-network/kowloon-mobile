@@ -21,6 +21,8 @@ export function SegmentedControl({ options, value, onChange }) {
             onPress={() => onChange(opt.value)}
             className="flex-1"
             android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
           >
             <View
               className="py-3 items-center"

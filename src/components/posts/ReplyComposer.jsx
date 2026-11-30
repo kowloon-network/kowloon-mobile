@@ -11,6 +11,7 @@ import { inheritedContentWarning, contentWarningLabel } from "@kowloon/client";
 import { Avatar } from "./Avatar.jsx";
 import { ContentWarningButton, ContentWarningSheet } from "./ContentWarning.jsx";
 import { useInk } from "../../lib/useInk.js";
+import { useTranslation } from "react-i18next";
 
 export function ReplyComposer({
   postId,
@@ -20,11 +21,12 @@ export function ReplyComposer({
   canReply,
   onSubmitted,
   autoFocus = false,
-  placeholder = "Write a reply…",
+  placeholder,
   // The post or reply being answered: a reply starts with its content
   // warning, which the author can change or clear.
   parent = null,
 }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -56,7 +58,7 @@ export function ReplyComposer({
   if (canReply === "@none") {
     return (
       <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/45 py-4">
-        Replies are closed for this post.
+        {t("composer.repliesClosed")}
       </Text>
     );
   }
@@ -91,7 +93,7 @@ export function ReplyComposer({
         inReplyTo,
       });
     } catch (e) {
-      setError(e?.message || "Couldn't post reply.");
+      setError(e?.message || t("composer.replyFailedMessage"));
     } finally {
       setSubmitting(false);
     }
@@ -108,7 +110,8 @@ export function ReplyComposer({
           value={text}
           onChangeText={setText}
           multiline
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("composer.replyPlaceholder")}
+          accessibilityLabel={placeholder ?? t("composer.replyPlaceholder")}
           placeholderTextColor={ink(0.35)}
           className="  bg-field px-3 py-2.5 font-ui text-[15px] text-base-content min-h-20"
         />
@@ -117,7 +120,7 @@ export function ReplyComposer({
             <ContentWarningButton value={cw} onPress={() => setCwOpen(true)} size={18} />
             {cw ? (
               <Text className="font-ui text-xs text-base-content/55 shrink" numberOfLines={1}>
-                {contentWarningLabel({ contentWarning: cw })}
+                {contentWarningLabel({ contentWarning: cw }, t)}
               </Text>
             ) : null}
           </View>
@@ -129,13 +132,15 @@ export function ReplyComposer({
           <Pressable
             onPress={submit}
             disabled={!text.trim() || submitting}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !text.trim() || submitting, busy: submitting }}
             android_ripple={{ color: "rgba(0,0,0,0.08)" }}
             className={`px-4 py-2 bg-primary ${
               !text.trim() || submitting ? "opacity-40" : ""
             }`}
           >
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              {submitting ? "Replying…" : "Reply"}
+              {submitting ? t("composer.replying") : t("post.reply")}
             </Text>
           </Pressable>
         </View>

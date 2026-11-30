@@ -9,8 +9,10 @@ import { POST_TYPE_NAMES, POST_TYPES } from "../../lib/postTypes.js";
 import { PostTypeIcon } from "./PostTypeIcon.jsx";
 import { useInk } from "../../lib/useInk.js";
 import { usePostColor } from "../../lib/usePostColor.js";
+import { useTranslation } from "react-i18next";
 
 export function PostTypeSelector({ value, onChange }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const postColor = usePostColor();
   return (
@@ -24,6 +26,8 @@ export function PostTypeSelector({ value, onChange }) {
             onPress={() => onChange(type)}
             android_ripple={{ color: "rgba(0,0,0,0.05)" }}
             className="flex-1 items-center pt-2.5 pb-2"
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
             style={
               active
                 ? { borderBottomWidth: 3, borderBottomColor: color, marginBottom: -2 }
@@ -40,7 +44,7 @@ export function PostTypeSelector({ value, onChange }) {
                 active ? "text-base-content font-bold" : "text-base-content/40"
               }`}
             >
-              {POST_TYPES[type]?.label || type}
+              {t(`postTypes.${type}`, { defaultValue: POST_TYPES[type]?.label || type })}
             </Text>
           </Pressable>
         );

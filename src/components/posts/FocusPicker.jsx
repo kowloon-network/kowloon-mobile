@@ -11,15 +11,17 @@ import { useRef, useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { cropPositionPercent } from "@kowloon/client";
 import { SmartImage as Image } from "../ui/SmartImage.jsx";
+import { useTranslation } from "react-i18next";
 
 const MAX_HEIGHT = 260;
 const MARK = 28;
 const PREVIEWS = [
-  { label: "Tall", ratio: 4 / 5 },
-  { label: "Wide", ratio: 2 },
+  { labelKey: "composer.focusTall", ratio: 4 / 5 },
+  { labelKey: "composer.focusWide", ratio: 2 },
 ];
 
 export function FocusPicker({ uri, focus, onChange }) {
+  const { t } = useTranslation();
   const [boxWidth, setBoxWidth] = useState(0);
   const [ratio, setRatio] = useState(null); // the photo's width / height
 
@@ -52,7 +54,12 @@ export function FocusPicker({ uri, focus, onChange }) {
           ref={boxRef}
           onPress={onPress}
           accessibilityRole="adjustable"
-          accessibilityLabel="Photo focus point. Tap the subject to keep it in frame when the photo is cropped."
+          accessibilityLabel={t("composer.a11y.focusPointTap")}
+          accessibilityValue={{
+            text: focus
+              ? t("composer.a11y.focusPosition", { x: Math.round(f.x * 100), y: Math.round(f.y * 100) })
+              : t("composer.focusAutomatic"),
+          }}
           style={{ width: w || "100%", height: h || 160 }}
         >
           <Image
@@ -93,7 +100,7 @@ export function FocusPicker({ uri, focus, onChange }) {
 
       <View className="flex-row items-end mt-3" style={{ gap: 10 }}>
         {PREVIEWS.map((p) => (
-          <View key={p.label}>
+          <View key={p.labelKey}>
             <View style={{ height: 64, aspectRatio: p.ratio }} className="bg-base-200 overflow-hidden">
               {ratio ? (
                 <Image
@@ -105,26 +112,26 @@ export function FocusPicker({ uri, focus, onChange }) {
               ) : null}
             </View>
             <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55 mt-1">
-              {p.label}
+              {t(p.labelKey)}
             </Text>
           </View>
         ))}
         <View className="flex-1 items-end">
           {focus ? (
-            <Pressable onPress={() => onChange(null)} hitSlop={6} className="py-1">
-              <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary">Automatic</Text>
+            <Pressable onPress={() => onChange(null)} hitSlop={6} className="py-1" accessibilityRole="button">
+              <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary">{t("composer.focusAutomatic")}</Text>
             </Pressable>
           ) : (
             <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/45 py-1">
-              Automatic
+              {t("composer.focusAutomatic")}
             </Text>
           )}
         </View>
       </View>
       <Text className="font-ui text-xs text-base-content/60 mt-2">
         {focus
-          ? "Crops will keep this spot in frame."
-          : "Tap the subject to keep it in frame when the photo is cropped. Otherwise Kowloon picks it out."}
+          ? t("composer.focusKept")
+          : t("composer.focusHintTap")}
       </Text>
     </View>
   );

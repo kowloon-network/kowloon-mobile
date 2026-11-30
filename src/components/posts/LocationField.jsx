@@ -29,6 +29,7 @@ import { MapPin } from "lucide-react-native";
 import { placeLabel, reverseLookup, searchPlaces } from "../../lib/geocode.js";
 import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 import { useInk, useSolidInk } from "../../lib/useInk.js";
+import { useTranslation } from "react-i18next";
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -37,6 +38,7 @@ const SEARCH_DEBOUNCE_MS = 400;
 // like the composer's audience bar where a full-width chip doesn't fit.
 // Everything past the trigger (the sheet, search, GPS) is unchanged.
 export function LocationField({ value, onChange, iconOnly = false }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const solidInk = useSolidInk();
   const [open, setOpen] = useState(false);
@@ -76,7 +78,7 @@ export function LocationField({ value, onChange, iconOnly = false }) {
         const data = await searchPlaces(query.trim());
         setResults(data);
       } catch (e) {
-        setError(e?.message || "Search failed.");
+        setError(e?.message || t("composer.searchFailed"));
         setResults([]);
       } finally {
         setSearching(false);
@@ -91,12 +93,12 @@ export function LocationField({ value, onChange, iconOnly = false }) {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        setError("Location permission denied.");
+        setError(t("composer.locationPermissionDenied"));
         return;
       }
       const pos = await Location.getCurrentPositionAsync({});
       const { latitude, longitude } = pos.coords;
-      let name = "Current location";
+      let name = t("composer.currentLocation");
       try {
         const r = await reverseLookup({ lat: latitude, lon: longitude });
         name = placeLabel(r) || name;
@@ -106,7 +108,7 @@ export function LocationField({ value, onChange, iconOnly = false }) {
       onChange({ name, lat: latitude, lon: longitude });
       setOpen(false);
     } catch (e) {
-      setError(e?.message || "Couldn't get your current location.");
+      setError(e?.message || t("composer.couldNotLocate"));
     } finally {
       setLocating(false);
     }
@@ -129,7 +131,17 @@ export function LocationField({ value, onChange, iconOnly = false }) {
   return (
     <>
       {iconOnly ? (
-        <Pressable onPress={() => setOpen(true)} hitSlop={8} className="p-2">
+        <Pressable
+          onPress={() => setOpen(true)}
+          hitSlop={8}
+          className="p-2"
+          accessibilityRole="button"
+          accessibilityLabel={
+            value
+              ? t("composer.a11y.locationSet", { name: value.name })
+              : t("composer.addLocation")
+          }
+        >
           <MapPin
             size={20}
             color={value ? "#5588b1" : solidInk(0.6)}
@@ -142,6 +154,12 @@ export function LocationField({ value, onChange, iconOnly = false }) {
           onPress={() => setOpen(true)}
           android_ripple={{ color: "rgba(0,0,0,0.05)" }}
           className="flex-row items-center   bg-base-100 px-3 py-2"
+          accessibilityRole="button"
+          accessibilityLabel={
+            value
+              ? t("composer.a11y.locationSet", { name: value.name })
+              : t("composer.addLocation")
+          }
         >
           <Text className="font-ui text-sm mr-2 text-base-content/70">📍</Text>
           {value ? (
@@ -156,13 +174,15 @@ export function LocationField({ value, onChange, iconOnly = false }) {
                 onPress={clearLocation}
                 hitSlop={8}
                 className="ml-2 px-1"
+                accessibilityRole="button"
+                accessibilityLabel={t("composer.a11y.clearLocation")}
               >
                 <Text className="font-ui text-base-content/45 text-sm">×</Text>
               </Pressable>
             </>
           ) : (
             <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/55 flex-1">
-              Add location
+              {t("composer.addLocation")}
             </Text>
           )}
         </Pressable>
@@ -190,7 +210,7 @@ export function LocationField({ value, onChange, iconOnly = false }) {
           >
             <View className=" ">
               <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 px-5 pt-4 pb-2">
-                Location
+                {t("composer.locationHeading")}
               </Text>
 
               <Pressable
@@ -198,6 +218,8 @@ export function LocationField({ value, onChange, iconOnly = false }) {
                 disabled={locating}
                 android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                 className="flex-row items-center px-5 py-3  "
+                accessibilityRole="button"
+                accessibilityState={{ disabled: locating, busy: locating }}
               >
                 {locating ? (
                   <ActivityIndicator />
@@ -205,7 +227,7 @@ export function LocationField({ value, onChange, iconOnly = false }) {
                   <Text className="font-ui text-lg mr-3">📍</Text>
                 )}
                 <Text className="font-ui text-base text-base-content flex-1 ml-1">
-                  Use current location
+                  {t("composer.useCurrentLocation")}
                 </Text>
               </Pressable>
 
@@ -213,7 +235,8 @@ export function LocationField({ value, onChange, iconOnly = false }) {
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
-                  placeholder="Search for a place"
+                  placeholder={t("composer.searchPlace")}
+                  accessibilityLabel={t("composer.searchPlace")}
                   placeholderTextColor={ink(0.35)}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -238,17 +261,18 @@ export function LocationField({ value, onChange, iconOnly = false }) {
                   </View>
                 ) : results.length === 0 && query.trim().length >= 2 ? (
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/40 px-5 py-3">
-                    No matches
+                    {t("composer.noMatches")}
                   </Text>
                 ) : (
                   results.map((r, i) => {
-                    const label = placeLabel(r) || r.display_name || "Unknown";
+                    const label = placeLabel(r) || r.display_name || t("composer.unknownPlace");
                     return (
                       <Pressable
                         key={`${r.place_id || r.osm_id || i}`}
                         onPress={() => selectResult(r)}
                         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                         className="px-5 py-3  "
+                        accessibilityRole="button"
                       >
                         <Text
                           className="font-ui text-base text-base-content"

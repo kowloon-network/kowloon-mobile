@@ -14,6 +14,7 @@ import { selectActiveAccount } from "../../state/accountsSlice.js";
 import { orderUserCircles } from "../../lib/orderCircles.js";
 import { useJoinedGroups } from "../../lib/useJoinedGroups.js";
 import { Sheet } from "../ui/Sheet.jsx";
+import { useTranslation } from "react-i18next";
 
 // `allowPrivate` opts in to a self-only ("Only Me") tier, addressed to the
 // user's own ID. Off by default — bookmarks enable it; the post composer does not.
@@ -27,10 +28,11 @@ export function AudienceSelector({
   onChange,
   allowPrivate = false,
   constrainTo = null,
-  label = "To",
-  title = "Post audience",
+  label,
+  title,
   compact = false,
 }) {
+  const { t } = useTranslation();
   const account = useSelector(selectActiveAccount);
   const client = useActiveClient();
   const [open, setOpen] = useState(false);
@@ -65,25 +67,27 @@ export function AudienceSelector({
     () => [
       {
         value: "@public",
-        label: "Public",
-        summary: "Anyone, anywhere on the network.",
+        label: t("visibility.public.label"),
+        summary: t("visibility.public.summary"),
       },
       {
         value: serverTo,
-        label: "Community",
-        summary: `Members of ${account?.serverName || account?.server || "this server"}.`,
+        label: t("visibility.community.label"),
+        summary: t("visibility.community.summary", {
+          server: account?.serverName || account?.server || t("visibility.thisServer"),
+        }),
       },
       ...(allowPrivate && account?.id
         ? [
             {
               value: account.id,
-              label: "Only Me",
-              summary: "Only you can see this.",
+              label: t("visibility.onlyMe.label"),
+              summary: t("visibility.onlyMe.summary"),
             },
           ]
         : []),
     ],
-    [serverTo, account?.serverName, account?.server, allowPrivate, account?.id]
+    [serverTo, account?.serverName, account?.server, allowPrivate, account?.id, t]
   );
 
   // Load the user's circles once we have a client.
@@ -109,7 +113,9 @@ export function AudienceSelector({
     audienceOptions.find((a) => a.value === value)?.label ||
     circles.find((c) => c.id === value)?.name ||
     groups.find((g) => g.id === value)?.name ||
-    "Public";
+    t("visibility.public.label");
+  const triggerLabel = label ?? t("visibility.to");
+  const sheetTitle = title ?? t("visibility.postAudience");
 
   function select(v) {
     onChange(v);
@@ -125,9 +131,11 @@ export function AudienceSelector({
         }}
         className={`flex-row items-center ${compact ? "px-1 py-0" : "px-3 py-2.5"}`}
         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+        accessibilityRole="button"
+        accessibilityLabel={t("visibility.a11y.audience", { label: triggerLabel, value: currentLabel })}
       >
         <Text className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content/50 mr-2">
-          {label}
+          {triggerLabel}
         </Text>
         <Text
           className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content flex-1"
@@ -138,7 +146,7 @@ export function AudienceSelector({
         <Text className="font-ui text-base-content/50 ml-1">▾</Text>
       </Pressable>
 
-      <Sheet visible={open} onClose={() => setOpen(false)} title={title}>
+      <Sheet visible={open} onClose={() => setOpen(false)} title={sheetTitle}>
         <ScrollView className="max-h-96">
           {audienceOptions.map((opt) => (
             <Row
@@ -154,7 +162,7 @@ export function AudienceSelector({
           {circles.length > 0 ? (
             <View className="mt-1 pt-1">
               <Text className="font-ui uppercase tracking-[0.18em] text-[10px] text-base-content/40 px-5 py-2">
-                Your circles
+                {t("visibility.yourCircles")}
               </Text>
               {circles.map((c) => (
                 <Row
@@ -172,7 +180,7 @@ export function AudienceSelector({
           {groups.length > 0 ? (
             <View className="mt-1 pt-1">
               <Text className="font-ui uppercase tracking-[0.18em] text-[10px] text-base-content/40 px-5 py-2">
-                Your groups
+                {t("visibility.yourGroups")}
               </Text>
               {groups.map((g) => (
                 <Row
@@ -197,6 +205,8 @@ function Row({ label, summary, selected, onPress, disabled = false }) {
       onPress={disabled ? undefined : onPress}
       disabled={disabled}
       android_ripple={disabled ? undefined : { color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected, disabled }}
       className={`px-5 py-3 ${selected && !disabled ? "bg-secondary" : ""} ${
         disabled ? "opacity-35" : ""
       }`}

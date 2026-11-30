@@ -12,6 +12,7 @@ import { Bookmark as BookmarkIcon, ChevronRight, Link2, X } from "lucide-react-n
 import { BookmarkComposer } from "../src/components/bookmarks/BookmarkComposer.jsx";
 import { useActiveClient } from "../src/lib/useActiveClient.js";
 import { useInk } from "../src/lib/useInk.js";
+import { useTranslation } from "react-i18next";
 
 function hostOf(url) {
   try {
@@ -28,6 +29,7 @@ function Choice({ icon, title, subtitle, onPress }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row items-center bg-field px-4 py-4 mb-3"
+      accessibilityRole="button"
     >
       <View className="bg-secondary items-center justify-center" style={{ width: 44, height: 44 }}>
         {icon}
@@ -51,6 +53,7 @@ export default function ShareChooser() {
   const direct = params.mode === "bookmark";
   const [bookmarking, setBookmarking] = useState(direct);
   const ink = useInk();
+  const { t } = useTranslation();
 
   function dismiss() {
     if (router.canGoBack()) router.back();
@@ -64,8 +67,15 @@ export default function ShareChooser() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["top", "left", "right"]}>
       {/* Header */}
       <View className="flex-row items-center justify-between px-5 pt-3 pb-4">
-        <Text className="font-ui text-lg text-base-content">Share to Kowloon</Text>
-        <Pressable onPress={dismiss} hitSlop={12}>
+        <Text className="font-ui text-lg text-base-content" accessibilityRole="header">
+          {t("composer.shareTitle")}
+        </Text>
+        <Pressable
+          onPress={dismiss}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
+        >
           <X size={22} color={ink(0.6)} strokeWidth={2} />
         </Pressable>
       </View>
@@ -74,10 +84,10 @@ export default function ShareChooser() {
         {/* Shared link preview */}
         <View className="bg-field px-4 py-3 mb-6">
           <Text className="font-ui text-[10px] uppercase tracking-[0.16em] text-base-content/45 mb-1">
-            Shared link
+            {t("composer.sharedLink")}
           </Text>
           <Text className="font-ui text-sm text-base-content" numberOfLines={2}>
-            {shared || "No link found."}
+            {shared || t("composer.noLinkFound")}
           </Text>
           {shared ? (
             <Text className="font-ui text-xs text-base-content/45 mt-1">{hostOf(shared)}</Text>
@@ -88,21 +98,21 @@ export default function ShareChooser() {
           <>
             <Choice
               icon={<Link2 size={20} color="#FAF4E8" strokeWidth={1.75} />}
-              title="Create a Link post"
-              subtitle="Share it to your feed with a preview."
+              title={t("composer.shareAsLink")}
+              subtitle={t("composer.shareAsLinkHint")}
               onPress={toLink}
             />
             <Choice
               icon={<BookmarkIcon size={20} color="#FAF4E8" strokeWidth={1.75} />}
-              title="Save as a bookmark"
-              subtitle="Keep it privately in your bookmarks."
+              title={t("composer.shareAsBookmark")}
+              subtitle={t("composer.shareAsBookmarkHint")}
               onPress={() => setBookmarking(true)}
             />
           </>
         ) : (
-          <Pressable onPress={dismiss} className="self-center py-3">
+          <Pressable onPress={dismiss} className="self-center py-3" accessibilityRole="button">
             <Text className="font-ui uppercase tracking-widest text-xs text-base-content/50">
-              Close
+              {t("common.close")}
             </Text>
           </Pressable>
         )}

@@ -8,6 +8,8 @@ export function Checkbox({ checked, onToggle, label, disabled = false }) {
       onPress={disabled ? undefined : onToggle}
       className={`flex-row items-start py-2 ${disabled ? "opacity-50" : ""}`}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: !!checked, disabled }}
     >
       <View
         className={`w-6 h-6 mr-3 mt-[2px]   items-center justify-center ${

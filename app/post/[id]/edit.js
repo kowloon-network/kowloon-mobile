@@ -44,6 +44,7 @@ import { useInk } from "../../../src/lib/useInk.js";
 import { contentWarningLabel } from "@kowloon/client";
 import { ContentWarningSheet } from "../../../src/components/posts/ContentWarning.jsx";
 import { FocusPicker } from "../../../src/components/posts/FocusPicker.jsx";
+import { useTranslation } from "react-i18next";
 
 const TOOLBAR_HEIGHT = 44;
 const EDITOR_HEIGHT = 320;
@@ -136,6 +137,7 @@ export default function EditPost() {
   const { keyboardInset } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const ink = useInk();
+  const { t } = useTranslation();
 
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -235,11 +237,11 @@ export default function EditPost() {
         });
       }
     } catch (e) {
-      setLoadError(e?.message || "Couldn't load this post.");
+      setLoadError(e?.message || t("composer.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -270,7 +272,7 @@ export default function EditPost() {
         mimeType: asset.mimeType || "image/jpeg",
       });
     } catch (e) {
-      setError(e?.message || "Couldn't open the photo library.");
+      setError(e?.message || t("composer.couldNotOpenPhotos"));
     }
   }
 
@@ -300,7 +302,7 @@ export default function EditPost() {
       });
       setAttachments((prev) => [...prev, ...next]);
     } catch (e) {
-      setError(e?.message || "Couldn't open the photo library.");
+      setError(e?.message || t("composer.couldNotOpenPhotos"));
     }
   }
 
@@ -321,7 +323,7 @@ export default function EditPost() {
       }));
       setAttachments((prev) => [...prev, ...next]);
     } catch (e) {
-      setError(e?.message || "Couldn't open audio picker.");
+      setError(e?.message || t("composer.couldNotOpenAudio"));
     }
   }
 
@@ -343,7 +345,7 @@ export default function EditPost() {
     // Only a Note truly requires body text; other types can be a title, an
     // attachment set, a featured image, or just an audience change.
     if (type === "Note" && !trimmedContent) {
-      setError("There's nothing to save.");
+      setError(t("composer.nothingToSave"));
       return;
     }
     setSubmitting(true);
@@ -416,14 +418,14 @@ export default function EditPost() {
       await client.activities.updatePost({ postId: String(id), updates });
       router.back();
     } catch (e) {
-      setError(e?.message || "Couldn't save changes.");
+      setError(e?.message || t("composer.saveFailed"));
       setSubmitting(false);
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title={`Edit ${type}`} />
+      <AppHeader back title={t("composer.editTitle", { type: t(`postTypes.${type}`, { defaultValue: type }) })} />
 
       {loading ? (
         <View className="py-20 items-center">
@@ -434,14 +436,14 @@ export default function EditPost() {
           <Text className="font-ui text-base text-error text-center mb-4">
             {loadError}
           </Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : !isOwner ? (
         <View className="py-20 items-center px-6">
           <Text className="font-ui text-base text-base-content/70 text-center mb-4">
-            You can only edit your own posts.
+            {t("composer.editNotOwner")}
           </Text>
-          <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
       ) : post ? (
         <>
@@ -451,18 +453,19 @@ export default function EditPost() {
           <View className="px-5 pt-4">
             {hasTitleField ? (
               <View className="mb-4">
-                <FieldLabel>Title</FieldLabel>
+                <FieldLabel>{t("composer.fieldTitle")}</FieldLabel>
                 <TextInput
                   value={title}
                   onChangeText={setTitle}
-                  placeholder={`${type} title`}
+                  placeholder={t("composer.typeTitle", { type: t(`postTypes.${type}`, { defaultValue: type }) })}
+                  accessibilityLabel={t("composer.titleLabel")}
                   placeholderTextColor={ink(0.35)}
                   className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
                 />
               </View>
             ) : null}
 
-            <FieldLabel>{type === "Note" ? "Body" : "Content"}</FieldLabel>
+            <FieldLabel>{type === "Note" ? t("composer.body") : t("composer.content")}</FieldLabel>
             {/* Rich editor — same tentap editor as the composer. Mounts with the
                 loaded body as initialContent. */}
             {initialBodyHtml !== null ? (
@@ -489,7 +492,7 @@ export default function EditPost() {
               <>
                 <View className="mb-3">
                   <DateTimeField
-                    label="Starts"
+                    label={t("composer.starts")}
                     dateValue={startDate}
                     timeValue={startTime}
                     onDateChange={setStartDate}
@@ -498,7 +501,7 @@ export default function EditPost() {
                 </View>
                 <View className="mb-5">
                   <DateTimeField
-                    label="Ends (optional)"
+                    label={t("composer.endsOptional")}
                     dateValue={endDate}
                     timeValue={endTime}
                     onDateChange={setEndDate}
@@ -510,7 +513,7 @@ export default function EditPost() {
 
             {hasFeatured ? (
               <View className="mb-5">
-                <FieldLabel>Featured Image</FieldLabel>
+                <FieldLabel>{t("composer.featuredImageHeading")}</FieldLabel>
                 {featuredImage ? (
                   <View>
                     <Image
@@ -521,30 +524,33 @@ export default function EditPost() {
                     <View className="flex-row mt-2" style={{ gap: 8 }}>
                       <Pressable
                         onPress={pickFeaturedImage}
+                        accessibilityRole="button"
                         className="px-4 py-2.5 bg-base-200"
                         android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                       >
                         <Text className="font-ui text-sm text-base-content">
-                          Replace
+                          {t("composer.replaceImage")}
                         </Text>
                       </Pressable>
                       <Pressable
                         onPress={() => setFeaturedImage(null)}
+                        accessibilityRole="button"
                         className="px-4 py-2.5 bg-base-200"
                         android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                       >
-                        <Text className="font-ui text-sm text-error">Remove</Text>
+                        <Text className="font-ui text-sm text-error">{t("common.remove")}</Text>
                       </Pressable>
                     </View>
                   </View>
                 ) : (
                   <Pressable
                     onPress={pickFeaturedImage}
+                    accessibilityRole="button"
                     className="px-4 py-3 bg-base-200 items-center"
                     android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                   >
                     <Text className="font-ui text-sm text-base-content">
-                      Add Featured Image
+                      {t("composer.addFeaturedImageButton")}
                     </Text>
                   </Pressable>
                 )}
@@ -553,7 +559,7 @@ export default function EditPost() {
 
             {isMedia ? (
               <View className="mb-5">
-                <FieldLabel>Attachments</FieldLabel>
+                <FieldLabel>{t("composer.attachments")}</FieldLabel>
                 {attachments.length > 0 ? (
                   <View className="mb-2" style={{ gap: 8 }}>
                     {attachments.map((a, i) => (
@@ -564,7 +570,8 @@ export default function EditPost() {
                         {a.kind === "image" ? (
                           <Pressable
                             onPress={() => setFocusIndex(i)}
-                            accessibilityLabel="Set this photo's focus point"
+                            accessibilityRole="button"
+                            accessibilityLabel={t("composer.a11y.setPhotoFocus")}
                           >
                             <Image
                               source={{ uri: a.url || a.uri }}
@@ -575,18 +582,18 @@ export default function EditPost() {
                         ) : (
                           <View className="w-14 h-14 bg-base-300 items-center justify-center">
                             <Text className="font-ui text-[10px] uppercase tracking-wide text-base-content/60">
-                              {a.kind}
+                              {t(`composer.mediaKind.${a.kind}`, { defaultValue: a.kind })}
                             </Text>
                           </View>
                         )}
                         <View className="flex-1 mx-3">
                           <Text numberOfLines={1} className="font-ui text-sm text-base-content">
-                            {a.name || a.kind}
+                            {a.name || t(`composer.mediaKind.${a.kind}`, { defaultValue: a.kind })}
                           </Text>
                           {a.kind === "image" ? (
-                            <Pressable onPress={() => setFocusIndex(i)} hitSlop={6}>
+                            <Pressable onPress={() => setFocusIndex(i)} hitSlop={6} accessibilityRole="button">
                               <Text className="font-ui text-xs text-primary mt-0.5">
-                                Adjust focus point
+                                {t("composer.adjustFocus")}
                               </Text>
                             </Pressable>
                           ) : null}
@@ -595,6 +602,8 @@ export default function EditPost() {
                           onPress={() => removeAttachment(i)}
                           hitSlop={8}
                           className="p-1.5"
+                          accessibilityRole="button"
+                          accessibilityLabel={t("composer.a11y.removeAttachment")}
                         >
                           <X size={18} color="#B00020" strokeWidth={2} />
                         </Pressable>
@@ -605,20 +614,22 @@ export default function EditPost() {
                 <View className="flex-row" style={{ gap: 8 }}>
                   <Pressable
                     onPress={pickPhotosOrVideos}
+                    accessibilityRole="button"
                     className="flex-1 px-4 py-3 bg-base-200 items-center"
                     android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                   >
                     <Text className="font-ui text-sm text-base-content">
-                      Add Photos / Videos
+                      {t("composer.addPhotosVideos")}
                     </Text>
                   </Pressable>
                   <Pressable
                     onPress={pickAudio}
+                    accessibilityRole="button"
                     className="flex-1 px-4 py-3 bg-base-200 items-center"
                     android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                   >
                     <Text className="font-ui text-sm text-base-content">
-                      Add Audio
+                      {t("composer.addAudioButton")}
                     </Text>
                   </Pressable>
                 </View>
@@ -626,27 +637,28 @@ export default function EditPost() {
             ) : null}
 
             <View className="mb-5">
-              <FieldLabel>Content Warning</FieldLabel>
+              <FieldLabel>{t("composer.contentWarningHeading")}</FieldLabel>
               <Pressable
                 onPress={() => setCwOpen(true)}
+                accessibilityRole="button"
                 className="flex-row items-center px-4 py-3 bg-base-200"
                 android_ripple={{ color: "rgba(0,0,0,0.08)" }}
               >
                 <Text className="flex-1 font-ui text-sm text-base-content" numberOfLines={2}>
                   {cw
-                    ? contentWarningLabel({ contentWarning: cw })
+                    ? contentWarningLabel({ contentWarning: cw }, t)
                     : sensitive
-                    ? "None (photos blurred)"
-                    : "None"}
+                    ? t("composer.cwNoneBlurred")
+                    : t("composer.cwNone")}
                 </Text>
                 <Text className="font-ui text-xs text-base-content/55 ml-3">
-                  {cwLocked ? "Added by a moderator" : cw || sensitive ? "Change" : "Add"}
+                  {cwLocked ? t("composer.cwAddedByMod") : cw || sensitive ? t("composer.change") : t("common.add")}
                 </Text>
               </Pressable>
             </View>
 
             <View className="mb-5">
-              <FieldLabel>Visible To</FieldLabel>
+              <FieldLabel>{t("composer.visibleTo")}</FieldLabel>
               <AudienceSelector
                 value={audience}
                 onChange={(v) => {
@@ -697,14 +709,18 @@ export default function EditPost() {
               onPress={() => router.back()}
               hitSlop={6}
               className="px-4 py-2.5 mr-2"
+              accessibilityRole="button"
             >
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-                Cancel
+                {t("common.cancel")}
               </Text>
             </Pressable>
             <Pressable
               onPress={handleSubmit}
               disabled={submitting}
+              accessibilityRole="button"
+              accessibilityLabel={t("composer.saveChanges")}
+              accessibilityState={{ disabled: submitting, busy: submitting }}
               android_ripple={{ color: "rgba(0,0,0,0.08)" }}
               className={`flex-row items-center px-5 py-2.5 bg-primary ${
                 submitting ? "opacity-40" : ""
@@ -714,7 +730,7 @@ export default function EditPost() {
                 <ActivityIndicator size="small" color="#FAF4E8" />
               ) : (
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-                  Save Changes
+                  {t("composer.saveChanges")}
                 </Text>
               )}
             </Pressable>
@@ -746,8 +762,9 @@ export default function EditPost() {
                 onPress={() => setFocusIndex(null)}
                 android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                 className="px-6 py-2.5 bg-primary"
+                accessibilityRole="button"
               >
-                <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">Done</Text>
+                <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">{t("common.done")}</Text>
               </Pressable>
             </View>
           </Pressable>

@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { useTranslation } from "react-i18next";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -44,6 +45,7 @@ export function DateTimeField({
   onDateChange,
   onTimeChange,
 }) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState(null); // 'date' | 'time' | null
 
   const pickerValue =
@@ -67,11 +69,16 @@ export function DateTimeField({
       <View className="flex-row   bg-field">
         <Pressable
           onPress={() => setMode("date")}
+          accessibilityRole="button"
+          accessibilityLabel={t("composer.a11y.dateField", {
+            label: label || "",
+            value: dateValue || t("composer.a11y.notSet"),
+          })}
           android_ripple={{ color: "rgba(0,0,0,0.05)" }}
           className="flex-1 px-3 py-3  "
         >
           <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content/45 mb-0.5">
-            Date
+            {t("composer.date")}
           </Text>
           <Text className="font-ui text-base text-base-content">
             {dateValue || "—"}
@@ -79,11 +86,16 @@ export function DateTimeField({
         </Pressable>
         <Pressable
           onPress={() => setMode("time")}
+          accessibilityRole="button"
+          accessibilityLabel={t("composer.a11y.timeField", {
+            label: label || "",
+            value: timeValue || t("composer.a11y.notSet"),
+          })}
           android_ripple={{ color: "rgba(0,0,0,0.05)" }}
           className="flex-1 px-3 py-3"
         >
           <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content/45 mb-0.5">
-            Time
+            {t("composer.time")}
           </Text>
           <Text className="font-ui text-base text-base-content">
             {timeValue || "—"}

@@ -9,10 +9,12 @@ import { POST_TYPE_NAMES, POST_TYPES } from "../../lib/postTypes.js";
 import { PostTypeIcon } from "./PostTypeIcon.jsx";
 import { useInk } from "../../lib/useInk.js";
 import { usePostColor } from "../../lib/usePostColor.js";
+import { useTranslation } from "react-i18next";
 
 const DROPDOWN_WIDTH = 200;
 
 export function PostTypeDropdown({ value, onChange, prefix }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const postColor = usePostColor();
   const triggerRef = useRef(null);
@@ -30,8 +32,8 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
     setOpen(false);
   }
 
-  function select(t) {
-    onChange(t);
+  function select(type) {
+    onChange(type);
     close();
   }
 
@@ -44,6 +46,9 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
         onPress={openDropdown}
         hitSlop={8}
         className="flex-row items-center"
+        accessibilityRole="button"
+        accessibilityHint={t("composer.a11y.chooseType")}
+        accessibilityState={{ expanded: open }}
       >
         {/* "Add New" and the type share ONE text run, so their baselines can't
             drift — center-aligning two separate texts was off by a pixel. The
@@ -65,7 +70,7 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
               includeFontPadding: false,
             }}
           >
-            {value}
+            {t(`postTypes.${value}`, { defaultValue: value })}
           </Text>
         </Text>
         <ChevronDown size={22} color={ink(0.5)} strokeWidth={2.5} />
@@ -88,29 +93,31 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
             }}
             className="bg-base-100  "
           >
-            {POST_TYPE_NAMES.map((t) => {
-              const info = POST_TYPES[t];
-              const selected = t === value;
+            {POST_TYPE_NAMES.map((type) => {
+              const info = POST_TYPES[type];
+              const selected = type === value;
               return (
                 <Pressable
-                  key={t}
-                  onPress={() => select(t)}
+                  key={type}
+                  onPress={() => select(type)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
                   android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                   className={`flex-row items-center px-4 py-3 ${
                     selected ? "bg-secondary" : ""
                   }`}
                 >
                   <PostTypeIcon
-                    type={t}
+                    type={type}
                     size={15}
-                    color={selected ? "#FAF4E8" : postColor(t)}
+                    color={selected ? "#FAF4E8" : postColor(type)}
                   />
                   <Text
                     className={`font-ui uppercase tracking-[0.14em] text-xs ml-3 ${
                       selected ? "text-secondary-content" : "text-base-content"
                     }`}
                   >
-                    {info.label}
+                    {t(`postTypes.${type}`, { defaultValue: info.label })}
                   </Text>
                 </Pressable>
               );

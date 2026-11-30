@@ -14,6 +14,7 @@ import { router } from "expo-router";
 
 import { POST_TYPE_NAMES, POST_TYPES } from "../../lib/postTypes.js";
 import { PostTypeIcon } from "../posts/PostTypeIcon.jsx";
+import { useTranslation } from "react-i18next";
 
 // TODO: make this the user's configurable default post type once that setting
 // exists; Note is the sensible fallback for now.
@@ -29,6 +30,7 @@ const SHADOW = {
 };
 
 export function ComposeFab() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const lastTap = useRef(0);
 
@@ -57,6 +59,8 @@ export function ComposeFab() {
         <Pressable
           onPress={() => setOpen(false)}
           className="absolute inset-0 bg-black/30"
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
         />
       ) : null}
 
@@ -67,17 +71,18 @@ export function ComposeFab() {
       >
         {open ? (
           <View className="items-end mb-3" style={{ gap: 10 }}>
-            {items.map((t) => (
+            {items.map((type) => (
               <Pressable
-                key={t}
-                onPress={() => openComposer(t)}
+                key={type}
+                onPress={() => openComposer(type)}
+                accessibilityRole="button"
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
                 className="flex-row items-center bg-base-100 border border-base-300 px-4 py-2.5"
                 style={SHADOW}
               >
-                <PostTypeIcon type={t} size={18} />
+                <PostTypeIcon type={type} size={18} />
                 <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content ml-2.5">
-                  {POST_TYPES[t]?.label || t}
+                  {t(`postTypes.${type}`, { defaultValue: POST_TYPES[type]?.label || type })}
                 </Text>
               </Pressable>
             ))}
@@ -86,6 +91,9 @@ export function ComposeFab() {
 
         <Pressable
           onPress={onFabPress}
+          accessibilityRole="button"
+          accessibilityLabel={open ? t("common.close") : t("composer.newPost")}
+          accessibilityState={{ expanded: open }}
           className="w-14 h-14 bg-primary items-center justify-center"
           android_ripple={{ color: "rgba(255,255,255,0.15)" }}
           style={SHADOW}

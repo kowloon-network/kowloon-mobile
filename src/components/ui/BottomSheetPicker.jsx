@@ -10,15 +10,17 @@
 import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 export function BottomSheetPicker({
   label,
   value,
   options,
   onChange,
-  placeholder = "Choose…",
+  placeholder,
   title,
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
 
@@ -40,6 +42,7 @@ export function BottomSheetPicker({
         onPress={() => setOpen(true)}
         className="flex-row items-center   px-3 py-2.5"
         android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+        accessibilityRole="button"
       >
         {label ? (
           <Text className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content/50 mr-2">
@@ -50,7 +53,7 @@ export function BottomSheetPicker({
           className="font-ui uppercase tracking-[0.12em] text-[11px] text-base-content flex-1"
           numberOfLines={1}
         >
-          {selected?.label || placeholder}
+          {selected?.label || (placeholder ?? t("composer.choose"))}
         </Text>
         <Text className="font-ui text-base-content/50 ml-1">▾</Text>
       </Pressable>
@@ -96,6 +99,8 @@ export function BottomSheetPicker({
                               setOpen(false);
                             }}
                             android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected: isSelected }}
                             className={`px-5 py-3 ${
                               isSelected ? "bg-secondary" : ""
                             }`}
