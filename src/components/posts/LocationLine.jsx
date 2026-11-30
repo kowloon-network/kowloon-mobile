@@ -6,7 +6,7 @@
 
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-
+import { dirStyle } from "../../lib/textDirection.js";
 export function LocationLine({ location, prominent = false, className = "" }) {
   const { t } = useTranslation();
   const name = location?.name;
@@ -23,6 +23,7 @@ export function LocationLine({ location, prominent = false, className = "" }) {
         <Text
           className="font-ui text-base font-bold tracking-wide text-base-content flex-1"
           numberOfLines={2}
+          style={dirStyle(name)}
         >
           {name}
         </Text>
@@ -39,6 +40,7 @@ export function LocationLine({ location, prominent = false, className = "" }) {
       <Text
         className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55 flex-1"
         numberOfLines={1}
+        style={dirStyle(name)}
       >
         {name}
       </Text>

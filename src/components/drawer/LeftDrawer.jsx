@@ -40,7 +40,7 @@ import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
 import { useIsStaff } from "../../lib/useIsAdmin.js";
 import { useInk } from "../../lib/useInk.js";
 import { selectActiveAccount } from "../../state/accountsSlice.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 const DRAWER_WIDTH_PCT = 0.85;
 
 function SectionHeader({ children }) {
@@ -127,14 +127,14 @@ function ServerInfoSection({ client }) {
         </View>
       ) : null}
       {description ? (
-        <Text className="font-ui text-sm text-base-content/80 leading-relaxed mb-3">
+        <Text className="font-ui text-sm text-base-content/80 leading-relaxed mb-3" style={dirStyle(stripHtml(description))}>
           {stripHtml(description)}
         </Text>
       ) : null}
       {location?.name ? (
         <View className="flex-row items-center">
           <MapPin size={13} color={ink(0.55)} strokeWidth={1.75} />
-          <Text className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/55 ml-1.5 flex-1">
+          <Text className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/55 ml-1.5 flex-1" style={dirStyle(location.name)}>
             {location.name}
           </Text>
         </View>
@@ -251,7 +251,7 @@ function PagesMenuSection({ client, onNavigate }) {
                 className="flex-1 mr-2"
                 accessibilityRole="link"
               >
-                <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/80">
+                <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/80" style={dirStyle(page.title || page.name)}>
                   {page.title || page.name}
                 </Text>
               </Pressable>
@@ -301,7 +301,7 @@ function PagesMenuSection({ client, onNavigate }) {
                     className="py-1.5 pl-3"
                     accessibilityRole="link"
                   >
-                    <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/65">
+                    <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/65" style={dirStyle(child.title || child.name)}>
                       {child.title || child.name}
                     </Text>
                   </Pressable>
@@ -381,7 +381,7 @@ function BookmarksMenuSection({ client }) {
                 accessibilityRole={isFolder ? "button" : "link"}
                 accessibilityState={isFolder ? { expanded: isOpen } : undefined}
               >
-                <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/80">
+                <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/80" style={dirStyle(item.title)}>
                   {item.title}
                 </Text>
               </Pressable>
@@ -426,7 +426,7 @@ function BookmarksMenuSection({ client }) {
                     className="py-1.5 pl-3"
                     accessibilityRole="link"
                   >
-                    <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/65">
+                    <Text className="font-ui text-sm uppercase tracking-[0.16em] text-base-content/65" style={dirStyle(child.title)}>
                       {child.title}
                     </Text>
                   </Pressable>
@@ -539,6 +539,7 @@ function DiscoverSection({ client, onNavigate }) {
                 <Text
                   className="font-ui text-base text-base-content leading-tight"
                   numberOfLines={1}
+                  style={dirStyle(circle.name)}
                 >
                   {circle.name}
                 </Text>
@@ -551,6 +552,7 @@ function DiscoverSection({ client, onNavigate }) {
                   <Text
                     className="font-ui text-xs text-base-content/70 leading-snug mt-1"
                     numberOfLines={2}
+                    style={dirStyle(stripHtml(circle.summary))}
                   >
                     {stripHtml(circle.summary)}
                   </Text>
@@ -582,6 +584,7 @@ function DiscoverSection({ client, onNavigate }) {
                 <Text
                   className="font-ui text-base text-base-content leading-tight"
                   numberOfLines={1}
+                  style={dirStyle(group.name)}
                 >
                   {group.name}
                 </Text>

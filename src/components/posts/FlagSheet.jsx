@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { t as translate } from "../../lib/i18n.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 // Used only when the server sends no flagOptions. Labels are looked up in
 // the phrasebook (post.flagReasons.<key>) when the list is shown.
 const FALLBACK_REASON_KEYS = ["spam", "harassment", "misinformation", "other"];
@@ -130,6 +130,7 @@ export function FlagSheet({ visible, onClose, onSubmit, client, noun = "post" })
                     <Text
                       className="font-ui text-xs text-base-content/50 mt-0.5"
                       numberOfLines={2}
+                      style={dirStyle(r.description)}
                     >
                       {r.description}
                     </Text>

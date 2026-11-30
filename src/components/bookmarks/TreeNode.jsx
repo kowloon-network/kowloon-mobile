@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import { VisibilityChip } from "./VisibilityChip.jsx";
 import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
 import { useInk } from "../../lib/useInk.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 function hostOf(url) {
   if (!url) return "";
   try {
@@ -236,6 +236,7 @@ export function TreeNode({
         <Text
           className="font-ui text-base text-base-content leading-snug"
           numberOfLines={2}
+          style={dirStyle(node?.title || node?.href)}
         >
           {node?.title || node?.href}
         </Text>
@@ -243,6 +244,7 @@ export function TreeNode({
           <Text
             className="font-ui text-sm text-base-content/65 leading-snug mt-1"
             numberOfLines={3}
+            style={dirStyle(node.summary)}
           >
             {node.summary}
           </Text>

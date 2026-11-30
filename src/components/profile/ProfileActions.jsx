@@ -27,7 +27,7 @@ import { sortByPins } from "@kowloon/client";
 import { useInk } from "../../lib/useInk.js";
 import { afterModalCloses } from "../../lib/afterModalCloses.js";
 import { toast } from "../../lib/toast.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 export function ProfileActions({ client, account, targetId, name }) {
   const { t } = useTranslation();
   const ink = useInk();
@@ -308,6 +308,7 @@ export function ProfileActions({ client, account, targetId, name }) {
                             isAdded ? "text-base-content/50" : "text-base-content"
                           }`}
                           numberOfLines={1}
+                          style={dirStyle(circle.name)}
                         >
                           {circle.name}
                         </Text>

@@ -16,6 +16,7 @@ import RenderHtml from "react-native-render-html";
 
 import { fontName } from "../lib/typography.js";
 import { openKowloonLink } from "../lib/parseKowloonUrl.js";
+import { markRtlBlocks } from "../lib/textDirection.js";
 
 // Links to Kowloon objects (posts, circles, groups, users, pages) open in-app;
 // everything else goes to the browser. openKowloonLink uses the imported router
@@ -147,12 +148,15 @@ export function HtmlContent({
     [fonts]
   );
 
+  // Paragraphs written in right-to-left scripts line up on the right.
+  const source = useMemo(() => ({ html: markRtlBlocks(html) }), [html]);
+
   if (!html) return null;
 
   return (
     <RenderHtml
       contentWidth={width}
-      source={{ html }}
+      source={source}
       baseStyle={baseStyle}
       tagsStyles={tagsStyles}
       systemFonts={systemFonts}

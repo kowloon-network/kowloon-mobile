@@ -13,7 +13,7 @@ import { BookmarkComposer } from "../src/components/bookmarks/BookmarkComposer.j
 import { useActiveClient } from "../src/lib/useActiveClient.js";
 import { useInk } from "../src/lib/useInk.js";
 import { useTranslation } from "react-i18next";
-
+import { dirStyle } from "../src/lib/textDirection.js";
 function hostOf(url) {
   try {
     return new URL(url).hostname.replace(/^www\./i, "");
@@ -35,7 +35,7 @@ function Choice({ icon, title, subtitle, onPress }) {
         {icon}
       </View>
       <View className="flex-1 ml-3 min-w-0">
-        <Text className="font-ui text-base text-base-content font-bold">{title}</Text>
+        <Text className="font-ui text-base text-base-content font-bold" style={dirStyle(title)}>{title}</Text>
         <Text className="font-ui text-xs text-base-content/55 mt-0.5" numberOfLines={2}>
           {subtitle}
         </Text>

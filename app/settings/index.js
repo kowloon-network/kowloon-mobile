@@ -21,7 +21,7 @@ import {
   signOutAccount,
   setActiveAndPersist,
 } from "../../src/state/accountsSlice.js";
-
+import { dirStyle } from "../../src/lib/textDirection.js";
 function SectionLabel({ children }) {
   return (
     <Text
@@ -84,6 +84,7 @@ function AccountRow({ account, isActive, onSwitch, onSignOut }) {
           className={`font-ui text-sm font-semibold ${
             isActive ? "text-base-100" : "text-base-content"
           }`}
+          style={dirStyle(account.profile?.name || account.username)}
         >
           {account.profile?.name || account.username}
         </Text>

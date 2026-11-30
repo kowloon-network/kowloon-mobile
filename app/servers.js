@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import { AppHeader } from "../src/components/nav/AppHeader.jsx";
 import { useActiveClient } from "../src/lib/useActiveClient.js";
 import { resolveImageUrl } from "../src/lib/resolveImageUrl.js";
-
+import { dirStyle } from "../src/lib/textDirection.js";
 function ServerAvatar({ server, baseUrl }) {
   const [failed, setFailed] = useState(false);
   const src = resolveImageUrl(server?.icon, baseUrl);
@@ -58,6 +58,7 @@ function ServerRow({ server, baseUrl, onPress }) {
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}
+          style={dirStyle(server.name || server.domain)}
         >
           {server.name || server.domain}
         </Text>
@@ -74,6 +75,7 @@ function ServerRow({ server, baseUrl, onPress }) {
           <Text
             className="font-ui text-xs text-base-content/70 leading-snug mt-1"
             numberOfLines={2}
+            style={dirStyle(server.description)}
           >
             {server.description}
           </Text>

@@ -46,7 +46,7 @@ import {
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useInk } from "../../../src/lib/useInk.js";
 import { useIsStaff } from "../../../src/lib/useIsAdmin.js";
-
+import { dirStyle } from "../../../src/lib/textDirection.js";
 function memberView(m) {
   return {
     id: m?.id,
@@ -261,6 +261,7 @@ export default function GroupDetail() {
                   <Text
                     accessibilityRole="header"
                     className="font-ui text-2xl text-base-content leading-tight"
+                    style={dirStyle(group.name)}
                   >
                     {group.name}
                   </Text>
@@ -274,7 +275,7 @@ export default function GroupDetail() {
               </View>
 
               {group.summary ? (
-                <Text className="font-ui text-base text-base-content/80 leading-relaxed mt-4">
+                <Text className="font-ui text-base text-base-content/80 leading-relaxed mt-4" style={dirStyle(group.summary)}>
                   {group.summary}
                 </Text>
               ) : null}
@@ -282,7 +283,7 @@ export default function GroupDetail() {
               {group.location?.name ? (
                 <View className="flex-row items-center mt-3">
                   <MapPin size={13} color={ink(0.55)} strokeWidth={1.75} />
-                  <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/55 ml-1.5 flex-1">
+                  <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/55 ml-1.5 flex-1" style={dirStyle(group.location.name)}>
                     {group.location.name}
                   </Text>
                 </View>
@@ -461,6 +462,7 @@ export default function GroupDetail() {
                       <Text
                         className="font-ui text-sm font-bold text-base-content"
                         numberOfLines={1}
+                        style={dirStyle(m.name)}
                       >
                         {m.name}
                       </Text>

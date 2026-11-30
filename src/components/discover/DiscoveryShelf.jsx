@@ -8,7 +8,7 @@ import { FlatList, Text, View } from "react-native";
 
 import { DiscoveryCard } from "./DiscoveryCard.jsx";
 import { DiscoverMediaTile } from "./DiscoverMediaTile.jsx";
-
+import { dirStyle } from "../../lib/textDirection.js";
 export function DiscoveryShelf({ section, baseUrl, onDark }) {
   if (!section?.items?.length) return null;
   const isMedia = section.contentType === "media";
@@ -20,6 +20,7 @@ export function DiscoveryShelf({ section, baseUrl, onDark }) {
           className={`font-ui text-lg font-bold leading-tight ${
             onDark ? "text-white" : "text-base-content"
           }`}
+          style={dirStyle(section.name)}
         >
           {section.name}
         </Text>
@@ -29,6 +30,7 @@ export function DiscoveryShelf({ section, baseUrl, onDark }) {
               onDark ? "text-white/70" : "text-base-content/55"
             }`}
             numberOfLines={2}
+            style={dirStyle(section.summary)}
           >
             {section.summary}
           </Text>

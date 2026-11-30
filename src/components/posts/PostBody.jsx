@@ -25,7 +25,7 @@ import { LocationLine } from "./LocationLine.jsx";
 import { HtmlContent } from "../HtmlContent.jsx";
 import { useImageViewer } from "../ImageViewerProvider.jsx";
 import { ImageRows, HeaderImage, toLayoutItem } from "./PostImages.jsx";
-
+import { dirStyle } from "../../lib/textDirection.js";
 // An attachment may arrive as a rich { url, mediaType, name } object (enriched
 // feeds) or as a bare URL string (feeds that don't enrich, or empty mediaType
 // for stored proxy URLs).
@@ -172,7 +172,7 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
         <>
           {title ? (
             <Pressable onPress={openHref} accessibilityRole="link">
-              <Text className="font-ui text-3xl text-post-link leading-tight mb-2">
+              <Text className="font-ui text-3xl text-post-link leading-tight mb-2" style={dirStyle(title)}>
                 {title}
               </Text>
             </Pressable>
@@ -192,7 +192,7 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
               })}
             >
               <Avatar actor={post.targetActor} size={22} />
-              <Text className="font-ui text-sm text-base-content ml-2 shrink" numberOfLines={1}>
+              <Text className="font-ui text-sm text-base-content ml-2 shrink" numberOfLines={1} style={dirStyle(post.targetActor.name ?? post.targetActor.id)}>
                 {post.targetActor.name ?? post.targetActor.id}
               </Text>
               {/* No (domain) here — it's redundant, already inside the handle. */}
@@ -209,7 +209,7 @@ export function PostBody({ post, typography, mediaHidden = false, onRevealMedia 
           ) : null}
         </>
       ) : title ? (
-        <Text className="font-ui text-3xl text-base-content leading-tight mb-3">
+        <Text className="font-ui text-3xl text-base-content leading-tight mb-3" style={dirStyle(title)}>
           {title}
         </Text>
       ) : null}

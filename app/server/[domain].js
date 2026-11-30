@@ -28,7 +28,7 @@ import { ServerMoreMenu } from "../../src/components/servers/ServerMoreMenu.jsx"
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { resolveImageUrl } from "../../src/lib/resolveImageUrl.js";
 import { useInk } from "../../src/lib/useInk.js";
-
+import { dirStyle } from "../../src/lib/textDirection.js";
 // labelKey is a phrasebook key, resolved with t() at render time.
 const TABS = [
   { key: "posts",    labelKey: "server.publicPosts" },
@@ -206,7 +206,7 @@ function CachedRow({ item, baseUrl }) {
     <View className="flex-row items-center py-3 px-5  ">
       <ItemAvatar item={item} baseUrl={baseUrl} />
       <View className="flex-1 ml-3 min-w-0">
-        <Text className="font-ui text-base text-base-content leading-tight" numberOfLines={1}>
+        <Text className="font-ui text-base text-base-content leading-tight" numberOfLines={1} style={dirStyle(item.name)}>
           {item.name}
         </Text>
         {typeof item.memberCount === "number" ? (
@@ -215,7 +215,7 @@ function CachedRow({ item, baseUrl }) {
           </Text>
         ) : null}
         {item.summary ? (
-          <Text className="font-ui text-xs text-base-content/70 leading-snug mt-1" numberOfLines={2}>
+          <Text className="font-ui text-xs text-base-content/70 leading-snug mt-1" numberOfLines={2} style={dirStyle(stripHtml(item.summary))}>
             {stripHtml(item.summary)}
           </Text>
         ) : null}
@@ -249,7 +249,7 @@ function PageRow({ page, domain }) {
       accessibilityLabel={t("server.a11y.openPage", { title: page.title })}
       className="flex-row items-center justify-between py-3 px-5  "
     >
-      <Text className="font-ui text-base text-base-content flex-1 mr-3" numberOfLines={1}>
+      <Text className="font-ui text-base text-base-content flex-1 mr-3" numberOfLines={1} style={dirStyle(page.title)}>
         {page.title}
       </Text>
       <ChevronRight size={16} color={ink(0.4)} strokeWidth={1.75} />
@@ -519,7 +519,7 @@ export default function ServerProfile() {
 
         {/* Masthead */}
         <View className="px-5 pt-4 pb-3">
-          <Text accessibilityRole="header" className="font-ui text-3xl text-base-content leading-tight">
+          <Text accessibilityRole="header" className="font-ui text-3xl text-base-content leading-tight" style={dirStyle(server?.name || domain)}>
             {server?.name || domain}
           </Text>
           <Text className="font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/50 mt-1">
@@ -533,7 +533,7 @@ export default function ServerProfile() {
           ) : null}
 
           {server?.description ? (
-            <Text className="font-ui text-sm text-base-content/80 leading-relaxed mt-3">
+            <Text className="font-ui text-sm text-base-content/80 leading-relaxed mt-3" style={dirStyle(stripHtml(server.description))}>
               {stripHtml(server.description)}
             </Text>
           ) : null}
@@ -541,7 +541,7 @@ export default function ServerProfile() {
           {server?.location?.name ? (
             <View className="flex-row items-center mt-3">
               <MapPin size={13} color={ink(0.5)} strokeWidth={1.75} />
-              <Text className="font-ui text-xs uppercase tracking-[0.14em] text-base-content/50 ml-1.5">
+              <Text className="font-ui text-xs uppercase tracking-[0.14em] text-base-content/50 ml-1.5" style={dirStyle(server.location.name)}>
                 {server.location.name}
               </Text>
             </View>
@@ -773,6 +773,7 @@ export default function ServerProfile() {
                       <Text
                         className={`font-ui text-base leading-tight ${isAdded ? "text-base-content/50" : "text-base-content"}`}
                         numberOfLines={1}
+                        style={dirStyle(circle.name)}
                       >
                         {circle.name}
                       </Text>

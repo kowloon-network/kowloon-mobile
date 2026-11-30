@@ -32,7 +32,7 @@ import { useTypography } from "../../lib/TypographyContext.js";
 import { useInk } from "../../lib/useInk.js";
 import { openKowloonLink } from "../../lib/parseKowloonUrl.js";
 import { timeAgo } from "../../lib/time.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 // Classify an attachment by mediaType, with a fallback for `.m4a` files
 // which Android sometimes labels `video/mp4` even though they're audio.
 // An attachment may arrive as a rich { url, mediaType, name } object (enriched
@@ -233,7 +233,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
               {/* Byline is chrome, not reader content -- fixed font-ui
                   regardless of the reader's typography preference
                   (Card.md decision 1), matching web's PostMeta. */}
-              <Text className="font-ui font-medium text-base text-base-content" numberOfLines={1}>
+              <Text className="font-ui font-medium text-base text-base-content" numberOfLines={1} style={dirStyle(name)}>
                 {name}
               </Text>
               <Text className="font-ui text-xs text-base-content/50" numberOfLines={1}>
@@ -273,7 +273,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
              field for older posts that pre-date attachments. */
           <>
             {title ? (
-              <Text className="text-base-content mb-1.5" style={titleStyle}>
+              <Text className="text-base-content mb-1.5" style={[titleStyle, dirStyle(title)]}>
                 {title}
               </Text>
             ) : null}
@@ -362,7 +362,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
             </SensitiveCover>
             {title ? (
               <Pressable onPress={openExternal} accessibilityRole="link">
-                <Text className={`${meta.accent} mb-1`} style={titleStyle}>
+                <Text className={`${meta.accent} mb-1`} style={[titleStyle, dirStyle(title)]}>
                   {title}
                 </Text>
               </Pressable>
@@ -384,7 +384,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
                 className="flex-row items-center mb-1"
               >
                 <Avatar actor={post.targetActor} size={20} />
-                <Text className="font-ui text-sm text-base-content ml-2 shrink" numberOfLines={1}>
+                <Text className="font-ui text-sm text-base-content ml-2 shrink" numberOfLines={1} style={dirStyle(post.targetActor.name ?? post.targetActor.id)}>
                   {post.targetActor.name ?? post.targetActor.id}
                 </Text>
                 {/* No (domain) here — it's redundant, already inside the handle. */}
@@ -419,7 +419,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
               <CalendarBlock date={eventStart} />
               <View className="flex-1 min-w-0">
                 {title ? (
-                  <Text className="text-base-content" style={titleStyle} numberOfLines={2}>
+                  <Text className="text-base-content" style={[titleStyle, dirStyle(title)]} numberOfLines={2}>
                     {title}
                   </Text>
                 ) : null}
@@ -466,7 +466,7 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
              for Note and Article. */
           <>
             {title ? (
-              <Text className="text-base-content mb-1.5" style={titleStyle}>
+              <Text className="text-base-content mb-1.5" style={[titleStyle, dirStyle(title)]}>
                 {title}
               </Text>
             ) : null}

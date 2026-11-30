@@ -21,7 +21,7 @@ import {
   setActiveAndPersist,
   signOutAccount,
 } from "../state/accountsSlice.js";
-
+import { dirStyle } from "../lib/textDirection.js";
 function MenuRow({ label, onPress, destructive = false, badge }) {
   const { t } = useTranslation();
   const hasBadge = typeof badge === "number" && badge > 0;
@@ -139,6 +139,7 @@ export function UserMenu({ visible, onClose }) {
                 <Text
                   className="font-ui text-base text-base-content"
                   numberOfLines={1}
+                  style={dirStyle(me.name)}
                 >
                   {me.name}
                 </Text>
@@ -169,7 +170,7 @@ export function UserMenu({ visible, onClose }) {
                   baseUrl={a.baseUrl}
                 />
                 <View className="flex-1 ml-3 min-w-0">
-                  <Text className="font-ui text-sm text-base-content" numberOfLines={1}>
+                  <Text className="font-ui text-sm text-base-content" numberOfLines={1} style={dirStyle(a.profile?.name || a.username)}>
                     {a.profile?.name || a.username}
                   </Text>
                   <Text className="font-ui text-xs text-base-content/50" numberOfLines={1}>

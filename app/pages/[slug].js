@@ -28,7 +28,7 @@ import { timeAgo } from "../../src/lib/time.js";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useTypography } from "../../src/lib/TypographyContext.js";
 import { useInk } from "../../src/lib/useInk.js";
-
+import { dirStyle } from "../../src/lib/textDirection.js";
 // Resolve the page's `image` field to a displayable URL — handles file IDs
 // (`file:abc@domain`), absolute /files/ paths, and full URLs.
 function resolvePageImage(img, client) {
@@ -166,6 +166,7 @@ export default function PageDetail() {
               <Text
                 className="font-ui text-3xl text-base-content leading-tight mt-2 mb-3"
                 accessibilityRole="header"
+                style={dirStyle(page.title || page.name)}
               >
                 {page.title || page.name}
               </Text>
@@ -180,7 +181,7 @@ export default function PageDetail() {
               ) : null}
 
               {page.summary ? (
-                <Text className="font-ui italic text-lg text-base-content/75 leading-snug mb-4">
+                <Text className="font-ui italic text-lg text-base-content/75 leading-snug mb-4" style={dirStyle(page.summary)}>
                   {page.summary}
                 </Text>
               ) : null}
@@ -197,6 +198,7 @@ export default function PageDetail() {
                     <Text
                       className="font-ui text-sm font-bold text-base-content"
                       numberOfLines={1}
+                      style={dirStyle(author.name || author.id)}
                     >
                       {author.name || author.id}
                     </Text>

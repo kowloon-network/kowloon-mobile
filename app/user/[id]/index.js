@@ -39,7 +39,7 @@ import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { resolveImageUrl } from "../../../src/lib/resolveImageUrl.js";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useInk } from "../../../src/lib/useInk.js";
-
+import { dirStyle } from "../../../src/lib/textDirection.js";
 const TABS = ["posts", "circles", "bookmarks"];
 
 function TabButton({ label, active, onPress }) {
@@ -193,6 +193,7 @@ export default function UserProfile() {
                 className="font-ui text-2xl text-base-content leading-tight"
                 numberOfLines={1}
                 accessibilityRole="header"
+                style={dirStyle(name)}
               >
                 {name}
               </Text>
@@ -220,6 +221,7 @@ export default function UserProfile() {
                   <Text
                     className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/55 ml-1.5 flex-1"
                     numberOfLines={1}
+                    style={dirStyle(location.name)}
                   >
                     {location.name}
                   </Text>

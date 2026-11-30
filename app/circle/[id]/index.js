@@ -32,7 +32,7 @@ import { useInk } from "../../../src/lib/useInk.js";
 import { useStaffRole } from "../../../src/lib/useIsAdmin.js";
 import { Spinner } from "../../../src/components/ui/Spinner.jsx";
 import { ErrorState } from "../../../src/components/ui/ErrorState.jsx";
-
+import { dirStyle } from "../../../src/lib/textDirection.js";
 function memberView(m) {
   return {
     id: m?.id,
@@ -272,6 +272,7 @@ export default function CircleDetail() {
                   <Text
                     accessibilityRole="header"
                     className="font-ui text-2xl text-base-content leading-tight"
+                    style={dirStyle(circle.name)}
                   >
                     {circle.name}
                   </Text>
@@ -285,7 +286,7 @@ export default function CircleDetail() {
               </View>
 
               {circle.summary ? (
-                <Text className="font-ui text-base text-base-content/80 leading-relaxed mt-4">
+                <Text className="font-ui text-base text-base-content/80 leading-relaxed mt-4" style={dirStyle(circle.summary)}>
                   {circle.summary}
                 </Text>
               ) : null}
@@ -312,6 +313,7 @@ export default function CircleDetail() {
                     <Text
                       className="font-ui text-base text-base-content"
                       numberOfLines={1}
+                      style={dirStyle(owner.name || owner.id)}
                     >
                       {owner.name || owner.id}
                     </Text>
@@ -454,6 +456,7 @@ export default function CircleDetail() {
                             <Text
                               className="font-ui text-sm text-base-content"
                               numberOfLines={1}
+                              style={dirStyle(m.name)}
                             >
                               {m.name}
                             </Text>
@@ -546,6 +549,7 @@ export default function CircleDetail() {
                         <Text
                           className="font-ui text-sm font-bold text-base-content"
                           numberOfLines={1}
+                          style={dirStyle(m.name)}
                         >
                           {m.name}
                         </Text>

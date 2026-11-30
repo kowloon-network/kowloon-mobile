@@ -30,7 +30,7 @@ import { placeLabel, reverseLookup, searchPlaces } from "../../lib/geocode.js";
 import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 import { useInk, useSolidInk } from "../../lib/useInk.js";
 import { useTranslation } from "react-i18next";
-
+import { dirStyle } from "../../lib/textDirection.js";
 const SEARCH_DEBOUNCE_MS = 400;
 
 // iconOnly — a plain MapPin icon trigger (tinted to show set/unset state)
@@ -167,6 +167,7 @@ export function LocationField({ value, onChange, iconOnly = false }) {
               <Text
                 className="font-ui text-xs uppercase tracking-[0.12em] text-base-content flex-1"
                 numberOfLines={1}
+                style={dirStyle(value.name)}
               >
                 {value.name}
               </Text>

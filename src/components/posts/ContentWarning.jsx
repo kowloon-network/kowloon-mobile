@@ -28,7 +28,7 @@ import { useTranslation } from "react-i18next";
 import { useActiveClient } from "../../lib/useActiveClient.js";
 import { useInk } from "../../lib/useInk.js";
 import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 // ── Reading ─────────────────────────────────────────────────────────────────
 
 export function useContentWarning(post) {
@@ -239,7 +239,7 @@ export function ContentWarningSheet({
       >
         <Pressable onPress={() => {}} className="w-full max-w-sm bg-base-100" accessible={false}>
           <View className="px-5 py-3 bg-secondary">
-            <Text accessibilityRole="header" className="font-ui text-lg text-secondary-content">{title}</Text>
+            <Text accessibilityRole="header" className="font-ui text-lg text-secondary-content" style={dirStyle(title)}>{title}</Text>
           </View>
           {locked ? (
             <View className="p-5">

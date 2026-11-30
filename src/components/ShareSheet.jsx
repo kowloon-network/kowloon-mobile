@@ -40,7 +40,7 @@ import { clearShare, useShare } from "../lib/shareStore.js";
 import { useNavigatorReady } from "../lib/navigatorReady.js";
 import { selectAccounts, selectAccountsStatus } from "../state/accountsSlice.js";
 import { useInk } from "../lib/useInk.js";
-
+import { dirStyle } from "../lib/textDirection.js";
 const URL_RE = /https?:\/\/\S+/i;
 
 // What was shared, in one shape.
@@ -76,7 +76,7 @@ function Choice({ icon, title, subtitle, onPress, testID }) {
         {icon}
       </View>
       <View className="flex-1 ml-3 min-w-0">
-        <Text className="font-ui text-base text-base-content font-bold">{title}</Text>
+        <Text className="font-ui text-base text-base-content font-bold" style={dirStyle(title)}>{title}</Text>
         {subtitle ? (
           <Text className="font-ui text-xs text-base-content/55 mt-0.5" numberOfLines={2}>
             {subtitle}

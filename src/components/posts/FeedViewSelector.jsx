@@ -35,7 +35,7 @@ import { orderUserCircles } from "../../lib/orderCircles.js";
 import { ServerFeedIcon } from "./ServerFeedIcon.jsx";
 import { HexAvatar } from "../ui/HexAvatar.jsx";
 import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 const DROPDOWN_WIDTH = 240;
 
 export function FeedViewSelector({ value, onChange, subject }) {
@@ -456,6 +456,7 @@ function Row({ label, summary, selected, onPress, icon, pinned, onTogglePin }) {
                 selected ? "text-secondary-content/70" : "text-base-content/45"
               }`}
               numberOfLines={1}
+              style={dirStyle(summary)}
             >
               {summary}
             </Text>

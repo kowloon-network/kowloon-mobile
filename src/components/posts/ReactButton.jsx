@@ -22,7 +22,7 @@ import { Smile } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 const PICKER_CELL = 44;
 
 const DEFAULT_EMOJIS = [
@@ -248,7 +248,7 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
                     className="items-center w-1/4 py-3"
                   >
                     <Text style={{ fontSize: 32 }}>{emoji}</Text>
-                    <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/55 mt-1">
+                    <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/55 mt-1" style={dirStyle(name)}>
                       {name}
                     </Text>
                   </Pressable>

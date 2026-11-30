@@ -13,7 +13,7 @@ import { Avatar } from "../posts/Avatar.jsx";
 import { useDiscoverWarning, WarningTile } from "../posts/ContentWarning.jsx";
 import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
 import { useAudioActions } from "../../lib/AudioPlayerProvider.jsx";
-
+import { dirStyle } from "../../lib/textDirection.js";
 // Fullscreen video modal — autoplays, native controls, tap X to close.
 function FullscreenVideo({ uri, onClose }) {
   const { t } = useTranslation();
@@ -113,7 +113,7 @@ export function DiscoverMediaTile({ item, size, baseUrl, showAuthor, marginRight
             <View className="absolute left-0 right-0 bottom-0 h-9 bg-black/50" />
             <View className="absolute left-0 right-0 bottom-0 px-2 py-1.5 flex-row items-center">
               <Avatar actor={author} size={16} baseUrl={baseUrl} />
-              <Text className="font-ui text-[10px] text-white ml-1.5 flex-1" numberOfLines={1}>
+              <Text className="font-ui text-[10px] text-white ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
                 {author.name || author.id}
               </Text>
             </View>

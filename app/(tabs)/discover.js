@@ -28,7 +28,7 @@ import { TabletColumns } from "../../src/components/layout/TabletColumns.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { resolveImageUrl } from "../../src/lib/resolveImageUrl.js";
 import { rootStorage } from "../../src/lib/storage.js";
-
+import { dirStyle } from "../../src/lib/textDirection.js";
 const BANNER_KEY = "kowloon_discover_welcomed";
 const KLEIN = "#002FA7";
 
@@ -46,7 +46,7 @@ function UserRow({ user, router }) {
     >
       <Avatar actor={actor} size={36} baseUrl={user.baseUrl} />
       <View className="flex-1 min-w-0">
-        <Text className="font-ui text-sm font-semibold text-white" numberOfLines={1}>
+        <Text className="font-ui text-sm font-semibold text-white" numberOfLines={1} style={dirStyle(actor.name)}>
           {actor.name}
         </Text>
         <Text className="font-ui text-xs text-white/55" numberOfLines={1}>

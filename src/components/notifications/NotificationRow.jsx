@@ -16,7 +16,7 @@ import { Avatar } from "../posts/Avatar.jsx";
 import { NOTIF_TYPES } from "../../lib/notifications.js";
 import { timeAgo } from "../../lib/time.js";
 import { useInk } from "../../lib/useInk.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 export function NotificationRow({
   notification,
   baseUrl,
@@ -80,6 +80,7 @@ export function NotificationRow({
           <Text
             className="flex-1 font-ui text-[15px] text-base-content leading-snug"
             numberOfLines={3}
+            style={dirStyle(summary)}
           >
             {summary}
           </Text>

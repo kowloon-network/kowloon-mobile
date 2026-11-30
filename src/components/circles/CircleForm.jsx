@@ -28,7 +28,7 @@ import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 import { circleVisibilityOptions } from "../../lib/circles.js";
 import { selectActiveAccount } from "../../state/accountsSlice.js";
 import { useInk } from "../../lib/useInk.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 const SEARCH_DEBOUNCE_MS = 350;
 
 function FieldLabel({ children }) {
@@ -227,7 +227,7 @@ export function CircleForm({
           <View className="flex-1 ml-4">
             <FieldLabel>{t("circle.name")}</FieldLabel>
             {lockMetadata ? (
-              <Text className="font-ui text-base text-base-content py-2.5">{name}</Text>
+              <Text className="font-ui text-base text-base-content py-2.5" style={dirStyle(name)}>{name}</Text>
             ) : (
               <TextInput
                 value={name}
@@ -317,6 +317,7 @@ export function CircleForm({
                     <Text
                       className="font-ui text-sm text-base-content"
                       numberOfLines={1}
+                      style={dirStyle(m.name)}
                     >
                       {m.name}
                     </Text>
@@ -379,6 +380,7 @@ export function CircleForm({
                       <Text
                         className="font-ui text-sm text-base-content"
                         numberOfLines={1}
+                        style={dirStyle(m.name)}
                       >
                         {m.name}
                       </Text>

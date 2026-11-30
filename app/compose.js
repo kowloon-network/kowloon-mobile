@@ -82,7 +82,7 @@ import { COMPOSABLE_TYPES, POST_TYPES } from "../src/lib/postTypes.js";
 import { useInk, useSolidInk } from "../src/lib/useInk.js";
 import { useTranslation } from "react-i18next";
 import { t as tr } from "../src/lib/i18n.js";
-
+import { dirStyle } from "../src/lib/textDirection.js";
 // Bytes for a picked asset — ImagePicker gives fileSize, DocumentPicker gives
 // size; fall back to a filesystem stat when neither is present.
 async function assetSizeBytes(a) {
@@ -1240,6 +1240,7 @@ export default function Compose() {
                         <Text
                           className="font-ui text-xs text-base-content/55 mt-0.5"
                           numberOfLines={2}
+                          style={dirStyle(linkPreview.summary)}
                         >
                           {linkPreview.summary}
                         </Text>

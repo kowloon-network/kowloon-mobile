@@ -23,7 +23,7 @@ import { saveCircle } from "../../lib/saveCircle.js";
 import { selectActiveAccount } from "../../state/accountsSlice.js";
 import { toast } from "../../lib/toast.js";
 import { useInk } from "../../lib/useInk.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 const CARD_W = 244;
 const POST_W = 288;
 
@@ -36,7 +36,7 @@ function NoteBlock({ note }) {
   return (
     <View className="bg-black px-3 justify-center" style={{ height: NOTE_H }}>
       {note ? (
-        <Text className="font-ui text-xs text-white/80 leading-relaxed" numberOfLines={3}>
+        <Text className="font-ui text-xs text-white/80 leading-relaxed" numberOfLines={3} style={dirStyle(note)}>
           {note}
         </Text>
       ) : null}
@@ -93,7 +93,7 @@ function PostCard({ item, baseUrl, onPress }) {
           <WarningTile label={warning.label} />
           <View className="flex-row items-center px-3 pb-3">
             <Avatar actor={author} size={20} baseUrl={baseUrl} />
-            <Text className="font-ui text-[11px] text-base-content/60 ml-2" numberOfLines={1}>
+            <Text className="font-ui text-[11px] text-base-content/60 ml-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
               {author.name || author.id}
             </Text>
           </View>
@@ -121,7 +121,7 @@ function PostCard({ item, baseUrl, onPress }) {
             </Text>
             <View className="flex-row items-center mt-2">
               <Avatar actor={author} size={20} baseUrl={baseUrl} />
-              <Text className="font-ui text-[11px] text-white/90 ml-2" numberOfLines={1}>
+              <Text className="font-ui text-[11px] text-white/90 ml-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
                 {author.name || author.id}
               </Text>
             </View>
@@ -150,7 +150,7 @@ function PostCard({ item, baseUrl, onPress }) {
         </View>
         <View className="flex-1">
           {title ? (
-            <Text className="font-ui text-sm font-bold text-base-content leading-snug" numberOfLines={2}>
+            <Text className="font-ui text-sm font-bold text-base-content leading-snug" numberOfLines={2} style={dirStyle(title)}>
               {title}
             </Text>
           ) : null}
@@ -167,7 +167,7 @@ function PostCard({ item, baseUrl, onPress }) {
         </View>
         <View className="flex-row items-center mt-2">
           <Avatar actor={author} size={20} baseUrl={baseUrl} />
-          <Text className="font-ui text-[11px] text-base-content/60 ml-2" numberOfLines={1}>
+          <Text className="font-ui text-[11px] text-base-content/60 ml-2" numberOfLines={1} style={dirStyle(author.name || author.id)}>
             {author.name || author.id}
           </Text>
         </View>
@@ -207,7 +207,7 @@ function CircleCard({ item, baseUrl, onView }) {
       <View className="flex-row items-center">
         <CircleAvatar circle={item} size={40} baseUrl={baseUrl} />
         <View className="flex-1 ml-3 min-w-0">
-          <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1}>
+          <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1} style={dirStyle(item.name)}>
             {item.name}
           </Text>
           {typeof item.memberCount === "number" && item.memberCount > 0 ? (
@@ -218,7 +218,7 @@ function CircleCard({ item, baseUrl, onView }) {
         </View>
       </View>
       {item.summary ? (
-        <Text className="font-ui text-xs text-base-content/70 leading-relaxed mt-2" numberOfLines={2}>
+        <Text className="font-ui text-xs text-base-content/70 leading-relaxed mt-2" numberOfLines={2} style={dirStyle(item.summary)}>
           {item.summary}
         </Text>
       ) : null}
@@ -250,7 +250,7 @@ function GroupCard({ item, baseUrl, onView, onPosts }) {
       <View className="flex-row items-center">
         <GroupAvatar group={item} size={40} baseUrl={baseUrl} />
         <View className="flex-1 ml-3 min-w-0">
-          <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1}>
+          <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1} style={dirStyle(item.name)}>
             {item.name}
           </Text>
           {typeof item.memberCount === "number" && item.memberCount > 0 ? (
@@ -261,7 +261,7 @@ function GroupCard({ item, baseUrl, onView, onPosts }) {
         </View>
       </View>
       {item.summary ? (
-        <Text className="font-ui text-xs text-base-content/70 leading-relaxed mt-2" numberOfLines={2}>
+        <Text className="font-ui text-xs text-base-content/70 leading-relaxed mt-2" numberOfLines={2} style={dirStyle(item.summary)}>
           {item.summary}
         </Text>
       ) : null}
@@ -294,11 +294,11 @@ function LinkCard({ item, baseUrl, icon, onPress }) {
             {t(`discovery.refTypes.${item.refType}`, item.refType)}
           </Text>
         </View>
-        <Text className="font-ui text-sm font-bold text-base-content leading-snug" numberOfLines={2}>
+        <Text className="font-ui text-sm font-bold text-base-content leading-snug" numberOfLines={2} style={dirStyle(item.title)}>
           {item.title}
         </Text>
         {item.summary ? (
-          <Text className="font-ui text-xs text-base-content/65 leading-relaxed mt-1" numberOfLines={2}>
+          <Text className="font-ui text-xs text-base-content/65 leading-relaxed mt-1" numberOfLines={2} style={dirStyle(item.summary)}>
             {item.summary}
           </Text>
         ) : null}
@@ -347,7 +347,7 @@ export function MediaCard({ item, baseUrl }) {
       <View className="absolute left-0 right-0 bottom-0 h-9 bg-black/50" />
       <View className="absolute left-0 right-0 bottom-0 px-2 py-1.5 flex-row items-center">
         <Avatar actor={author} size={16} baseUrl={baseUrl} />
-        <Text className="font-ui text-[10px] text-white ml-1.5 flex-1" numberOfLines={1}>
+        <Text className="font-ui text-[10px] text-white ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
           {author.name || author.id}
         </Text>
       </View>
@@ -382,7 +382,7 @@ function ServerCard({ item, baseUrl, onPress }) {
           </View>
         )}
         <View className="flex-1 ml-3 min-w-0">
-          <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1}>
+          <Text className="font-ui text-sm font-bold text-base-content" numberOfLines={1} style={dirStyle(item.name)}>
             {item.name}
           </Text>
           <Text className="font-ui text-[10px] uppercase tracking-[0.14em] text-base-content/45 mt-0.5" numberOfLines={1}>
@@ -392,7 +392,7 @@ function ServerCard({ item, baseUrl, onPress }) {
         </View>
       </View>
       {item.description ? (
-        <Text className="font-ui text-xs text-base-content/70 leading-relaxed mt-2" numberOfLines={2}>
+        <Text className="font-ui text-xs text-base-content/70 leading-relaxed mt-2" numberOfLines={2} style={dirStyle(item.description)}>
           {item.description}
         </Text>
       ) : null}

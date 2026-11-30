@@ -26,7 +26,7 @@ import { extractCircleId } from "../../lib/circles.js";
 import { selectActiveAccount } from "../../state/accountsSlice.js";
 import { useInk } from "../../lib/useInk.js";
 import { toast } from "../../lib/toast.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 export function CopyCircleMenu({ circle, compact = false }) {
   const router = useRouter();
   const client = useActiveClient();
@@ -201,6 +201,7 @@ export function CopyCircleMenu({ circle, compact = false }) {
                         <Text
                           className="font-ui text-base text-base-content"
                           numberOfLines={1}
+                          style={dirStyle(c.name)}
                         >
                           {c.name}
                         </Text>

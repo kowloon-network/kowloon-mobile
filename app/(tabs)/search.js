@@ -36,7 +36,7 @@ import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { selectActiveAccount } from "../../src/state/accountsSlice.js";
 import { resolveImageUrl } from "../../src/lib/resolveImageUrl.js";
 import { useInk } from "../../src/lib/useInk.js";
-
+import { dirStyle } from "../../src/lib/textDirection.js";
 const MIN_QUERY = 2;
 const ALL_PREVIEW = 4; // results shown per type on the "All" tab
 
@@ -532,6 +532,7 @@ function ServerResultCard({ server, baseUrl, onPress }) {
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}
+          style={dirStyle(name)}
         >
           {name}
         </Text>
@@ -548,6 +549,7 @@ function ServerResultCard({ server, baseUrl, onPress }) {
           <Text
             className="font-ui text-xs text-base-content/70 leading-snug mt-1"
             numberOfLines={2}
+            style={dirStyle(server.description)}
           >
             {server.description}
           </Text>
@@ -623,6 +625,7 @@ function UserResultRow({ user, baseUrl, onPress }) {
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}
+          style={dirStyle(name)}
         >
           {name}
         </Text>
@@ -641,7 +644,7 @@ function SectionHeader({ title, showSeeAll, onSeeAll }) {
   const { t } = useTranslation();
   return (
     <View className="flex-row items-center justify-between px-5 pt-5 pb-2 bg-base-100">
-      <Text accessibilityRole="header" className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/55">
+      <Text accessibilityRole="header" className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/55" style={dirStyle(title)}>
         {title}
       </Text>
       {showSeeAll ? (

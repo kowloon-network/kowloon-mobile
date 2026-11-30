@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { GroupAvatar } from "./GroupAvatar.jsx";
 import { RSVP_POLICIES } from "../../lib/groups.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 // Phrasebook versions of the labels in lib/groups.js (same rules, keyed by
 // value so they translate). Shared by the group screens.
 export function groupVisibilityText(t, to, serverDomain) {
@@ -43,6 +43,7 @@ export function GroupCard({ group, serverDomain, baseUrl, onPress }) {
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}
+          style={dirStyle(group?.name)}
         >
           {group?.name}
         </Text>
@@ -79,6 +80,7 @@ export function GroupCard({ group, serverDomain, baseUrl, onPress }) {
           <Text
             className="font-ui text-xs text-base-content/70 leading-snug mt-1"
             numberOfLines={2}
+            style={dirStyle(group.summary)}
           >
             {group.summary}
           </Text>

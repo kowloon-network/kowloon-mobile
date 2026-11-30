@@ -6,7 +6,7 @@ import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 
 import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
 import { timeAgo } from "../../lib/time.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 function hostOf(url) {
   if (!url) return "";
   try {
@@ -51,6 +51,7 @@ export function BookmarkCard({ bookmark, baseUrl }) {
         <Text
           className="font-ui text-base text-base-content leading-snug"
           numberOfLines={2}
+          style={dirStyle(bookmark?.title || bookmark?.href)}
         >
           {bookmark?.title || bookmark?.href}
         </Text>

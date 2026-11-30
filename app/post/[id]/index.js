@@ -28,7 +28,7 @@ import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { useKeyboardInset } from "../../../src/lib/useKeyboardInset.js";
 import { useTypography } from "../../../src/lib/TypographyContext.js";
 import { timeAgo } from "../../../src/lib/time.js";
-
+import { dirStyle } from "../../../src/lib/textDirection.js";
 // Same accent palette as the feed card — keep these in sync.
 const TYPE_BAR = {
   Note: "bg-post-note",
@@ -300,6 +300,7 @@ export default function PostDetail() {
                   <Text
                     className="font-ui text-sm font-bold text-base-content"
                     numberOfLines={1}
+                    style={dirStyle(actor.name || actor.id)}
                   >
                     {actor.name || actor.id}
                   </Text>

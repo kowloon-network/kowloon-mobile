@@ -24,7 +24,7 @@ import { GroupAvatar } from "../groups/GroupAvatar.jsx";
 import { useActiveClient } from "../../lib/useActiveClient.js";
 import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
 import { useInk } from "../../lib/useInk.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 const SQUARE = 168;
 const MAX = 18;
 const sq = { width: SQUARE, height: SQUARE };
@@ -41,7 +41,7 @@ function LinkSquare({ item, Icon, onPress }) {
           {t(`discovery.refTypes.${item.refType}`, item.refType)}
         </Text>
       </View>
-      <Text className="font-ui text-sm font-bold text-base-content leading-snug" numberOfLines={2}>
+      <Text className="font-ui text-sm font-bold text-base-content leading-snug" numberOfLines={2} style={dirStyle(item.title || item.name)}>
         {item.title || item.name}
       </Text>
       {blurb ? (
@@ -73,7 +73,7 @@ function SquareCard({ item, baseUrl, router }) {
             <WarningTile label={warning.label} small />
             <View className="flex-row items-center px-3 pb-3">
               <Avatar actor={author} size={16} baseUrl={baseUrl} />
-              <Text className="font-ui text-[10px] text-base-content/60 ml-1.5 flex-1" numberOfLines={1}>
+              <Text className="font-ui text-[10px] text-base-content/60 ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
                 {author.name || author.id}
               </Text>
             </View>
@@ -98,7 +98,7 @@ function SquareCard({ item, baseUrl, router }) {
               ) : null}
               <View className="flex-row items-center mt-1.5">
                 <Avatar actor={author} size={16} baseUrl={baseUrl} />
-                <Text className="font-ui text-[10px] text-white/90 ml-1.5 flex-1" numberOfLines={1}>
+                <Text className="font-ui text-[10px] text-white/90 ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
                   {author.name || author.id}
                 </Text>
               </View>
@@ -124,7 +124,7 @@ function SquareCard({ item, baseUrl, router }) {
           </Text>
           <View className="flex-row items-center mt-2">
             <Avatar actor={author} size={16} baseUrl={baseUrl} />
-            <Text className="font-ui text-[10px] text-base-content/60 ml-1.5 flex-1" numberOfLines={1}>
+            <Text className="font-ui text-[10px] text-base-content/60 ml-1.5 flex-1" numberOfLines={1} style={dirStyle(author.name || author.id)}>
               {author.name || author.id}
             </Text>
           </View>
@@ -140,7 +140,7 @@ function SquareCard({ item, baseUrl, router }) {
           className="bg-base-100 border border-base-300 p-3"
         >
           <CircleAvatar circle={item} size={40} baseUrl={baseUrl} />
-          <Text className="font-ui text-sm font-bold text-base-content mt-2" numberOfLines={1}>
+          <Text className="font-ui text-sm font-bold text-base-content mt-2" numberOfLines={1} style={dirStyle(item.name)}>
             {item.name}
           </Text>
           {typeof item.memberCount === "number" && item.memberCount > 0 ? (
@@ -149,7 +149,7 @@ function SquareCard({ item, baseUrl, router }) {
             </Text>
           ) : null}
           {item.summary ? (
-            <Text className="font-ui text-[11px] text-base-content/70 leading-snug mt-1" numberOfLines={3}>
+            <Text className="font-ui text-[11px] text-base-content/70 leading-snug mt-1" numberOfLines={3} style={dirStyle(item.summary)}>
               {item.summary}
             </Text>
           ) : null}
@@ -164,7 +164,7 @@ function SquareCard({ item, baseUrl, router }) {
           className="bg-base-100 border border-base-300 p-3"
         >
           <GroupAvatar group={item} size={40} baseUrl={baseUrl} />
-          <Text className="font-ui text-sm font-bold text-base-content mt-2" numberOfLines={1}>
+          <Text className="font-ui text-sm font-bold text-base-content mt-2" numberOfLines={1} style={dirStyle(item.name)}>
             {item.name}
           </Text>
           {typeof item.memberCount === "number" && item.memberCount > 0 ? (
@@ -173,7 +173,7 @@ function SquareCard({ item, baseUrl, router }) {
             </Text>
           ) : null}
           {item.summary ? (
-            <Text className="font-ui text-[11px] text-base-content/70 leading-snug mt-1" numberOfLines={3}>
+            <Text className="font-ui text-[11px] text-base-content/70 leading-snug mt-1" numberOfLines={3} style={dirStyle(item.summary)}>
               {item.summary}
             </Text>
           ) : null}

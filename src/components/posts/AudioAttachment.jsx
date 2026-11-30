@@ -5,7 +5,7 @@
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAudioBar } from "../../lib/AudioPlayerProvider.jsx";
-
+import { dirStyle } from "../../lib/textDirection.js";
 export function AudioAttachment({ att }) {
   const { t } = useTranslation();
   const audio = useAudioBar();
@@ -28,7 +28,7 @@ export function AudioAttachment({ att }) {
         <Text className="font-ui text-lg text-base-content w-7">
           {playing ? "⏸" : "▶"}
         </Text>
-        <Text className="font-ui text-sm text-base-content flex-1 mx-2" numberOfLines={1}>
+        <Text className="font-ui text-sm text-base-content flex-1 mx-2" numberOfLines={1} style={dirStyle(title)}>
           {title}
         </Text>
         {isCurrent ? (

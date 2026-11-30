@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import { Avatar } from "./Avatar.jsx";
 import { useActiveClient } from "../../lib/useActiveClient.js";
 import { selectActiveAccount } from "../../state/accountsSlice.js";
-
+import { dirStyle } from "../../lib/textDirection.js";
 export function ReactorsModal({ visible, postId, onClose }) {
   const { t } = useTranslation();
   const client = useActiveClient();
@@ -99,7 +99,7 @@ export function ReactorsModal({ visible, postId, onClose }) {
                   className="flex-row items-center px-5 py-3 border-b border-base-300"
                 >
                   <Avatar actor={r.actor ?? { id: r.actorId }} size={32} baseUrl={account?.baseUrl} />
-                  <Text className="flex-1 font-ui text-sm text-base-content ml-3" numberOfLines={1}>
+                  <Text className="flex-1 font-ui text-sm text-base-content ml-3" numberOfLines={1} style={dirStyle(r.actor?.name ?? r.actor?.username ?? r.actorId)}>
                     {r.actor?.name ?? r.actor?.username ?? r.actorId}
                   </Text>
                   <Text style={{ fontSize: 18, lineHeight: 22 }}>{r.emoji}</Text>

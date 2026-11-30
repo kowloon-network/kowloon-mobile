@@ -25,7 +25,7 @@ import { AppHeader } from "../../../src/components/nav/AppHeader.jsx";
 import { Button } from "../../../src/components/ui/Button.jsx";
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
-
+import { dirStyle } from "../../../src/lib/textDirection.js";
 export default function PendingRequests() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
@@ -160,6 +160,7 @@ export default function PendingRequests() {
                 <Text
                   className="font-ui text-sm font-bold text-base-content"
                   numberOfLines={1}
+                  style={dirStyle(u.name || u.id)}
                 >
                   {u.name || u.id}
                 </Text>

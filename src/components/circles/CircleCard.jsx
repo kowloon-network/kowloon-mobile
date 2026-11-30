@@ -5,7 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { CircleAvatar } from "./CircleAvatar.jsx";
-
+import { dirStyle } from "../../lib/textDirection.js";
 // Phrasebook version of circleVisibilityLabel in lib/circles.js (same rules:
 // "@public", "@<domain>", otherwise self-only). Shared by the circle screens.
 export function circleVisibilityText(t, to, serverDomain) {
@@ -31,6 +31,7 @@ export function CircleCard({ circle, serverDomain, baseUrl, onPress }) {
         <Text
           className="font-ui text-lg text-base-content leading-tight"
           numberOfLines={1}
+          style={dirStyle(circle?.name)}
         >
           {circle?.name}
         </Text>
@@ -53,6 +54,7 @@ export function CircleCard({ circle, serverDomain, baseUrl, onPress }) {
           <Text
             className="font-ui text-xs text-base-content/70 leading-snug mt-1"
             numberOfLines={2}
+            style={dirStyle(circle.summary)}
           >
             {circle.summary}
           </Text>
