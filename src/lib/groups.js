@@ -41,7 +41,7 @@ export const RSVP_POLICIES = [
   {
     value: "serverApproval",
     label: "Server approval",
-    summary: "Server members need no approval; remote users do.",
+    summary: "Only members of this server can join, and each request needs approval.",
   },
   {
     value: "approvalOnly",

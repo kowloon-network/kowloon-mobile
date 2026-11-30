@@ -14,6 +14,7 @@ import {
   Smile,
   Users,
 } from "lucide-react-native";
+import { t } from "./i18n.js";
 
 // `follow` is intentionally absent — adding someone to a circle is a private
 // act of curation in Kowloon, the followed person is never notified. See
@@ -24,12 +25,12 @@ import {
 // icon itself stays a single muted ink color regardless of type. Mirrors
 // web's NOTIF_COLORS (NotificationsPage.jsx).
 export const NOTIF_TYPES = {
-  reply: { label: "Reply", Icon: MessageCircle, color: "bg-primary" },
-  react: { label: "Reaction", Icon: Smile, color: "bg-error" },
-  new_post: { label: "New post", Icon: Newspaper, color: "bg-base-content/60" },
-  join_request: { label: "Join request", Icon: Users, color: "bg-secondary" },
-  join_approved: { label: "Join approved", Icon: Check, color: "bg-secondary" },
-  moderation: { label: "Moderation", Icon: Flag, color: "bg-warning" },
+  reply: { get label() { return t("notif.types.reply"); }, Icon: MessageCircle, color: "bg-primary" },
+  react: { get label() { return t("notif.types.react"); }, Icon: Smile, color: "bg-error" },
+  new_post: { get label() { return t("notif.types.new_post"); }, Icon: Newspaper, color: "bg-base-content/60" },
+  join_request: { get label() { return t("notif.types.join_request"); }, Icon: Users, color: "bg-secondary" },
+  join_approved: { get label() { return t("notif.types.join_approved"); }, Icon: Check, color: "bg-secondary" },
+  moderation: { get label() { return t("notif.types.moderation"); }, Icon: Flag, color: "bg-warning" },
 };
 
 // Returns the mobile router path for a notification, or null if we can't
