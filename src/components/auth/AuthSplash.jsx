@@ -232,6 +232,10 @@ export function AuthSplash() {
 
   return (
     <View
+      // Decorative scene: hidden from screen readers.
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={{ width: "100%", aspectRatio: 1024 / 576, overflow: "hidden", backgroundColor: SCENES[scene].bg }}
     >

@@ -6,10 +6,11 @@
 // screen when you'd already typed it. The server answers the same whether or
 // not the address is registered, so the confirmation says "if".
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../src/components/ui/Button.jsx";
 import { Field } from "../src/components/ui/Field.jsx";
@@ -21,21 +22,27 @@ import { TabletColumns } from "../src/components/layout/TabletColumns.jsx";
 export default function ForgotPassword() {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const { t } = useTranslation();
   const [kowloonId, setKowloonId] = useState(typeof params.id === "string" ? params.id : "");
   const [email, setEmail] = useState("");
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
+  // Read errors aloud on iOS; Android hears them via accessibilityLiveRegion.
+  useEffect(() => {
+    if (error && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
+
   async function handleSubmit() {
     setError(null);
     const parsed = parseKowloonId(kowloonId);
     if (!parsed) {
-      setError("Enter your Kowloon ID, like @you@example.com, so we know which server to ask.");
+      setError(t("auth.forgotEnterKowloonId"));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Enter the email address on your account.");
+      setError(t("auth.forgotEnterEmail"));
       return;
     }
     setSending(true);
@@ -46,8 +53,8 @@ export default function ForgotPassword() {
     } catch (e) {
       setError(
         e?.name === "NetworkError"
-          ? `Couldn't reach ${parsed.domain}. Check the server name and your connection.`
-          : e?.message || "Something went wrong. Please try again."
+          ? t("auth.forgotNetworkError", { domain: parsed.domain })
+          : e?.message || t("auth.somethingWrongRetry")
       );
     } finally {
       setSending(false);
@@ -63,51 +70,57 @@ export default function ForgotPassword() {
         >
           <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
             <View className="flex-1 px-6 pt-10 pb-8">
-              <Eyebrow>Reset password</Eyebrow>
+              <Eyebrow>{t("auth.resetPassword")}</Eyebrow>
               <Heading className="text-4xl mt-2 mb-6 leading-tight">
-                {sent ? "Check your email." : "Forgot your password?"}
+                {sent ? t("auth.checkEmailHeading") : t("auth.forgotYourPassword")}
               </Heading>
 
               {sent ? (
                 <>
                   <Text className="font-ui text-base text-base-content/75 leading-6 mb-6">
-                    If {email.trim()} belongs to an account on {parseKowloonId(kowloonId)?.domain}, a
-                    reset link is on its way. It works for one hour. Open it, choose a new password,
-                    then come back here to sign in.
+                    {t("auth.forgotSent", {
+                      email: email.trim(),
+                      domain: parseKowloonId(kowloonId)?.domain,
+                    })}
                   </Text>
-                  <Button label="Back to sign in" onPress={() => router.back()} />
+                  <Button label={t("auth.backToSignIn")} onPress={() => router.back()} />
                 </>
               ) : (
                 <>
                   <Text className="font-ui text-base text-base-content/75 leading-6 mb-6">
-                    We'll email you a link to choose a new one.
+                    {t("auth.forgotIntro")}
                   </Text>
                   <Field
-                    label="Kowloon ID"
+                    label={t("auth.kowloonId")}
                     value={kowloonId}
                     onChangeText={setKowloonId}
-                    placeholder="@you@example.com"
+                    placeholder={t("auth.kowloonIdPlaceholder")}
                     autoCapitalize="none"
                     keyboardType="email-address"
                   />
                   <Field
-                    label="Email on your account"
+                    label={t("auth.emailOnAccount")}
                     value={email}
                     onChangeText={setEmail}
-                    placeholder="you@example.com"
+                    placeholder={t("auth.emailPlaceholder")}
                     autoCapitalize="none"
                     keyboardType="email-address"
                   />
                   {error ? (
-                    <Text className="font-ui text-sm text-error mt-2 mb-2">{error}</Text>
+                    <Text
+                      className="font-ui text-sm text-error mt-2 mb-2"
+                      accessibilityLiveRegion="polite"
+                    >
+                      {error}
+                    </Text>
                   ) : null}
                   <View className="mt-4">
                     <Button
-                      label={sending ? "Sending" : "Send reset link"}
+                      label={sending ? t("auth.sending") : t("auth.sendResetLink")}
                       onPress={handleSubmit}
                       loading={sending}
                     />
-                    <Button label="Back" variant="ghost" onPress={() => router.back()} className="mt-3" />
+                    <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} className="mt-3" />
                   </View>
                 </>
               )}

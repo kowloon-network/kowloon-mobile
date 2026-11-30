@@ -6,6 +6,7 @@
 import { useRouter } from "expo-router";
 import { View, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../src/components/ui/Button.jsx";
 import { Heading, Eyebrow } from "../src/components/ui/Heading.jsx";
@@ -14,6 +15,7 @@ import { AuthSplash } from "../src/components/auth/AuthSplash.jsx";
 
 export default function Welcome() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <SafeAreaView className="flex-1 bg-base-100">
@@ -22,31 +24,30 @@ export default function Welcome() {
         <View>
           <AuthSplash />
           <View className="px-6 pt-6">
-            <Eyebrow>The Kowloon Network</Eyebrow>
+            <Eyebrow>{t("auth.welcomeEyebrow")}</Eyebrow>
             <Heading className="text-5xl mt-3 leading-[1.05]">
-              Welcome.
+              {t("auth.welcomeTitle")}
             </Heading>
             <Text className="font-ui text-base text-base-content/70 mt-4 leading-6">
-              Federated, circle-based social media. To get started, sign in to a
-              server you already have an account on, or join a new one.
+              {t("auth.welcomeBody")}
             </Text>
           </View>
         </View>
 
         <View className="px-6 pb-8">
           <Button
-            label="Log in"
+            label={t("auth.logIn")}
             onPress={() => router.push("/login")}
             className="mb-3"
           />
           <Button
-            label="Register"
+            label={t("auth.register")}
             variant="secondary"
             onPress={() => router.push("/register")}
             className="mb-3"
           />
           <Button
-            label="Scan invite code"
+            label={t("auth.scanInviteCode")}
             variant="ghost"
             onPress={() => router.push("/scan")}
           />

@@ -7,10 +7,11 @@
 //   3. Hit POST /auth/login via an ephemeral KowloonClient. On success,
 //      register the account in Redux + persist, then redirect to the feed.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { useDispatch } from "react-redux";
 import {
+  AccessibilityInfo,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -19,6 +20,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../src/components/ui/Button.jsx";
 import { Field } from "../src/components/ui/Field.jsx";
@@ -31,6 +33,7 @@ import { TabletColumns } from "../src/components/layout/TabletColumns.jsx";
 export default function Login() {
   const router = useRouter();
   const dispatch = useDispatch();
+  const { t } = useTranslation();
 
   const [kowloonId, setKowloonId] = useState("");
   const [password, setPassword] = useState("");
@@ -39,15 +42,20 @@ export default function Login() {
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Read errors aloud on iOS; Android hears them via accessibilityLiveRegion.
+  useEffect(() => {
+    if (error && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
+
   async function handleSubmit() {
     setError(null);
     const parsed = parseKowloonId(kowloonId);
     if (!parsed) {
-      setError("Enter your Kowloon ID, like @you@example.com");
+      setError(t("auth.enterKowloonId"));
       return;
     }
     if (!password) {
-      setError("Password is required.");
+      setError(t("auth.passwordRequired"));
       return;
     }
 
@@ -78,7 +86,7 @@ export default function Login() {
       });
 
       if (!result?.token || !result?.user) {
-        throw new Error("Server didn't return a session token.");
+        throw new Error(t("auth.noSessionToken"));
       }
 
       const account = {
@@ -101,15 +109,15 @@ export default function Login() {
       const status = e?.statusCode;
       let msg;
       if (status === 401) {
-        msg = "That username or password is incorrect.";
+        msg = t("auth.wrongCredentials");
       } else if (status === 403) {
-        msg = e?.message || "This account can't sign in right now.";
+        msg = e?.message || t("auth.cannotSignIn");
       } else if (e?.name === "NetworkError") {
-        msg = "Couldn't reach the server. Check your connection and try again.";
+        msg = t("auth.networkError");
       } else if (typeof status === "number" && status >= 500) {
-        msg = "The server had a problem (it may be briefly restarting). Try again in a moment.";
+        msg = t("auth.serverProblem");
       } else {
-        msg = e?.message || "Login failed. Please try again.";
+        msg = e?.message || t("auth.loginFailed");
       }
       setError(String(msg));
     } finally {
@@ -129,26 +137,26 @@ export default function Login() {
           keyboardShouldPersistTaps="handled"
         >
           <View className="flex-1 px-6 pt-10 pb-8">
-            <Eyebrow>Sign in</Eyebrow>
+            <Eyebrow>{t("auth.signIn")}</Eyebrow>
             <Heading className="text-4xl mt-2 mb-6 leading-tight">
-              Welcome back.
+              {t("auth.loginHeading")}
             </Heading>
 
             <Field
-              label="Kowloon ID"
+              label={t("auth.kowloonId")}
               value={kowloonId}
               onChangeText={setKowloonId}
-              placeholder="@you@example.com"
+              placeholder={t("auth.kowloonIdPlaceholder")}
               autoCapitalize="none"
               keyboardType="email-address"
             />
 
             <Field
-              label="Password"
+              label={t("auth.password")}
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              placeholder="••••••••"
+              placeholder={t("auth.passwordPlaceholder")}
             />
 
             <Pressable
@@ -161,45 +169,51 @@ export default function Login() {
               }
               className="mb-4 -mt-1"
               hitSlop={6}
+              accessibilityRole="button"
             >
               <Text className="font-ui uppercase tracking-[0.2em] text-[11px] text-base-content/60">
-                Forgot your password?
+                {t("auth.forgotYourPassword")}
               </Text>
             </Pressable>
 
             <Pressable
               onPress={() => setShowAdvanced((v) => !v)}
               className="mb-4"
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showAdvanced }}
             >
               <Text className="font-ui uppercase tracking-[0.2em] text-[11px] text-base-content/60">
-                {showAdvanced ? "Hide" : "Use a different server URL"}
+                {showAdvanced ? t("auth.hideServerUrl") : t("auth.useDifferentServerUrl")}
               </Text>
             </Pressable>
 
             {showAdvanced ? (
               <Field
-                label="Server URL"
+                label={t("auth.serverUrl")}
                 value={serverOverride}
                 onChangeText={setServerOverride}
-                placeholder="https://kowloon.example.com"
-                hint="For local development or non-default ports."
+                placeholder={t("auth.serverUrlExamplePlaceholder")}
+                hint={t("auth.serverUrlHint")}
               />
             ) : null}
 
             {error ? (
-              <Text className="font-ui text-sm text-error mt-2 mb-2">
+              <Text
+                className="font-ui text-sm text-error mt-2 mb-2"
+                accessibilityLiveRegion="polite"
+              >
                 {error}
               </Text>
             ) : null}
 
             <View className="mt-4">
               <Button
-                label={submitting ? "Signing in" : "Sign in"}
+                label={submitting ? t("auth.signingIn") : t("auth.signIn")}
                 onPress={handleSubmit}
                 loading={submitting}
               />
               <Button
-                label="Back"
+                label={t("common.back")}
                 variant="ghost"
                 onPress={() => router.back()}
                 className="mt-3"

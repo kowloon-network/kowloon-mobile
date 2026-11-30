@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   selectAccounts,
   selectAccountsStatus,
@@ -19,6 +20,7 @@ let _redirected = false;
 
 export default function NotFound() {
   const router = useRouter();
+  const { t } = useTranslation();
   const status = useSelector(selectAccountsStatus);
   const accounts = useSelector(selectAccounts);
 
@@ -32,7 +34,7 @@ export default function NotFound() {
 
   return (
     <View className="flex-1 items-center justify-center bg-base-100">
-      <ActivityIndicator />
+      <ActivityIndicator accessibilityLabel={t("common.loading")} />
     </View>
   );
 }

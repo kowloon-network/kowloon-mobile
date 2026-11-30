@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Globe } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader } from "../src/components/nav/AppHeader.jsx";
 import { useActiveClient } from "../src/lib/useActiveClient.js";
@@ -27,6 +28,7 @@ function ServerAvatar({ server, baseUrl }) {
       <Image
         source={{ uri: src }}
         style={{ width: 44, height: 44 }}
+        accessible={false}
         className="  bg-base-200"
         onError={() => setFailed(true)}
       />
@@ -43,9 +45,11 @@ function ServerAvatar({ server, baseUrl }) {
 }
 
 function ServerRow({ server, baseUrl, onPress }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row items-center px-5 py-4   bg-base-100"
     >
@@ -60,7 +64,10 @@ function ServerRow({ server, baseUrl, onPress }) {
         <Text className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/50 mt-0.5">
           {server.domain}
           {typeof server.userCount === "number"
-            ? `  ·  ${server.userCount.toLocaleString()} users`
+            ? `  ·  ${t("auth.serverUserCount", {
+                count: server.userCount,
+                formatted: server.userCount.toLocaleString(),
+              })}`
             : ""}
         </Text>
         {server.description ? (
@@ -80,6 +87,7 @@ export default function Servers() {
   const router = useRouter();
   const client = useActiveClient();
   const baseUrl = client?.http?.baseUrl;
+  const { t } = useTranslation();
 
   const [servers, setServers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -96,20 +104,20 @@ export default function Servers() {
         const res = await client.feeds.getServers({ limit: 50, sort: "name" });
         setServers(res?.orderedItems || res?.items || []);
       } catch (e) {
-        setError(e?.message || "Couldn't load servers.");
+        setError(e?.message || t("auth.couldNotLoadServers"));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client]
+    [client, t]
   );
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="Other Servers" />
+      <AppHeader back title={t("auth.otherServers")} />
 
       <FlatList
         data={servers}
@@ -132,7 +140,7 @@ export default function Servers() {
         ListEmptyComponent={
           loading ? (
             <View className="py-20 items-center">
-              <ActivityIndicator />
+              <ActivityIndicator accessibilityLabel={t("common.loading")} />
             </View>
           ) : error ? (
             <View className="px-6 py-20 items-center">
@@ -141,21 +149,22 @@ export default function Servers() {
               </Text>
               <Pressable
                 onPress={() => load()}
+                accessibilityRole="button"
                 className="  px-5 py-2.5"
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
               >
                 <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content">
-                  Retry
+                  {t("common.retry")}
                 </Text>
               </Pressable>
             </View>
           ) : (
             <View className="px-6 py-20 items-center">
               <Text className="font-ui text-base text-base-content/60 text-center">
-                No other servers discovered yet.
+                {t("auth.noOtherServers")}
               </Text>
               <Text className="font-ui text-sm text-base-content/45 text-center leading-6 mt-2">
-                Add a server to one of your Circles to start discovering.
+                {t("auth.noOtherServersHint")}
               </Text>
             </View>
           )

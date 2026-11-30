@@ -11,8 +11,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../src/components/ui/Button.jsx";
 import { Heading, Eyebrow } from "../src/components/ui/Heading.jsx";
@@ -20,6 +21,7 @@ import { parseInviteUrl } from "../src/lib/inviteUrl.js";
 
 export default function Scan() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
   const [error, setError] = useState(null);
   // Once we've matched a valid QR, latch so the next frames don't fire too.
@@ -38,7 +40,9 @@ export default function Scan() {
     if (handledRef.current) return;
     const parsed = parseInviteUrl(data);
     if (!parsed) {
-      setError("That QR isn't a Kowloon invite. Try again.");
+      const msg = t("auth.notAnInvite");
+      setError(msg);
+      AccessibilityInfo.announceForAccessibility(msg);
       // Allow another scan after a moment.
       setTimeout(() => setError(null), 2500);
       return;
@@ -64,22 +68,22 @@ export default function Scan() {
       <SafeAreaView className="flex-1 bg-base-100">
         <View className="flex-1 px-6 pt-10 pb-8 justify-between">
           <View>
-            <Eyebrow>Scan</Eyebrow>
+            <Eyebrow>{t("auth.scan")}</Eyebrow>
             <Heading className="text-4xl mt-2 mb-4 leading-tight">
-              Camera access needed.
+              {t("auth.cameraNeeded")}
             </Heading>
             <Text className="font-ui text-base text-base-content/70 leading-6">
               {permission.canAskAgain
-                ? "We use your camera only to read invite QR codes — no photos are stored or sent anywhere."
-                : "Camera permission is blocked. Open the system settings for Expo Go (or this app) to allow it, then come back."}
+                ? t("auth.cameraWhy")
+                : t("auth.cameraBlocked")}
             </Text>
           </View>
           <View>
             {permission.canAskAgain ? (
-              <Button label="Allow camera" onPress={requestPermission} />
+              <Button label={t("auth.allowCamera")} onPress={requestPermission} />
             ) : null}
             <Button
-              label="Back"
+              label={t("common.back")}
               variant="ghost"
               onPress={() => router.back()}
               className="mt-3"
@@ -105,9 +109,9 @@ export default function Scan() {
         pointerEvents="box-none"
       >
         <View className="px-6 pt-3 pb-4 bg-black/55">
-          <Eyebrow className="text-base-100/80">Scan</Eyebrow>
+          <Eyebrow className="text-base-100/80">{t("auth.scan")}</Eyebrow>
           <Text className="font-ui text-xl text-base-100 mt-1">
-            Point at an invite QR.
+            {t("auth.pointAtQr")}
           </Text>
         </View>
       </SafeAreaView>
@@ -131,11 +135,12 @@ export default function Scan() {
           ) : null}
           <Pressable
             onPress={() => router.back()}
+            accessibilityRole="button"
             className="  py-3 px-5 items-center"
             android_ripple={{ color: "rgba(255,255,255,0.12)" }}
           >
             <Text className="font-ui uppercase tracking-[0.18em] text-sm text-base-100">
-              Cancel
+              {t("common.cancel")}
             </Text>
           </Pressable>
         </View>

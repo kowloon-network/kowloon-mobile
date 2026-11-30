@@ -7,6 +7,7 @@
 // choice does the navigation. See src/components/ShareSheet.jsx.
 
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Redirect } from "expo-router";
 import { View, ActivityIndicator } from "react-native";
 
@@ -17,6 +18,7 @@ import {
 import { useNavigatorReady } from "../src/lib/navigatorReady.js";
 
 export default function Index() {
+  const { t } = useTranslation();
   const status = useSelector(selectAccountsStatus);
   const accounts = useSelector(selectAccounts);
   // Don't render <Redirect> until the root navigator reports ready -- an
@@ -26,7 +28,7 @@ export default function Index() {
   if (status === "idle" || status === "loading" || !navigatorReady) {
     return (
       <View className="flex-1 items-center justify-center bg-base-100">
-        <ActivityIndicator />
+        <ActivityIndicator accessibilityLabel={t("common.loading")} />
       </View>
     );
   }

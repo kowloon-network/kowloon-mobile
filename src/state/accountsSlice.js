@@ -6,6 +6,7 @@
 // and instantiate the right client.
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { t } from "../lib/i18n.js";
 import {
   rootStorage,
   ROOT_KEYS,
@@ -97,7 +98,7 @@ const slice = createSlice({
       })
       .addCase(hydrateAccounts.rejected, (state, action) => {
         state.status = "error";
-        state.error = action.error?.message || "Failed to load accounts";
+        state.error = action.error?.message || t("auth.failedToLoadAccounts");
       });
   },
 });

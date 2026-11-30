@@ -12,6 +12,7 @@ import { useSelector } from "react-redux";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowRight } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../src/components/ui/Button.jsx";
 import { Eyebrow, Heading } from "../src/components/ui/Heading.jsx";
@@ -21,6 +22,7 @@ import { selectActiveAccount } from "../src/state/accountsSlice.js";
 
 export default function GetStarted() {
   const router = useRouter();
+  const { t } = useTranslation();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
   const baseUrl = client?.http?.baseUrl;
@@ -48,21 +50,21 @@ export default function GetStarted() {
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         {/* Hero */}
         <View className="px-6 pt-10 pb-6  ">
-          <Eyebrow>You're in</Eyebrow>
+          <Eyebrow>{t("auth.youreIn")}</Eyebrow>
           <Heading className="text-4xl mt-2 leading-[1.05]">
-            Welcome to {serverName}.
+            {t("auth.welcomeToServer", { server: serverName })}
           </Heading>
           <Text className="font-ui text-base text-base-content/70 mt-4 leading-6">
-            Jump straight into the community feed, or explore a few things the
-            server recommends first.
+            {t("auth.getStartedBody")}
           </Text>
           <Pressable
             onPress={enterFeed}
+            accessibilityRole="button"
             android_ripple={{ color: "rgba(255,255,255,0.15)" }}
             className="flex-row items-center justify-center bg-primary px-5 py-3.5 mt-6"
           >
             <Text className="font-ui uppercase tracking-[0.16em] text-xs text-primary-content mr-2">
-              Go to the feed
+              {t("auth.goToFeed")}
             </Text>
             <ArrowRight size={15} color="#FAF4E8" strokeWidth={2} />
           </Pressable>
@@ -71,7 +73,7 @@ export default function GetStarted() {
         {/* Curated shelves — same as Discover */}
         {loading ? (
           <View className="py-16 items-center">
-            <ActivityIndicator />
+            <ActivityIndicator accessibilityLabel={t("common.loading")} />
           </View>
         ) : sections.length > 0 ? (
           <View className="pt-7">
@@ -79,16 +81,15 @@ export default function GetStarted() {
               <DiscoveryShelf key={s.id} section={s} baseUrl={baseUrl} />
             ))}
             <View className="px-6 pt-1">
-              <Button label="Go to the feed" onPress={enterFeed} />
+              <Button label={t("auth.goToFeed")} onPress={enterFeed} />
             </View>
           </View>
         ) : (
           <View className="px-6 py-16 items-center">
             <Text className="font-ui text-sm text-base-content/50 text-center mb-6">
-              Nothing recommended yet — dive into the feed to see what's
-              happening.
+              {t("auth.nothingRecommended")}
             </Text>
-            <Button label="Go to the feed" onPress={enterFeed} />
+            <Button label={t("auth.goToFeed")} onPress={enterFeed} />
           </View>
         )}
       </ScrollView>
