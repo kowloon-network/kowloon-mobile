@@ -18,6 +18,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { X } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader, HeaderButton } from "../../src/components/nav/AppHeader.jsx";
 import { Avatar } from "../../src/components/posts/Avatar.jsx";
@@ -28,8 +29,8 @@ import { banMessage } from "../../src/components/admin/blocklistUtils.js";
 import { useStaffRole } from "../../src/lib/useIsAdmin.js";
 
 const TABS = [
-  { key: "active", label: "Active" },
-  { key: "all", label: "All" },
+  { key: "active", label: "admin.active" },
+  { key: "all", label: "admin.all" },
 ];
 
 function isDeactivated(u) {
@@ -42,6 +43,7 @@ function ActionRow({ label, onPress, destructive }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
       className="px-5 py-3.5 border-b border-base-200"
+      accessibilityRole="button"
     >
       <Text
         className={`font-ui text-base ${destructive ? "text-error" : "text-base-content"}`}
@@ -53,6 +55,7 @@ function ActionRow({ label, onPress, destructive }) {
 }
 
 export default function AdminUsers() {
+  const { t } = useTranslation();
   const router = useRouter();
   const client = useActiveClient();
   // Moderators can view, close and restore accounts -- not create, promote or ban.
@@ -87,27 +90,27 @@ export default function AdminUsers() {
   const load = useCallback(
     async (nextTab, { isRefresh = false } = {}) => {
       if (!client) return;
-      const t = nextTab ?? tab;
+      const which = nextTab ?? tab;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
       try {
-        const { list, hasMore: more } = await fetchPage(1, t === "all");
+        const { list, hasMore: more } = await fetchPage(1, which === "all");
         setItems(list);
         setPage(1);
         setHasMore(more);
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load users."
+            ? t("admin.noAdminAccess")
+            : e?.message || t("admin.users.couldntLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, tab, fetchPage]
+    [client, tab, fetchPage, t]
   );
 
   useEffect(() => {
@@ -143,7 +146,7 @@ export default function AdminUsers() {
       if (successPatch) patchUser(u.id, successPatch);
       setSheet(null);
     } catch (e) {
-      Alert.alert("Couldn't complete", e?.message || "Please try again.");
+      Alert.alert(t("admin.couldntComplete"), e?.message || t("admin.pleaseTryAgain"));
     } finally {
       setBusy(false);
     }
@@ -152,12 +155,12 @@ export default function AdminUsers() {
   function onDeactivate() {
     const u = sheet;
     Alert.alert(
-      "Deactivate user?",
-      `${u.profile?.name || u.id} will be signed out and hidden. You can restore them later.`,
+      t("admin.users.deactivateTitle"),
+      t("admin.users.deactivateMsg", { name: u.profile?.name || u.id }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Deactivate",
+          text: t("admin.deactivate"),
           style: "destructive",
           onPress: () =>
             runAction(
@@ -178,10 +181,10 @@ export default function AdminUsers() {
   function onBan() {
     const u = sheet;
     const name = displayName(u);
-    Alert.alert(`Ban ${name}?`, banMessage(name), [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("admin.ban.title", { name }), banMessage(name), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Ban",
+        text: t("admin.ban"),
         style: "destructive",
         onPress: async () => {
           setBusy(true);
@@ -194,9 +197,9 @@ export default function AdminUsers() {
             });
             setItems((arr) => arr.filter((x) => x.id !== u.id));
             closeSheet();
-            Alert.alert("Banned", `${name}'s account and posts are deleted.`);
+            Alert.alert(t("admin.banned"), t("admin.users.bannedMsg", { name }));
           } catch (e) {
-            Alert.alert("Couldn't ban", e?.message || "Please try again.");
+            Alert.alert(t("admin.users.couldntBan"), e?.message || t("admin.pleaseTryAgain"));
           } finally {
             setBusy(false);
           }
@@ -211,11 +214,11 @@ export default function AdminUsers() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Users"
-        right={isMod ? null : <HeaderButton label="New" onPress={() => router.push("/admin/user/new")} />}
+        title={t("admin.users.title")}
+        right={isMod ? null : <HeaderButton label={t("admin.new")} onPress={() => router.push("/admin/user/new")} />}
       />
 
-      <View className="flex-row border-b border-base-200">
+      <View className="flex-row border-b border-base-200" accessibilityRole="tablist">
         {TABS.map((tb) => {
           const active = tab === tb.key;
           return (
@@ -224,13 +227,15 @@ export default function AdminUsers() {
               onPress={() => setTab(tb.key)}
               className={`flex-1 items-center py-3 ${active ? "border-b-2 border-primary" : ""}`}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
             >
               <Text
                 className={`font-ui uppercase tracking-[0.14em] text-[11px] ${
                   active ? "text-base-content" : "text-base-content/45"
                 }`}
               >
-                {tb.label}
+                {t(tb.label)}
               </Text>
             </Pressable>
           );
@@ -251,7 +256,7 @@ export default function AdminUsers() {
           <Text className="font-ui text-sm text-error px-5 py-6">{error}</Text>
         ) : items.length === 0 ? (
           <Text className="font-ui text-base text-base-content/60 text-center py-20">
-            No users found.
+            {t("admin.users.noUsers")}
           </Text>
         ) : (
           <>
@@ -263,6 +268,8 @@ export default function AdminUsers() {
                   onPress={() => setSheet(u)}
                   android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                   className="flex-row items-center px-5 py-3 border-b border-base-200"
+                  accessibilityRole="button"
+                  accessibilityHint={t("admin.users.actionsFor", { name: displayName(u) })}
                 >
                   <Avatar
                     actor={{ name: displayName(u), icon: u.profile?.icon }}
@@ -279,7 +286,7 @@ export default function AdminUsers() {
                   </View>
                   {off ? (
                     <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-error bg-error/10 px-2 py-0.5 ml-2">
-                      Deactivated
+                      {t("admin.users.deactivated")}
                     </Text>
                   ) : null}
                 </Pressable>
@@ -292,12 +299,15 @@ export default function AdminUsers() {
                 disabled={loadingMore}
                 className="py-4 items-center"
                 android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.loadMore")}
+                accessibilityState={{ busy: loadingMore }}
               >
                 {loadingMore ? (
                   <ActivityIndicator size="small" />
                 ) : (
                   <Text className="font-ui uppercase tracking-[0.16em] text-xs text-base-content/50">
-                    Load more
+                    {t("common.loadMore")}
                   </Text>
                 )}
               </Pressable>
@@ -314,14 +324,24 @@ export default function AdminUsers() {
         onRequestClose={closeSheet}
         statusBarTranslucent
       >
-        <Pressable className="flex-1 bg-black/40 justify-end" onPress={() => (busy ? null : closeSheet())}>
-          <Pressable onPress={() => {}}>
+        <Pressable
+          className="flex-1 bg-black/40 justify-end"
+          onPress={() => (busy ? null : closeSheet())}
+          accessible={false}
+        >
+          <Pressable onPress={() => {}} accessible={false}>
             <SafeAreaView edges={["bottom"]} className="bg-base-100">
               <View className="flex-row items-center px-5 py-3 bg-secondary">
-                <Text className="font-ui text-lg text-secondary-content flex-1" numberOfLines={1}>
+                <Text className="font-ui text-lg text-secondary-content flex-1" numberOfLines={1} accessibilityRole="header">
                   {sheet ? displayName(sheet) : ""}
                 </Text>
-                <Pressable onPress={closeSheet} hitSlop={8} disabled={busy}>
+                <Pressable
+                  onPress={closeSheet}
+                  hitSlop={8}
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.close")}
+                >
                   <X size={18} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
                 </Pressable>
               </View>
@@ -333,16 +353,16 @@ export default function AdminUsers() {
               ) : sheet && banning ? (
                 <View className="px-5 py-4">
                   <Text className="font-ui text-sm text-base-content/70 leading-5 mb-3">
-                    Banning permanently deletes this account and everything they posted. Their
-                    username stays reserved and their email can't sign up again.
+                    {t("admin.users.banExplainApp")}
                   </Text>
                   <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55 mb-1.5">
-                    Reason (optional)
+                    {t("admin.reasonOptional")}
                   </Text>
                   <TextInput
                     value={banReason}
                     onChangeText={setBanReason}
-                    placeholder="Why they're being banned"
+                    accessibilityLabel={t("admin.reasonOptional")}
+                    placeholder={t("admin.users.banReasonPlaceholderApp")}
                     placeholderTextColor={ink(0.35)}
                     className="bg-field border border-base-300 px-3 py-2.5 font-ui text-base text-base-content mb-3"
                   />
@@ -354,18 +374,20 @@ export default function AdminUsers() {
                       }}
                       android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                       className="flex-1 items-center py-3 border-2 border-base-300"
+                      accessibilityRole="button"
                     >
                       <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content">
-                        Cancel
+                        {t("common.cancel")}
                       </Text>
                     </Pressable>
                     <Pressable
                       onPress={onBan}
                       android_ripple={{ color: "rgba(0,0,0,0.08)" }}
                       className="flex-1 items-center py-3 bg-error"
+                      accessibilityRole="button"
                     >
                       <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-error-content">
-                        Ban
+                        {t("admin.ban")}
                       </Text>
                     </Pressable>
                   </View>
@@ -373,7 +395,7 @@ export default function AdminUsers() {
               ) : sheet ? (
                 <>
                   <ActionRow
-                    label="View profile"
+                    label={t("admin.users.viewProfile")}
                     onPress={() => {
                       const id = sheet.id;
                       closeSheet();
@@ -383,13 +405,13 @@ export default function AdminUsers() {
                   {isMod ? null : (
                   <>
                   <ActionRow
-                    label="Make admin"
+                    label={t("admin.users.makeAdmin")}
                     onPress={() =>
                       runAction((u) => client.admin.addAdmin({ userId: u.id }))
                     }
                   />
                   <ActionRow
-                    label="Make moderator"
+                    label={t("admin.users.makeMod")}
                     onPress={() =>
                       runAction((u) => client.admin.addMod({ userId: u.id }))
                     }
@@ -398,7 +420,7 @@ export default function AdminUsers() {
                   )}
                   {isDeactivated(sheet) ? (
                     <ActionRow
-                      label="Restore user"
+                      label={t("admin.users.restoreUser")}
                       onPress={() =>
                         runAction(
                           (u) => client.admin.restoreUser({ userId: u.id }),
@@ -407,10 +429,10 @@ export default function AdminUsers() {
                       }
                     />
                   ) : (
-                    <ActionRow label="Deactivate user" destructive onPress={onDeactivate} />
+                    <ActionRow label={t("admin.users.deactivateUser")} destructive onPress={onDeactivate} />
                   )}
                   {sheet.id !== account?.id && !isMod ? (
-                    <ActionRow label="Ban user" destructive onPress={() => setBanning(true)} />
+                    <ActionRow label={t("admin.users.banUser")} destructive onPress={() => setBanning(true)} />
                   ) : null}
                 </>
               ) : null}

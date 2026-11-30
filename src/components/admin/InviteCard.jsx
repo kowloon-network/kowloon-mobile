@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Alert, Image, Pressable, Share, Text, View } from "react-native";
 import { Copy, Share2, QrCode } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { useInk } from "../../lib/useInk.js";
 
@@ -17,6 +18,7 @@ try {
 }
 
 export function InviteCard({ invite, onDeactivate, initiallyShowQr = false }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const [showQr, setShowQr] = useState(initiallyShowQr);
   const url = invite.url || invite.code;
@@ -25,7 +27,7 @@ export function InviteCard({ invite, onDeactivate, initiallyShowQr = false }) {
 
   async function copy() {
     await Clipboard.setStringAsync(url || "");
-    Alert.alert("Copied", "Invite link copied to the clipboard.");
+    Alert.alert(t("admin.copied"), t("admin.invites.copiedMsg"));
   }
   async function share() {
     try {
@@ -39,11 +41,11 @@ export function InviteCard({ invite, onDeactivate, initiallyShowQr = false }) {
     <View className="px-5 py-4 border-b border-base-200">
       <View className="flex-row items-center mb-1">
         <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/45 bg-base-200 px-2 py-0.5">
-          {invite.type === "individual" ? "Individual" : "Open link"}
+          {invite.type === "individual" ? t("admin.invites.type.individual") : t("admin.invites.type.open")}
         </Text>
         {!active ? (
           <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-error bg-error/10 px-2 py-0.5 ml-2">
-            Inactive
+            {t("admin.inactive")}
           </Text>
         ) : null}
       </View>
@@ -62,30 +64,47 @@ export function InviteCard({ invite, onDeactivate, initiallyShowQr = false }) {
         </Text>
       ) : null}
       <Text className="font-ui text-[11px] text-base-content/45 mt-1">
-        {used > 0 ? `${used} redeemed` : "Not yet redeemed"}
-        {invite.maxRedemptions ? ` · limit ${invite.maxRedemptions}` : ""}
+        {invite.maxRedemptions
+          ? used > 0
+            ? t("admin.invites.redeemedLimit", { count: used, max: invite.maxRedemptions })
+            : t("admin.invites.notRedeemedLimit", { max: invite.maxRedemptions })
+          : used > 0
+          ? t("admin.invites.redeemed", { count: used })
+          : t("admin.invites.notRedeemed")}
       </Text>
 
       {showQr && invite.qrCode ? (
         <View className="items-center py-3">
-          <Image source={{ uri: invite.qrCode }} style={{ width: 160, height: 160 }} resizeMode="contain" />
+          <Image
+            source={{ uri: invite.qrCode }}
+            style={{ width: 160, height: 160 }}
+            resizeMode="contain"
+            accessibilityRole="image"
+            accessibilityLabel={t("admin.invites.qrAlt")}
+          />
         </View>
       ) : null}
 
       <View className="flex-row items-center mt-3" style={{ gap: 8 }}>
-        <Pressable onPress={copy} className="flex-row items-center bg-base-200 px-3 py-2" android_ripple={{ color: "rgba(0,0,0,0.08)" }}>
+        <Pressable onPress={copy} className="flex-row items-center bg-base-200 px-3 py-2" android_ripple={{ color: "rgba(0,0,0,0.08)" }} accessibilityRole="button">
           <Copy size={12} color={ink(0.7)} strokeWidth={1.75} />
-          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ml-1.5">Copy</Text>
+          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ml-1.5">{t("common.copy")}</Text>
         </Pressable>
-        <Pressable onPress={share} className="flex-row items-center bg-base-200 px-3 py-2" android_ripple={{ color: "rgba(0,0,0,0.08)" }}>
+        <Pressable onPress={share} className="flex-row items-center bg-base-200 px-3 py-2" android_ripple={{ color: "rgba(0,0,0,0.08)" }} accessibilityRole="button">
           <Share2 size={12} color={ink(0.7)} strokeWidth={1.75} />
-          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ml-1.5">Share</Text>
+          <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ml-1.5">{t("common.share")}</Text>
         </Pressable>
         {invite.qrCode ? (
-          <Pressable onPress={() => setShowQr((v) => !v)} className="flex-row items-center bg-base-200 px-3 py-2" android_ripple={{ color: "rgba(0,0,0,0.08)" }}>
+          <Pressable
+            onPress={() => setShowQr((v) => !v)}
+            className="flex-row items-center bg-base-200 px-3 py-2"
+            android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showQr }}
+          >
             <QrCode size={12} color={ink(0.7)} strokeWidth={1.75} />
             <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-base-content ml-1.5">
-              {showQr ? "Hide QR" : "QR"}
+              {showQr ? t("admin.invites.hideQr") : t("admin.invites.qr")}
             </Text>
           </Pressable>
         ) : null}
@@ -94,8 +113,9 @@ export function InviteCard({ invite, onDeactivate, initiallyShowQr = false }) {
             onPress={() => onDeactivate(invite)}
             className="flex-row items-center px-3 py-2"
             android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+            accessibilityRole="button"
           >
-            <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-error">Deactivate</Text>
+            <Text className="font-ui uppercase tracking-[0.12em] text-[10px] text-error">{t("admin.deactivate")}</Text>
           </Pressable>
         ) : null}
       </View>

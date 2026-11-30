@@ -5,12 +5,14 @@ import { useCallback, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader, HeaderButton } from "../../src/components/nav/AppHeader.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { InviteCard } from "../../src/components/admin/InviteCard.jsx";
 
 export default function AdminInvites() {
+  const { t } = useTranslation();
   const client = useActiveClient();
   const router = useRouter();
 
@@ -31,15 +33,15 @@ export default function AdminInvites() {
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load invites."
+            ? t("admin.noAdminAccess")
+            : e?.message || t("admin.invites.couldntLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client]
+    [client, t]
   );
 
   // Reload on every visit, so an invite made on the New screen shows up.
@@ -50,10 +52,10 @@ export default function AdminInvites() {
   );
 
   function onDeactivate(invite) {
-    Alert.alert("Deactivate invite?", "The link will stop working.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("admin.invites.deactivateTitle"), t("admin.invites.deactivateMsg"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Deactivate",
+        text: t("admin.deactivate"),
         style: "destructive",
         onPress: async () => {
           try {
@@ -62,7 +64,7 @@ export default function AdminInvites() {
               arr.map((i) => (i.id === invite.id ? { ...i, active: false } : i))
             );
           } catch (e) {
-            Alert.alert("Couldn't deactivate", e?.message || "Please try again.");
+            Alert.alert(t("admin.invites.couldntDeactivate"), e?.message || t("admin.pleaseTryAgain"));
           }
         },
       },
@@ -73,8 +75,8 @@ export default function AdminInvites() {
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader
         back
-        title="Invites"
-        right={<HeaderButton label="New" onPress={() => router.push("/admin/invite/new")} />}
+        title={t("admin.invites.title")}
+        right={<HeaderButton label={t("admin.new")} onPress={() => router.push("/admin/invite/new")} />}
       />
 
       <ScrollView
@@ -89,9 +91,9 @@ export default function AdminInvites() {
           <Text className="font-ui text-sm text-error px-5 py-6">{error}</Text>
         ) : items.length === 0 ? (
           <View className="px-6 py-20 items-center">
-            <Text className="font-ui text-base text-base-content/70 text-center mb-1">No invites yet.</Text>
+            <Text className="font-ui text-base text-base-content/70 text-center mb-1">{t("admin.invites.empty")}</Text>
             <Text className="font-ui text-sm text-base-content/45 text-center leading-6">
-              Tap New to create an open link or email someone an invite.
+              {t("admin.invites.emptyHint")}
             </Text>
           </View>
         ) : (

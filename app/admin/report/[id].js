@@ -14,16 +14,18 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { EyeOff, Trash2, UserX, Flame, ExternalLink, TriangleAlert } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader } from "../../../src/components/nav/AppHeader.jsx";
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { useInk } from "../../../src/lib/useInk.js";
 import {
-  TYPE_LABELS,
   StatusChip,
   fmtDate,
   personName,
   reasonLabel,
+  typeLabel as typeLabelOf,
+  typeLower as typeLowerOf,
 } from "../../../src/components/admin/ReportsList.jsx";
 import { banMessage, domainOf, ownDomain } from "../../../src/components/admin/blocklistUtils.js";
 import { useStaffRole } from "../../../src/lib/useIsAdmin.js";
@@ -41,7 +43,7 @@ const DANGER = "#CC272E";
 
 function Field({ label, children }) {
   return (
-    <View className="py-3 border-b border-base-200">
+    <View className="py-3 border-b border-base-200" accessible={false}>
       <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/50 mb-1">
         {label}
       </Text>
@@ -51,11 +53,16 @@ function Field({ label, children }) {
 }
 
 function Person({ person, id }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const pid = person?.id || id;
   if (!pid) return <Text className="font-ui text-sm text-base-content/40">--</Text>;
   return (
-    <Pressable onPress={() => router.push(`/user/${encodeURIComponent(pid)}`)}>
+    <Pressable
+      onPress={() => router.push(`/user/${encodeURIComponent(pid)}`)}
+      accessibilityRole="link"
+      accessibilityHint={t("admin.report.openProfile", { name: personName(person, id) })}
+    >
       <Text className="font-ui text-sm font-bold text-base-content">{personName(person, id)}</Text>
       {person?.name ? (
         <Text numberOfLines={1} className="font-ui text-xs text-base-content/50">
@@ -72,6 +79,8 @@ function ActionButton({ icon, label, hint, onPress, disabled, danger }) {
       onPress={onPress}
       disabled={disabled}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
       className={`flex-row items-start px-4 py-3 mb-2 border-2 ${
         danger ? "border-error/40" : "border-base-300"
       } ${disabled ? "opacity-40" : ""}`}
@@ -92,6 +101,7 @@ function ActionButton({ icon, label, hint, onPress, disabled, danger }) {
 }
 
 export default function AdminReport() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const client = useActiveClient();
@@ -110,17 +120,17 @@ export default function AdminReport() {
     try {
       const res = await client.admin.getFlag({ flagId: String(id) });
       setFlag(res?.flag || null);
-      setError(res?.flag ? null : "Report not found.");
+      setError(res?.flag ? null : t("admin.report.notFound"));
     } catch (e) {
       setError(
         e?.status === 404 || e?.statusCode === 404
-          ? "Report not found."
-          : e?.message || "Couldn't load this report."
+          ? t("admin.report.notFound")
+          : e?.message || t("admin.report.couldntLoad")
       );
     } finally {
       setLoading(false);
     }
-  }, [client, id]);
+  }, [client, id, t]);
 
   useEffect(() => {
     load();
@@ -133,7 +143,7 @@ export default function AdminReport() {
       setDone(doneText);
       await load();
     } catch (e) {
-      Alert.alert("That didn't work", e?.message || "Please try again.");
+      Alert.alert(t("admin.didntWork"), e?.message || t("admin.pleaseTryAgain"));
     } finally {
       setBusy(false);
     }
@@ -141,7 +151,7 @@ export default function AdminReport() {
 
   function confirmThen(title, message, buttonText, action, doneText) {
     Alert.alert(title, message, [
-      { text: "Cancel", style: "cancel" },
+      { text: t("common.cancel"), style: "cancel" },
       { text: buttonText, style: "destructive", onPress: () => run(action, doneText) },
     ]);
   }
@@ -149,7 +159,7 @@ export default function AdminReport() {
   if (loading) {
     return (
       <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-        <AppHeader back title="Report" />
+        <AppHeader back title={t("admin.report.title")} />
         <View className="py-20 items-center">
           <ActivityIndicator />
         </View>
@@ -160,36 +170,38 @@ export default function AdminReport() {
   if (!flag) {
     return (
       <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-        <AppHeader back title="Report" />
+        <AppHeader back title={t("admin.report.title")} />
         <Text className="font-ui text-base text-base-content/70 px-5 py-10">{error}</Text>
       </SafeAreaView>
     );
   }
 
-  const t = flag.targetSummary || {};
-  const typeLabel = TYPE_LABELS[flag.targetType] || flag.targetType || "Item";
-  const typeLower = typeLabel.toLowerCase();
+  const ts = flag.targetSummary || {};
+  const typeLabel = typeLabelOf(flag.targetType);
+  const typeLower = typeLowerOf(flag.targetType);
   const isOpen = flag.status === "open";
   const authorName = personName(flag.targetActor, flag.targetActorId);
   const authorId = flag.targetActor?.id || flag.targetActorId;
   const authorIsLocal = !!authorId && domainOf(authorId) === ownDomain(client);
-  const viewRoute = t.exists !== false ? VIEW_ROUTE[flag.targetType]?.(flag.target) : null;
+  const viewRoute = ts.exists !== false ? VIEW_ROUTE[flag.targetType]?.(flag.target) : null;
   const images = [
-    ...(t.image ? [t.image] : []),
-    ...(t.attachments || []).filter((a) => a?.mediaType?.startsWith("image/")).map((a) => a.url),
+    ...(ts.image ? [ts.image] : []),
+    ...(ts.attachments || []).filter((a) => a?.mediaType?.startsWith("image/")).map((a) => a.url),
   ].slice(0, 4);
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="Report" />
+      <AppHeader back title={t("admin.report.title")} />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 96 }}>
         <View className="flex-row items-center mb-2" style={{ gap: 8 }}>
           <StatusChip status={flag.status} />
           <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/50">
-            {typeLabel} -- reported {fmtDate(flag.createdAt)}
+            {t("admin.report.typeReported", { type: typeLabel, date: fmtDate(flag.createdAt) })}
           </Text>
         </View>
-        <Text className="font-reading text-3xl text-base-content mb-5">{reasonLabel(flag.reason)}</Text>
+        <Text className="font-reading text-3xl text-base-content mb-5" accessibilityRole="header">
+          {reasonLabel(flag.reason)}
+        </Text>
 
         {done ? (
           <Text className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4">{done}</Text>
@@ -198,25 +210,25 @@ export default function AdminReport() {
         {/* The reported thing */}
         <View className="border-2 border-base-300 p-4 mb-5">
           <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/50 mb-2">
-            What was reported{t.removed ? " -- removed" : ""}
+            {ts.removed ? t("admin.report.whatReportedRemoved") : t("admin.report.whatReported")}
           </Text>
-          {t.exists === false ? (
+          {ts.exists === false ? (
             <Text className="font-ui text-sm text-base-content/50">
-              This {typeLower} no longer exists.
+              {t("admin.report.noLongerExists", { type: typeLower })}
             </Text>
           ) : (
             <>
-              {t.title ? (
+              {ts.title ? (
                 <Text
                   className={`font-reading text-xl mb-1 ${
-                    t.removed ? "line-through text-base-content/50" : "text-base-content"
+                    ts.removed ? "line-through text-base-content/50" : "text-base-content"
                   }`}
                 >
-                  {t.title}
+                  {ts.title}
                 </Text>
               ) : null}
-              {t.excerpt && t.excerpt !== t.title ? (
-                <Text className="font-ui text-base text-base-content/80 leading-6">{t.excerpt}</Text>
+              {ts.excerpt && ts.excerpt !== ts.title ? (
+                <Text className="font-ui text-base text-base-content/80 leading-6">{ts.excerpt}</Text>
               ) : null}
               {images.length ? (
                 <View className="flex-row flex-wrap mt-3" style={{ gap: 4 }}>
@@ -226,6 +238,7 @@ export default function AdminReport() {
                       source={{ uri }}
                       resizeMode="cover"
                       className="bg-base-200"
+                      accessible={false}
                       style={{ width: images.length === 1 ? "100%" : "49%", aspectRatio: 1 }}
                     />
                   ))}
@@ -234,9 +247,13 @@ export default function AdminReport() {
             </>
           )}
           {viewRoute ? (
-            <Pressable onPress={() => router.push(viewRoute)} className="flex-row items-center mt-3">
+            <Pressable
+              onPress={() => router.push(viewRoute)}
+              className="flex-row items-center mt-3"
+              accessibilityRole="link"
+            >
               <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary mr-1.5">
-                See it in context
+                {t("admin.report.seeInContext")}
               </Text>
               <ExternalLink size={12} color={ink(0.6)} strokeWidth={1.75} />
             </Pressable>
@@ -244,22 +261,26 @@ export default function AdminReport() {
         </View>
 
         <View className="mb-6">
-          <Field label="Posted by">
+          <Field label={t("admin.report.postedBy")}>
             <Person person={flag.targetActor} id={flag.targetActorId} />
           </Field>
-          <Field label="Reported by">
+          <Field label={t("admin.report.reportedBy")}>
             <Person person={flag.reporter} id={flag.actorId} />
           </Field>
           {flag.notes ? (
-            <Field label="Reporter's note">
+            <Field label={t("admin.report.reportersNote")}>
               <Text className="font-ui text-base text-base-content leading-6">{flag.notes}</Text>
             </Field>
           ) : null}
           {!isOpen ? (
-            <Field label={flag.status === "dismissed" ? "Dismissed" : "Resolved"}>
+            <Field label={flag.status === "dismissed" ? t("admin.report.dismissed") : t("admin.report.resolved")}>
               <Text className="font-ui text-sm text-base-content">
-                {fmtDate(flag.resolvedAt)}
-                {flag.resolver ? ` by ${personName(flag.resolver, flag.resolvedBy)}` : ""}
+                {flag.resolver
+                  ? t("admin.report.resolvedBy", {
+                      date: fmtDate(flag.resolvedAt),
+                      name: personName(flag.resolver, flag.resolvedBy),
+                    })
+                  : fmtDate(flag.resolvedAt)}
               </Text>
             </Field>
           ) : null}
@@ -267,63 +288,66 @@ export default function AdminReport() {
 
         {isOpen ? (
           <View>
-            <Text className="font-reading text-2xl text-base-content border-b-2 border-base-300 pb-2 mb-3">
-              What to do
+            <Text
+              className="font-reading text-2xl text-base-content border-b-2 border-base-300 pb-2 mb-3"
+              accessibilityRole="header"
+            >
+              {t("admin.report.whatToDo")}
             </Text>
             <ActionButton
               icon={<EyeOff size={16} color={ink(0.6)} strokeWidth={1.75} />}
-              label="Ignore"
-              hint="Nothing needs doing. The reporter is told no action was taken."
+              label={t("admin.report.ignore")}
+              hint={t("admin.report.ignoreHint")}
               disabled={busy}
               onPress={() =>
                 run(
                   () => client.admin.ignoreFlag({ flagId: flag.id }),
-                  "Report dismissed. The reporter has been told."
+                  t("admin.report.dismissedDone")
                 )
               }
             />
             {flag.targetType === "Post" || flag.targetType === "Reply" ? (
               <ActionButton
                 icon={<TriangleAlert size={16} color={ink(0.6)} strokeWidth={1.75} />}
-                label="Add content warning"
-                hint="Leave it up behind a warning. The reporter and the author are both told."
-                disabled={busy || t.exists === false || t.removed}
+                label={t("admin.report.addCw")}
+                hint={t("admin.report.addCwHintApp")}
+                disabled={busy || ts.exists === false || ts.removed}
                 onPress={() => setCwOpen(true)}
               />
             ) : null}
             <ActionButton
               icon={<Trash2 size={16} color={ink(0.6)} strokeWidth={1.75} />}
-              label="Remove"
-              hint="Take it down. The reporter and the author are both told."
-              disabled={busy || t.exists === false}
+              label={t("admin.report.remove")}
+              hint={t("admin.report.removeHint")}
+              disabled={busy || ts.exists === false}
               onPress={() =>
                 confirmThen(
-                  `Remove this ${typeLower}?`,
-                  `${authorName} will be notified.`,
-                  "Remove",
+                  t("admin.report.removeTitle", { type: typeLower }),
+                  t("admin.report.willBeNotified", { name: authorName }),
+                  t("admin.report.remove"),
                   () => client.admin.removeFlaggedItem({ flagId: flag.id }),
-                  "Removed. The reporter and the author have been told."
+                  t("admin.report.removedDone")
                 )
               }
             />
             {authorIsLocal && isMod ? (
               <Text className="font-ui text-xs text-base-content/55 py-3">
-                Banning a member is an admin's call. If this needs a ban, tell an admin -- or remove the {typeLower} now and leave the ban to them.
+                {t("admin.report.modBanNote", { type: typeLower })}
               </Text>
             ) : authorIsLocal ? (
               <ActionButton
                 danger
                 icon={<UserX size={16} color={DANGER} strokeWidth={1.75} />}
-                label="Ban author"
-                hint="Permanently deletes their account and everything they posted."
+                label={t("admin.report.banAuthor")}
+                hint={t("admin.report.banAuthorHint")}
                 disabled={busy || !authorId}
                 onPress={() =>
                   confirmThen(
-                    `Ban ${authorName}?`,
+                    t("admin.ban.title", { name: authorName }),
                     banMessage(authorName),
-                    "Ban",
+                    t("admin.ban"),
                     () => client.admin.blockFlaggedAuthor({ flagId: flag.id, confirmBan: true }),
-                    `${authorName} is banned: their account and posts are deleted, and their email can't sign up again. The reporter has been told.`
+                    t("admin.report.bannedDoneApp", { name: authorName })
                   )
                 }
               />
@@ -331,16 +355,16 @@ export default function AdminReport() {
               <ActionButton
                 danger
                 icon={<UserX size={16} color={DANGER} strokeWidth={1.75} />}
-                label="Block creator"
-                hint="Refuse everything they send this server. Adds them to the Blocked list."
+                label={t("admin.report.blockCreator")}
+                hint={t("admin.report.blockCreatorHint")}
                 disabled={busy || !authorId}
                 onPress={() =>
                   confirmThen(
-                    `Block ${authorName}?`,
-                    "Everything they send this server will be refused. You can remove them from Moderation > Blocked.",
-                    "Block",
+                    t("admin.report.blockTitle", { name: authorName }),
+                    t("admin.report.blockMsgApp"),
+                    t("admin.report.block"),
                     () => client.admin.blockFlaggedAuthor({ flagId: flag.id }),
-                    `${authorName} is on the Blocked list. The reporter has been told.`
+                    t("admin.report.blockedDone", { name: authorName })
                   )
                 }
               />
@@ -348,16 +372,16 @@ export default function AdminReport() {
             <ActionButton
               danger
               icon={<Flame size={16} color={DANGER} strokeWidth={1.75} />}
-              label="Delete permanently"
-              hint="Gone for good, straight away. Can't be undone."
-              disabled={busy || t.exists === false}
+              label={t("admin.report.deletePermanently")}
+              hint={t("admin.report.deleteHint")}
+              disabled={busy || ts.exists === false}
               onPress={() =>
                 confirmThen(
-                  `Permanently delete this ${typeLower}?`,
-                  "This can't be undone.",
-                  "Delete",
+                  t("admin.report.deleteTitle", { type: typeLower }),
+                  t("admin.report.cantUndo"),
+                  t("common.delete"),
                   () => client.admin.hardDeleteFlaggedItem({ flagId: flag.id }),
-                  "Deleted permanently."
+                  t("admin.report.deletedDone")
                 )
               }
             />
@@ -368,22 +392,22 @@ export default function AdminReport() {
       {cwOpen ? (
         <ContentWarningSheet
           visible
-          title="Add a content warning"
-          doneLabel="Add warning"
+          title={t("admin.report.cwSheetTitle")}
+          doneLabel={t("admin.report.addWarning")}
           value={null}
           sensitive={false}
-          showSensitive={images.length > 0 || (t.attachments || []).length > 0}
+          showSensitive={images.length > 0 || (ts.attachments || []).length > 0}
           busy={busy}
           onClose={() => setCwOpen(false)}
           onDone={(cw, sensitive) => {
             if (!cw && !sensitive) {
-              Alert.alert("Nothing to add", "Choose at least one warning, write a note, or blur the photos.");
+              Alert.alert(t("admin.report.nothingToAdd"), t("admin.report.nothingToAddMsg"));
               return;
             }
             setCwOpen(false);
             run(
               () => client.admin.warnFlaggedItem({ flagId: flag.id, contentWarning: cw, sensitive }),
-              "Content warning added. The reporter and the author have been told."
+              t("admin.report.cwDone")
             );
           }}
         />

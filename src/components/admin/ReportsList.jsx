@@ -9,22 +9,30 @@ import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 
+import { Trans, useTranslation } from "react-i18next";
+
 import { useInk } from "../../lib/useInk.js";
+import { t } from "../../lib/i18n.js";
 
-export const TYPE_LABELS = {
-  Reply: "Reply",
-  Post: "Post",
-  Page: "Page",
-  Bookmark: "Bookmark",
-  Group: "Group",
-  Circle: "Circle",
-  User: "Account",
-};
+const KNOWN_TYPES = new Set(["Reply", "Post", "Page", "Bookmark", "Group", "Circle", "User"]);
 
-export function reasonLabel(reason, fallback = "Report") {
-  if (!reason) return fallback;
+// What the reported thing is called ("Post", "Account"); unknown types show
+// as they come from the server.
+export function typeLabel(type) {
+  if (KNOWN_TYPES.has(type)) return t(`admin.reports.types.${type}`);
+  return type || t("admin.reports.item");
+}
+
+// The same in lower case, for use mid-sentence ("Remove this post?").
+export function typeLower(type) {
+  if (KNOWN_TYPES.has(type)) return t(`admin.reports.typesLower.${type}`);
+  return type ? type.toLowerCase() : t("admin.reports.typesLower.Item");
+}
+
+export function reasonLabel(reason, fallback) {
+  if (!reason) return fallback ?? t("admin.reports.fallback");
   if (typeof reason === "string") return reason;
-  return reason.label || reason.description || reason.code || fallback;
+  return reason.label || reason.description || reason.code || (fallback ?? t("admin.reports.fallback"));
 }
 
 export function fmtDate(d) {
@@ -40,7 +48,7 @@ export function targetLabel(flag) {
   const t = flag?.targetSummary;
   if (t?.title) return t.title;
   if (t?.excerpt) return t.excerpt;
-  if (t && t.exists === false) return "Item no longer exists";
+  if (t && t.exists === false) return t("admin.reports.itemGone");
   return flag?.target || "--";
 }
 
@@ -49,6 +57,7 @@ export function personName(person, fallbackId) {
 }
 
 export function StatusChip({ status }) {
+  const { t } = useTranslation();
   const tone =
     status === "open"
       ? "bg-warning/15 text-warning"
@@ -57,12 +66,13 @@ export function StatusChip({ status }) {
       : "bg-base-200 text-base-content/50";
   return (
     <Text className={`font-ui uppercase tracking-[0.14em] text-[10px] px-2 py-0.5 ${tone}`}>
-      {status}
+      {["open", "resolved", "dismissed"].includes(status) ? t(`admin.reports.status.${status}`) : status}
     </Text>
   );
 }
 
-export function ReportsList({ flags, empty = "No open reports.", showReason = false, showStatus = false }) {
+export function ReportsList({ flags, empty, showReason = false, showStatus = false }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const ink = useInk();
 
@@ -70,7 +80,7 @@ export function ReportsList({ flags, empty = "No open reports.", showReason = fa
     return (
       <View className="border-y border-base-200 py-5 items-center">
         <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/45">
-          {empty}
+          {empty ?? t("admin.dash.noOpenReports")}
         </Text>
       </View>
     );
@@ -80,12 +90,14 @@ export function ReportsList({ flags, empty = "No open reports.", showReason = fa
     <View className="border-t border-base-200">
       {flags.map((flag) => {
         const removed = !!flag.targetSummary?.removed;
+        const type = typeLabel(flag.targetType);
         return (
           <Pressable
             key={flag.id}
             onPress={() => router.push(`/admin/report/${encodeURIComponent(flag.id)}`)}
             android_ripple={{ color: "rgba(0,0,0,0.05)" }}
             className="flex-row items-center py-3 border-b border-base-200"
+            accessibilityRole="button"
           >
             <View className="flex-1 min-w-0 mr-2">
               <Text
@@ -96,16 +108,22 @@ export function ReportsList({ flags, empty = "No open reports.", showReason = fa
               </Text>
               <View className="flex-row flex-wrap items-center mt-0.5" style={{ gap: 6 }}>
                 <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/45">
-                  {TYPE_LABELS[flag.targetType] || flag.targetType || "Item"}
-                  {showReason ? ` -- ${reasonLabel(flag.reason)}` : ""}
+                  {showReason
+                    ? t("admin.reports.typeWithReason", { type, reason: reasonLabel(flag.reason) })
+                    : type}
                 </Text>
                 <Text className="font-ui text-[11px] text-base-content/45">{fmtDate(flag.createdAt)}</Text>
                 {showStatus ? <StatusChip status={flag.status} /> : null}
               </View>
               <Text numberOfLines={1} className="font-ui text-xs text-base-content/65 mt-1">
-                by {personName(flag.targetActor, flag.targetActorId)}
-                <Text className="text-base-content/45"> -- reported by </Text>
-                {personName(flag.reporter, flag.actorId)}
+                <Trans
+                  i18nKey="admin.reports.byLine"
+                  values={{
+                    author: personName(flag.targetActor, flag.targetActorId),
+                    reporter: personName(flag.reporter, flag.actorId),
+                  }}
+                  components={{ muted: <Text className="text-base-content/45" /> }}
+                />
               </Text>
             </View>
             <ChevronRight size={18} color={ink(0.35)} strokeWidth={1.75} />

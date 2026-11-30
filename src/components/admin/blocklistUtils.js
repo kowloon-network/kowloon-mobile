@@ -1,6 +1,8 @@
 // Small helpers shared by the block-list admin views, the report screen and
 // the Users screen.
 
+import { t } from "../../lib/i18n.js";
+
 // This server's own domain, from the client's base URL (protocol and path
 // stripped).
 export function ownDomain(client) {
@@ -46,5 +48,5 @@ export function isConflict(e) {
 }
 
 export function banMessage(name) {
-  return `This permanently deletes ${name}'s account and everything they posted. It can't be undone.`;
+  return t("admin.ban.message", { name });
 }

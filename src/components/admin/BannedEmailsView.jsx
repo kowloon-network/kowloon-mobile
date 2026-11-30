@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { useActiveClient } from "../../lib/useActiveClient.js";
 import { useInk } from "../../lib/useInk.js";
@@ -21,20 +22,21 @@ const SECTIONS = [
   {
     kind: "email",
     key: "emails",
-    title: "Addresses",
+    titleKey: "admin.addresses",
     placeholder: "person@example.com",
-    empty: "No banned addresses.",
+    emptyKey: "admin.emails.emptyAddresses",
   },
   {
     kind: "domain",
     key: "domains",
-    title: "Domains",
+    titleKey: "admin.domains",
     placeholder: "example.com",
-    empty: "No banned domains.",
+    emptyKey: "admin.emails.emptyDomains",
   },
 ];
 
 function Section({ section, items, onAdd, onRemove }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const [value, setValue] = useState("");
   const [note, setNote] = useState("");
@@ -50,7 +52,7 @@ function Section({ section, items, onAdd, onRemove }) {
       setValue("");
       setNote("");
     } catch (e) {
-      setError(e?.message || "Couldn't add that.");
+      setError(e?.message || t("admin.blocklist.couldntAdd"));
     } finally {
       setAdding(false);
     }
@@ -58,11 +60,14 @@ function Section({ section, items, onAdd, onRemove }) {
 
   return (
     <View className="mb-8">
-      <Text className="font-reading text-2xl text-base-content border-b-2 border-base-300 pb-2 mb-3">
-        {section.title}
+      <Text
+        className="font-reading text-2xl text-base-content border-b-2 border-base-300 pb-2 mb-3"
+        accessibilityRole="header"
+      >
+        {t(section.titleKey)}
       </Text>
 
-      <Label>{section.kind === "email" ? "Address" : "Domain"}</Label>
+      <Label>{section.kind === "email" ? t("admin.address") : t("admin.domain")}</Label>
       <TextInput
         value={value}
         onChangeText={setValue}
@@ -71,25 +76,27 @@ function Section({ section, items, onAdd, onRemove }) {
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="email-address"
+        accessibilityLabel={section.kind === "email" ? t("admin.address") : t("admin.domain")}
         className={`${inputCls} mb-3`}
       />
-      <Label>Note (optional)</Label>
+      <Label>{t("admin.noteOptional")}</Label>
       <TextInput
         value={note}
         onChangeText={setNote}
-        placeholder="Why it's banned"
+        placeholder={t("admin.emails.whyBanned")}
         placeholderTextColor={ink(0.35)}
+        accessibilityLabel={t("admin.noteOptional")}
         className={`${inputCls} mb-3`}
       />
       {error ? <Text className="font-ui text-xs text-error mb-3">{error}</Text> : null}
       <View className="flex-row mb-4">
-        <SmallButton primary label={adding ? "Adding" : "Add"} onPress={add} disabled={adding || !value.trim()} />
+        <SmallButton primary label={adding ? t("admin.emails.addingShort") : t("common.add")} onPress={add} disabled={adding || !value.trim()} />
       </View>
 
       {items.length === 0 ? (
         <View className="border-y border-base-200 py-5 items-center">
           <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/45">
-            {section.empty}
+            {t(section.emptyKey)}
           </Text>
         </View>
       ) : (
@@ -109,7 +116,12 @@ function Section({ section, items, onAdd, onRemove }) {
                   <Text className="font-ui text-[11px] text-base-content/45 mt-0.5">{fmtDate(it.addedAt)}</Text>
                 ) : null}
               </View>
-              <SmallButton danger label="Remove" onPress={() => onRemove(section.kind, it.value)} />
+              <SmallButton
+                danger
+                label={t("common.remove")}
+                accessibilityLabel={t("admin.removeName", { name: it.value })}
+                onPress={() => onRemove(section.kind, it.value)}
+              />
             </View>
           ))}
         </View>
@@ -119,6 +131,7 @@ function Section({ section, items, onAdd, onRemove }) {
 }
 
 export function BannedEmailsView() {
+  const { t } = useTranslation();
   const client = useActiveClient();
 
   const [data, setData] = useState({ emails: [], domains: [] });
@@ -138,15 +151,15 @@ export function BannedEmailsView() {
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load banned emails."
+            ? t("admin.noAdminAccess")
+            : e?.message || t("admin.emails.couldntLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client]
+    [client, t]
   );
 
   useEffect(() => {
@@ -159,10 +172,10 @@ export function BannedEmailsView() {
   }
 
   function onRemove(kind, value) {
-    Alert.alert(`Remove ${value}?`, "It will be allowed to sign up again.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("admin.removeNameQ", { name: value }), t("admin.emails.allowedAgain"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Remove",
+        text: t("common.remove"),
         style: "destructive",
         onPress: async () => {
           try {
@@ -170,7 +183,7 @@ export function BannedEmailsView() {
             const key = kind === "domain" ? "domains" : "emails";
             setData((d) => ({ ...d, [key]: d[key].filter((it) => it.value !== value) }));
           } catch (e) {
-            Alert.alert("Couldn't remove", e?.message || "Please try again.");
+            Alert.alert(t("admin.blocklist.couldntRemove"), e?.message || t("admin.pleaseTryAgain"));
           }
         },
       },
@@ -184,8 +197,7 @@ export function BannedEmailsView() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load({ isRefresh: true })} />}
     >
       <Text className="font-ui text-sm text-base-content/65 leading-5 mb-5">
-        Addresses and whole email domains that can't sign up, change their email to, or be sent an
-        invite. Only admins see this.
+        {t("admin.emails.introApp")}
       </Text>
       {loading ? (
         <View className="py-16 items-center">

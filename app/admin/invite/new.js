@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader } from "../../../src/components/nav/AppHeader.jsx";
 import { InviteCard } from "../../../src/components/admin/InviteCard.jsx";
@@ -27,6 +28,7 @@ const inputCls =
   "bg-field border border-base-300 px-3 py-2.5 font-ui text-base text-base-content";
 
 export default function NewInvite() {
+  const { t } = useTranslation();
   const router = useRouter();
   const client = useActiveClient();
   const ink = useInk();
@@ -64,7 +66,7 @@ export default function NewInvite() {
       const res = await client.admin.createInvite(opts);
       setCreated(res?.invite || res?.created || res);
     } catch (e) {
-      setError(e?.message || "Couldn't create the invite.");
+      setError(e?.message || t("admin.invites.couldntCreate"));
     } finally {
       setSaving(false);
     }
@@ -73,20 +75,34 @@ export default function NewInvite() {
   if (created) {
     return (
       <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-        <AppHeader back title="Invite created" />
+        <AppHeader back title={t("admin.invites.createdTitle")} />
         <ScrollView contentContainerStyle={{ paddingBottom: 96 }}>
           <Text className="font-ui text-sm text-base-content/70 px-5 pt-5">
             {created.type === "individual"
-              ? `The invitation has been emailed to ${created.email || "them"}. You can also share the link yourself.`
-              : "Share this link or QR code with the people you want to invite."}
+              ? created.email
+                ? t("admin.invites.emailedTo", { email: created.email })
+                : t("admin.invites.emailedToThem")
+              : t("admin.invites.shareThis")}
           </Text>
           <InviteCard invite={created} initiallyShowQr />
           <View className="flex-row px-5 pt-4" style={{ gap: 8 }}>
-            <Pressable onPress={reset} className="flex-1 items-center py-3 border-2 border-base-300">
-              <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content">Create another</Text>
+            <Pressable
+              onPress={reset}
+              className="flex-1 items-center py-3 border-2 border-base-300"
+              accessibilityRole="button"
+            >
+              <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content">
+                {t("admin.createAnother")}
+              </Text>
             </Pressable>
-            <Pressable onPress={() => router.back()} className="flex-1 items-center py-3 bg-primary">
-              <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content">Done</Text>
+            <Pressable
+              onPress={() => router.back()}
+              className="flex-1 items-center py-3 bg-primary"
+              accessibilityRole="button"
+            >
+              <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content">
+                {t("common.done")}
+              </Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -96,13 +112,13 @@ export default function NewInvite() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="New Invite" />
+      <AppHeader back title={t("admin.invites.newInvite")} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 96 }}>
-            <Field label="Type">
-              <View className="flex-row">
+            <Field label={t("admin.invites.typeLabel")}>
+              <View className="flex-row" accessibilityRole="radiogroup" accessibilityLabel={t("admin.invites.typeLabel")}>
                 {[
-                  { key: "open", label: "Open link" },
-                  { key: "individual", label: "Individual" },
+                  { key: "open", label: t("admin.invites.type.open") },
+                  { key: "individual", label: t("admin.invites.type.individual") },
                 ].map((o) => {
                   const active = type === o.key;
                   return (
@@ -113,6 +129,8 @@ export default function NewInvite() {
                         active ? "bg-primary border-primary" : "border-base-300"
                       }`}
                       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: active }}
                     >
                       <Text
                         className={`font-ui uppercase tracking-[0.12em] text-[11px] ${
@@ -128,8 +146,9 @@ export default function NewInvite() {
             </Field>
 
             {type === "individual" ? (
-              <Field label="Email">
+              <Field label={t("admin.invites.email")}>
                 <TextInput
+                  accessibilityLabel={t("admin.invites.email")}
                   value={email}
                   onChangeText={setEmail}
                   placeholder="person@example.com"
@@ -141,11 +160,12 @@ export default function NewInvite() {
                 />
               </Field>
             ) : (
-              <Field label="Max redemptions (optional)">
+              <Field label={t("admin.invites.maxOptional")}>
                 <TextInput
+                  accessibilityLabel={t("admin.invites.maxOptional")}
                   value={maxRedemptions}
                   onChangeText={setMaxRedemptions}
-                  placeholder="Unlimited"
+                  placeholder={t("admin.invites.unlimited")}
                   placeholderTextColor={ink(0.35)}
                   keyboardType="number-pad"
                   className={inputCls}
@@ -153,11 +173,12 @@ export default function NewInvite() {
               </Field>
             )}
 
-            <Field label="Note (optional)">
+            <Field label={t("admin.noteOptional")}>
               <TextInput
+                accessibilityLabel={t("admin.noteOptional")}
                 value={note}
                 onChangeText={setNote}
-                placeholder="Who or what this invite is for"
+                placeholder={t("admin.invites.notePlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 className={inputCls}
               />
@@ -169,13 +190,16 @@ export default function NewInvite() {
           onPress={handleCreate}
           disabled={!canSave}
           android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+          accessibilityRole="button"
+          accessibilityLabel={t("admin.invites.createInvite")}
+          accessibilityState={{ disabled: !canSave, busy: saving }}
           className={`items-center py-3 bg-primary mt-2 ${canSave ? "" : "opacity-40"}`}
         >
           {saving ? (
             <ActivityIndicator size="small" color="#FAF4E8" />
           ) : (
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-              Create invite
+              {t("admin.invites.createInvite")}
             </Text>
           )}
         </Pressable>

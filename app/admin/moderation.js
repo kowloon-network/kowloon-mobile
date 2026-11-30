@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
@@ -20,20 +21,13 @@ import { BlocklistView } from "../../src/components/admin/BlocklistView.jsx";
 import { BannedEmailsView } from "../../src/components/admin/BannedEmailsView.jsx";
 import { useStaffRole } from "../../src/lib/useIsAdmin.js";
 
-const SECTIONS = [
-  { key: "reports", label: "Reports" },
-  { key: "blocked", label: "Blocked" },
-  { key: "defederated", label: "Defederated" },
-  { key: "emails", label: "Emails" },
-];
+// Labels are admin.moderation.tabs.<key> / admin.moderation.status.<key>.
+const SECTIONS = [{ key: "reports" }, { key: "blocked" }, { key: "defederated" }, { key: "emails" }];
 
-const STATUSES = [
-  { key: "open", label: "Open" },
-  { key: "resolved", label: "Resolved" },
-  { key: "dismissed", label: "Dismissed" },
-];
+const STATUSES = [{ key: "open" }, { key: "resolved" }, { key: "dismissed" }];
 
 export default function Moderation() {
+  const { t } = useTranslation();
   const client = useActiveClient();
   // Moderators don't see the banned-emails list (it's people's addresses).
   const isMod = useStaffRole() === "mod";
@@ -59,15 +53,15 @@ export default function Moderation() {
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load the moderation queue."
+            ? t("admin.noAdminAccess")
+            : e?.message || t("admin.moderation.couldntLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, status]
+    [client, status, t]
   );
 
   useEffect(() => {
@@ -78,10 +72,10 @@ export default function Moderation() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="Moderation" />
+      <AppHeader back title={t("admin.moderation.title")} />
 
       {/* Section switch */}
-      <View className="flex-row bg-base-200">
+      <View className="flex-row bg-base-200" accessibilityRole="tablist">
         {sections.map((sec) => {
           const active = section === sec.key;
           return (
@@ -90,6 +84,8 @@ export default function Moderation() {
               onPress={() => setSection(sec.key)}
               className={`flex-1 items-center py-3 ${active ? "bg-secondary" : ""}`}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
             >
               <Text
                 numberOfLines={1}
@@ -97,7 +93,7 @@ export default function Moderation() {
                   active ? "text-secondary-content" : "text-base-content/55"
                 }`}
               >
-                {sec.label}
+                {t(`admin.moderation.tabs.${sec.key}`)}
               </Text>
             </Pressable>
           );
@@ -111,7 +107,7 @@ export default function Moderation() {
       ) : (
       <>
       {/* Status tabs */}
-      <View className="flex-row border-b border-base-200">
+      <View className="flex-row border-b border-base-200" accessibilityRole="tablist">
         {STATUSES.map((s) => {
           const active = status === s.key;
           return (
@@ -120,13 +116,15 @@ export default function Moderation() {
               onPress={() => setStatus(s.key)}
               className={`flex-1 items-center py-3 ${active ? "border-b-2 border-primary" : ""}`}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
             >
               <Text
                 className={`font-ui uppercase tracking-[0.14em] text-[11px] ${
                   active ? "text-base-content" : "text-base-content/45"
                 }`}
               >
-                {s.label}
+                {t(`admin.moderation.status.${s.key}`)}
               </Text>
             </Pressable>
           );
@@ -154,7 +152,13 @@ export default function Moderation() {
               flags={items}
               showReason
               showStatus={!isOpen}
-              empty={isOpen ? "No open reports -- all clear." : `No ${status} reports.`}
+              empty={
+                isOpen
+                  ? t("admin.moderation.emptyOpen")
+                  : status === "resolved"
+                  ? t("admin.moderation.emptyResolved")
+                  : t("admin.moderation.emptyDismissed")
+              }
             />
           </View>
         )}

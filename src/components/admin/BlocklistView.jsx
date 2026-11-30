@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { Plus } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { useActiveClient } from "../../lib/useActiveClient.js";
 import { useInk } from "../../lib/useInk.js";
@@ -26,18 +27,17 @@ import { useStaffRole } from "../../lib/useIsAdmin.js";
 export const inputCls =
   "bg-field border border-base-300 px-3 py-2.5 font-ui text-base text-base-content";
 
+// Phrasebook keys per list (admin.blocklist.*).
 const COPY = {
   blocked: {
-    explain:
-      "People and servers this server won't deal with. A blocked person's posts, replies and reactions are refused. A blocked server's replies and reactions are refused, but its posts still reach members who follow people there. Adding someone from this server bans them: their account is deleted for good.",
-    placeholder: "@name@example.org or example.org",
-    empty: "Nobody is blocked.",
+    explain: "admin.blocklist.blocked.explainApp",
+    placeholder: "admin.blocklist.blocked.placeholder",
+    empty: "admin.blocklist.blocked.emptyApp",
   },
   defederated: {
-    explain:
-      "Servers cut off completely: nothing goes in or out, and they're hidden from search and discovery. A server is only ever on one list -- adding it here takes it off Blocked.",
-    placeholder: "example.org",
-    empty: "No servers are defederated.",
+    explain: "admin.blocklist.defederated.explainApp",
+    placeholder: null, // "example.org"
+    empty: "admin.blocklist.defederated.empty",
   },
 };
 
@@ -49,11 +49,14 @@ export function Label({ children }) {
   );
 }
 
-export function SmallButton({ label, onPress, disabled, danger, primary }) {
+export function SmallButton({ label, onPress, disabled, danger, primary, accessibilityLabel }) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !!disabled }}
       android_ripple={{ color: "rgba(0,0,0,0.08)" }}
       className={`px-3 py-2 ${primary ? "bg-primary" : danger ? "" : "bg-base-200"} ${
         disabled ? "opacity-40" : ""
@@ -83,6 +86,7 @@ function Chip({ label, danger }) {
 }
 
 function MemberRow({ member, list, domain, editing, onEdit, onCancel, onSave, onRemove, canRemove = true }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const [draft, setDraft] = useState(member.summary || "");
   const [saving, setSaving] = useState(false);
@@ -107,6 +111,9 @@ function MemberRow({ member, list, domain, editing, onEdit, onCancel, onSave, on
         onPress={() => (editing ? onCancel() : onEdit(member))}
         android_ripple={{ color: "rgba(0,0,0,0.05)" }}
         className="py-3"
+        accessibilityRole="button"
+        accessibilityState={{ expanded: !!editing }}
+        accessibilityHint={t("admin.blocklist.editEntry", { name: member.name || member.id })}
       >
         <Text numberOfLines={1} className="font-ui text-sm font-bold text-base-content">
           {member.name || member.id}
@@ -115,7 +122,11 @@ function MemberRow({ member, list, domain, editing, onEdit, onCancel, onSave, on
           {member.id}
         </Text>
         <View className="flex-row flex-wrap items-center mt-1" style={{ gap: 6 }}>
-          {banned ? <Chip label="Banned" danger /> : <Chip label={member.type === "Server" ? "Server" : "Person"} />}
+          {banned ? (
+            <Chip label={t("admin.banned")} danger />
+          ) : (
+            <Chip label={member.type === "Server" ? t("admin.server") : t("admin.person")} />
+          )}
           {member.createdAt ? (
             <Text className="font-ui text-[11px] text-base-content/45">{fmtDate(member.createdAt)}</Text>
           ) : null}
@@ -124,28 +135,34 @@ function MemberRow({ member, list, domain, editing, onEdit, onCancel, onSave, on
           <Text
             className={`font-ui text-xs mt-1 ${member.summary ? "text-base-content/70" : "text-base-content/40"}`}
           >
-            {member.summary || "No reason given -- tap to add one."}
+            {member.summary || t("admin.blocklist.noReasonTap")}
           </Text>
         ) : null}
       </Pressable>
 
       {editing ? (
         <View className="pb-3">
-          <Label>Reason</Label>
+          <Label>{t("admin.reason")}</Label>
           <TextInput
             value={draft}
             onChangeText={setDraft}
-            placeholder="Why it's on the list"
+            accessibilityLabel={t("admin.reason")}
+            placeholder={t("admin.blocklist.reasonPlaceholderEditApp")}
             placeholderTextColor={ink(0.35)}
             multiline
             className={inputCls}
           />
           <View className="flex-row items-center mt-2" style={{ gap: 8 }}>
-            <SmallButton primary label={saving ? "Saving" : "Save"} onPress={save} disabled={saving} />
-            <SmallButton label="Cancel" onPress={onCancel} disabled={saving} />
+            <SmallButton
+              primary
+              label={saving ? t("admin.blocklist.savingShort") : t("common.save")}
+              onPress={save}
+              disabled={saving}
+            />
+            <SmallButton label={t("common.cancel")} onPress={onCancel} disabled={saving} />
             <View className="flex-1" />
             {canRemove ? (
-              <SmallButton danger label="Remove" onPress={() => onRemove(member)} disabled={saving} />
+              <SmallButton danger label={t("common.remove")} onPress={() => onRemove(member)} disabled={saving} />
             ) : null}
           </View>
         </View>
@@ -155,6 +172,7 @@ function MemberRow({ member, list, domain, editing, onEdit, onCancel, onSave, on
 }
 
 export function BlocklistView({ list }) {
+  const { t } = useTranslation();
   const client = useActiveClient();
   const ink = useInk();
   const copy = COPY[list];
@@ -186,15 +204,15 @@ export function BlocklistView({ list }) {
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load the list."
+            ? t("admin.noAdminAccess")
+            : e?.message || t("admin.blocklist.couldntLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client, list]
+    [client, list, t]
   );
 
   useEffect(() => {
@@ -203,9 +221,9 @@ export function BlocklistView({ list }) {
   }, [load]);
 
   function confirmBan(name, then) {
-    Alert.alert(`Ban ${name}?`, banMessage(name), [
-      { text: "Cancel", style: "cancel" },
-      { text: "Ban", style: "destructive", onPress: then },
+    Alert.alert(t("admin.ban.title", { name }), banMessage(name), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("admin.ban"), style: "destructive", onPress: then },
     ]);
   }
 
@@ -215,18 +233,18 @@ export function BlocklistView({ list }) {
     if (!t) {
       setAddError(
         list === "blocked"
-          ? "Enter a server (example.org) or a person (@name@example.org)."
-          : "Enter a server, like example.org."
+          ? t("admin.blocklist.enterServerOrPerson")
+          : t("admin.blocklist.enterServer")
       );
       return;
     }
     if (list === "defederated" && t.kind !== "server") {
-      setAddError("Only servers can be defederated. To stop a person, add them to Blocked.");
+      setAddError(t("admin.blocklist.onlyServersDefed"));
       return;
     }
     const isLocalPerson = t.kind === "person" && t.domain === domain;
     if (isLocalPerson && isMod) {
-      setAddError("Only an admin can ban a member of this server. Report it to an admin, or close their account from Users.");
+      setAddError(t("admin.ban.modCantBan"));
       return;
     }
     if (isLocalPerson && !withBan) {
@@ -248,7 +266,7 @@ export function BlocklistView({ list }) {
       if (isConflict(e) && !withBan && list === "blocked") {
         confirmBan(t.id, () => add(true));
       } else {
-        setAddError(e?.message || "Couldn't add that.");
+        setAddError(e?.message || t("admin.blocklist.couldntAdd"));
       }
     } finally {
       setAdding(false);
@@ -265,23 +283,23 @@ export function BlocklistView({ list }) {
       }));
       setEditingId(null);
     } catch (e) {
-      Alert.alert("Couldn't save", e?.message || "Please try again.");
+      Alert.alert(t("admin.blocklist.couldntSave"), e?.message || t("admin.pleaseTryAgain"));
     }
   }
 
   function remove(member) {
     const banned = list === "blocked" && member.type === "Person" && domainOf(member.id) === domain;
     Alert.alert(
-      `Remove ${member.name || member.id}?`,
+      t("admin.removeNameQ", { name: member.name || member.id }),
       banned
-        ? "They come off the Blocked list. Their deleted account isn't restored."
+        ? t("admin.blocklist.removeBannedMsg")
         : list === "defederated"
-        ? "This server will be able to federate with us again."
-        : "They'll be able to interact with this server again.",
+        ? t("admin.blocklist.removeDefedMsg")
+        : t("admin.blocklist.removeBlockedMsg"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Remove",
+          text: t("common.remove"),
           style: "destructive",
           onPress: async () => {
             try {
@@ -289,7 +307,7 @@ export function BlocklistView({ list }) {
               setEditingId(null);
               setData((d) => ({ ...d, members: (d?.members || []).filter((m) => m.id !== member.id) }));
             } catch (e) {
-              Alert.alert("Couldn't remove", e?.message || "Please try again.");
+              Alert.alert(t("admin.blocklist.couldntRemove"), e?.message || t("admin.pleaseTryAgain"));
             }
           },
         },
@@ -303,7 +321,7 @@ export function BlocklistView({ list }) {
       const res = await client.admin.setBlocklistVisibility({ list, isPublic });
       setData((d) => ({ ...d, isPublic: res?.isPublic ?? isPublic }));
     } catch (e) {
-      Alert.alert("Couldn't change that", e?.message || "Please try again.");
+      Alert.alert(t("admin.blocklist.couldntChange"), e?.message || t("admin.pleaseTryAgain"));
     } finally {
       setTogglingVis(false);
     }
@@ -315,11 +333,11 @@ export function BlocklistView({ list }) {
       return;
     }
     Alert.alert(
-      "Make the Blocked list public?",
-      "The list and its reasons become visible to anyone.",
+      t("admin.blocklist.makePublicTitle"),
+      t("admin.blocklist.makePublicMsg"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Make public", onPress: () => setVisibility(true) },
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("admin.blocklist.makePublic"), onPress: () => setVisibility(true) },
       ]
     );
   }
@@ -333,26 +351,28 @@ export function BlocklistView({ list }) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load({ isRefresh: true })} />}
     >
       <View className="px-5 pt-4">
-        <Text className="font-ui text-sm text-base-content/65 leading-5 mb-4">{copy.explain}</Text>
+        <Text className="font-ui text-sm text-base-content/65 leading-5 mb-4">{t(copy.explain)}</Text>
 
         {/* Add */}
         <View className="border-2 border-base-300 p-4 mb-5">
-          <Label>{list === "blocked" ? "Person or server" : "Server"}</Label>
+          <Label>{list === "blocked" ? t("admin.blocklist.personOrServer") : t("admin.server")}</Label>
           <TextInput
             value={target}
             onChangeText={setTarget}
-            placeholder={copy.placeholder}
+            accessibilityLabel={list === "blocked" ? t("admin.blocklist.personOrServer") : t("admin.server")}
+            placeholder={copy.placeholder ? t(copy.placeholder) : "example.org"}
             placeholderTextColor={ink(0.35)}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
             className={`${inputCls} mb-3`}
           />
-          <Label>Reason (optional)</Label>
+          <Label>{t("admin.reasonOptional")}</Label>
           <TextInput
             value={summary}
             onChangeText={setSummary}
-            placeholder="Why it's going on the list"
+            accessibilityLabel={t("admin.reasonOptional")}
+            placeholder={t("admin.blocklist.reasonPlaceholderAddApp")}
             placeholderTextColor={ink(0.35)}
             className={`${inputCls} mb-3`}
           />
@@ -361,6 +381,9 @@ export function BlocklistView({ list }) {
             onPress={() => add(false)}
             disabled={adding || !target.trim()}
             android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.add")}
+            accessibilityState={{ disabled: adding || !target.trim(), busy: adding }}
             className={`flex-row items-center justify-center py-3 bg-primary ${
               adding || !target.trim() ? "opacity-40" : ""
             }`}
@@ -371,7 +394,7 @@ export function BlocklistView({ list }) {
               <>
                 <Plus size={14} color="#FAF4E8" strokeWidth={2} />
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content ml-1.5">
-                  Add
+                  {t("common.add")}
                 </Text>
               </>
             )}
@@ -390,12 +413,12 @@ export function BlocklistView({ list }) {
               <View className="flex-row items-center py-3 mb-2 border-y border-base-200">
                 <View className="flex-1 mr-3">
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content">
-                    {data?.isPublic ? "Public" : "Private"}
+                    {data?.isPublic ? t("admin.public") : t("admin.private")}
                   </Text>
                   <Text className="font-ui text-xs text-base-content/55 mt-0.5">
                     {data?.isPublic
-                      ? "Anyone can see this list and its reasons."
-                      : "Only admins and moderators can see this list."}
+                      ? t("admin.blocklist.publicHintApp")
+                      : t("admin.blocklist.privateHintApp")}
                   </Text>
                 </View>
                 {isMod ? null : (
@@ -403,18 +426,19 @@ export function BlocklistView({ list }) {
                     value={!!data?.isPublic}
                     onValueChange={onToggleVisibility}
                     disabled={togglingVis}
+                    accessibilityLabel={t("admin.blocklist.publicSwitch")}
                   />
                 )}
               </View>
             ) : null}
 
             <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/50 mt-2 mb-1">
-              {members.length} on the list
+              {t("admin.blocklist.onListCount", { count: members.length })}
             </Text>
             {members.length === 0 ? (
               <View className="border-y border-base-200 py-5 items-center">
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/45">
-                  {copy.empty}
+                  {t(copy.empty)}
                 </Text>
               </View>
             ) : (

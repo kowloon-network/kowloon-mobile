@@ -20,6 +20,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
   ArrowRight,
@@ -50,41 +51,42 @@ const REPORTS_SHOWN = 5;
 const GUIDE_URL = "https://kowloon.network/docs/admin/quick-start/";
 
 // `web` sections have no screen in the app yet; they open the web admin.
+// label / desc are phrasebook keys (admin.nav.*, admin.sections.*).
 const SECTIONS = [
   {
-    label: "Manage",
+    label: "admin.nav.manage",
     items: [
-      { route: "/admin/moderation", label: "Moderation", desc: "Reports, and blocking other servers", Icon: Flag },
-      { route: "/admin/users", label: "Users", desc: "Find, add, close or restore accounts", Icon: Users },
-      { route: "/admin/posts", label: "Posts", desc: "Every post on the server", Icon: FileText },
-      { route: "/admin/circles", label: "Circles", desc: "Members' circles", Icon: Circle },
-      { route: "/admin/groups", label: "Groups", desc: "Groups and who runs them", Icon: Users2 },
+      { route: "/admin/moderation", label: "admin.nav.moderation", desc: "admin.sections.moderation", Icon: Flag },
+      { route: "/admin/users", label: "admin.nav.users", desc: "admin.sections.users", Icon: Users },
+      { route: "/admin/posts", label: "admin.nav.posts", desc: "admin.sections.posts", Icon: FileText },
+      { route: "/admin/circles", label: "admin.nav.circles", desc: "admin.sections.circles", Icon: Circle },
+      { route: "/admin/groups", label: "admin.nav.groups", desc: "admin.sections.groups", Icon: Users2 },
     ],
   },
   {
-    label: "Community",
+    label: "admin.nav.community",
     items: [
-      { web: "/admin/discovery", label: "Discover", desc: "What newcomers see first", Icon: Compass },
-      { route: "/admin/pages", label: "Pages", desc: "About, rules, schedules and the like", Icon: BookOpen },
-      { route: "/admin/bookmarks", label: "Bookmarks", desc: "The server's shared links", Icon: Bookmark },
+      { web: "/admin/discovery", label: "admin.nav.discover", desc: "admin.sections.discover", Icon: Compass },
+      { route: "/admin/pages", label: "admin.nav.pages", desc: "admin.sections.pages", Icon: BookOpen },
+      { route: "/admin/bookmarks", label: "admin.nav.bookmarks", desc: "admin.sections.bookmarks", Icon: Bookmark },
     ],
   },
   {
-    label: "System",
+    label: "admin.nav.system",
     items: [
-      { route: "/admin/invites", label: "Invites", desc: "Links and QR codes for joining", Icon: Mail },
-      { route: "/admin/themes", label: "Themes", desc: "The server's colours", Icon: Palette },
-      { route: "/admin/settings", label: "Settings", desc: "Email confirmation; more on the web", Icon: Settings },
-      { web: "/admin/logs", label: "Logs", desc: "Technical errors and warnings", Icon: ScrollText },
+      { route: "/admin/invites", label: "admin.nav.invites", desc: "admin.sections.invites", Icon: Mail },
+      { route: "/admin/themes", label: "admin.nav.themes", desc: "admin.sections.themes", Icon: Palette },
+      { route: "/admin/settings", label: "admin.nav.settings", desc: "admin.sections.settingsApp", Icon: Settings },
+      { web: "/admin/logs", label: "admin.nav.logs", desc: "admin.sections.logs", Icon: ScrollText },
     ],
   },
 ];
 
 const QUICK_ACTIONS = [
-  { route: "/admin/invite/new", label: "Invite", Icon: Mail },
-  { route: "/admin/page/new", label: "Page", Icon: BookOpen },
-  { route: "/admin/bookmark/new", label: "Bookmark", Icon: Bookmark },
-  { route: "/admin/circle/new", label: "Circle", Icon: Circle },
+  { route: "/admin/invite/new", label: "admin.quick.invite", Icon: Mail },
+  { route: "/admin/page/new", label: "admin.quick.page", Icon: BookOpen },
+  { route: "/admin/bookmark/new", label: "admin.quick.bookmark", Icon: Bookmark },
+  { route: "/admin/circle/new", label: "admin.quick.circle", Icon: Circle },
 ];
 
 function fmtKb(n) {
@@ -110,15 +112,23 @@ function fmtNum(v) {
 
 // `onAction` adds an arrow at the right that opens the section's full screen;
 // `actionLabel` (optional) sits beside the arrow.
-function SectionTitle({ children, onAction, actionLabel, first = false }) {
+function SectionTitle({ children, onAction, actionLabel, actionA11yLabel, first = false }) {
   const ink = useInk();
   return (
     <View
       className={`flex-row items-center justify-between border-b-2 border-base-300 pb-2 mb-1 ${first ? "mt-4" : "mt-8"}`}
     >
-      <Text className="font-reading text-2xl text-base-content">{children}</Text>
+      <Text className="font-reading text-2xl text-base-content" accessibilityRole="header">
+        {children}
+      </Text>
       {onAction ? (
-        <Pressable onPress={onAction} hitSlop={10} className="flex-row items-center" accessibilityRole="link">
+        <Pressable
+          onPress={onAction}
+          hitSlop={10}
+          className="flex-row items-center"
+          accessibilityRole="link"
+          accessibilityLabel={actionA11yLabel}
+        >
           {actionLabel ? (
             <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70 mr-1.5">
               {actionLabel}
@@ -134,7 +144,12 @@ function SectionTitle({ children, onAction, actionLabel, first = false }) {
 function Tile({ label, value, sub, onPress }) {
   return (
     <View className="w-1/2 p-1">
-      <Pressable onPress={onPress} android_ripple={{ color: "rgba(0,0,0,0.05)" }} className="bg-base-200 px-4 py-3">
+      <Pressable
+        onPress={onPress}
+        android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+        className="bg-base-200 px-4 py-3"
+        accessibilityRole={onPress ? "link" : undefined}
+      >
         <Text className="font-ui text-3xl font-bold text-base-content">{fmtNum(value)}</Text>
         <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/50 mt-1">{label}</Text>
         {sub ? <Text className="font-ui text-xs text-base-content/50 mt-0.5">{sub}</Text> : null}
@@ -157,13 +172,19 @@ function HealthRow({ label, value }) {
 function HealthGroup({ title, children }) {
   return (
     <View className="mt-3">
-      <Text className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/40 mb-1">{title}</Text>
+      <Text
+        className="font-ui uppercase tracking-[0.16em] text-[10px] text-base-content/40 mb-1"
+        accessibilityRole="header"
+      >
+        {title}
+      </Text>
       {children}
     </View>
   );
 }
 
 export default function AdminHome() {
+  const { t } = useTranslation();
   const router = useRouter();
   const client = useActiveClient();
   const role = useStaffRole();
@@ -204,15 +225,15 @@ export default function AdminHome() {
       } catch (e) {
         setError(
           e?.status === 403 || e?.statusCode === 403
-            ? "You don't have admin access on this server."
-            : e?.message || "Couldn't load the dashboard."
+            ? t("admin.noAdminAccess")
+            : e?.message || t("admin.dash.couldntLoad")
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [client]
+    [client, t]
   );
 
   useEffect(() => {
@@ -235,12 +256,12 @@ export default function AdminHome() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader back title="Server Admin" />
+      <AppHeader back title={t("nav.serverAdmin")} />
 
       {!isAdmin && !loading ? (
         <View className="px-6 py-20 items-center">
           <Text className="font-ui text-base text-base-content/70 text-center">
-            You don't have admin or moderator access on this server.
+            {t("admin.noStaffAccess")}
           </Text>
         </View>
       ) : loading ? (
@@ -258,32 +279,35 @@ export default function AdminHome() {
             <View className="flex-row items-start border-2 border-warning bg-warning/10 px-4 py-3 mt-4">
               <AlertTriangle size={18} color={ink(0.7)} strokeWidth={1.75} />
               <Text className="font-ui text-sm text-base-content ml-3 flex-1">
-                The server's disk is {disk.usedPct}% full. Tell whoever looks after the server before uploads start
-                failing.
+                {t("admin.dash.diskFull", { pct: disk.usedPct })}
               </Text>
             </View>
           ) : null}
 
           {/* 1. Your community */}
-          <SectionTitle first>Your community</SectionTitle>
+          <SectionTitle first>{t("admin.dash.community")}</SectionTitle>
           <View className="flex-row flex-wrap -mx-1 mt-1">
             <Tile
-              label="Members"
+              label={t("admin.dash.members")}
               value={c.users}
-              sub={a.newUsersWeek != null ? `${a.newUsersWeek} new this week` : null}
+              sub={a.newUsersWeek != null ? t("admin.dash.newThisWeek", { count: a.newUsersWeek }) : null}
               onPress={go("/admin/users")}
             />
             <Tile
-              label="Posts today"
+              label={t("admin.dash.postsToday")}
               value={a.postsToday}
-              sub={c.posts != null ? `${fmtNum(c.posts)} in all` : null}
+              sub={c.posts != null ? t("admin.dash.inAll", { count: c.posts }) : null}
               onPress={go("/admin/posts")}
             />
-            <Tile label="Groups" value={c.groups} onPress={go("/admin/groups")} />
+            <Tile label={t("admin.dash.groups")} value={c.groups} onPress={go("/admin/groups")} />
             <Tile
-              label="Invites"
+              label={t("admin.dash.invites")}
               value={c.activeInvites}
-              sub={a.invitesUsed != null ? `active -- ${a.invitesUsed} used` : "active"}
+              sub={
+                a.invitesUsed != null
+                  ? t("admin.dash.invitesActiveUsed", { count: a.invitesUsed })
+                  : t("admin.dash.invitesActive")
+              }
               onPress={go("/admin/invites")}
             />
           </View>
@@ -291,18 +315,23 @@ export default function AdminHome() {
           {/* 2. Moderation */}
           <SectionTitle
             onAction={() => router.push("/admin/moderation")}
-            actionLabel={openTotal > REPORTS_SHOWN ? `${openTotal} open` : null}
+            actionLabel={openTotal > REPORTS_SHOWN ? t("admin.dash.openCount", { count: openTotal }) : null}
+            actionA11yLabel={
+              openTotal > REPORTS_SHOWN
+                ? t("admin.dash.allOpenReports", { count: openTotal })
+                : t("admin.dash.openModeration")
+            }
           >
-            Moderation
+            {t("admin.dash.moderation")}
           </SectionTitle>
           {reports?.failed ? (
-            <Text className="font-ui text-sm text-error py-3">Couldn't load reports.</Text>
+            <Text className="font-ui text-sm text-error py-3">{t("admin.dash.couldntLoadReports")}</Text>
           ) : (
-            <ReportsList flags={reports?.items || []} empty="No open reports." />
+            <ReportsList flags={reports?.items || []} empty={t("admin.dash.noOpenReports")} />
           )}
 
           {/* 3. Quick actions */}
-          <SectionTitle>Create new</SectionTitle>
+          <SectionTitle>{t("admin.dash.createNew")}</SectionTitle>
           <View className="flex-row mt-2" style={{ gap: 8 }}>
             {QUICK_ACTIONS.filter((q) => allowed(q.route)).map(({ route, label, Icon }) => (
               <Pressable
@@ -310,10 +339,11 @@ export default function AdminHome() {
                 onPress={() => router.push(route)}
                 android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                 className="flex-1 items-center py-3 border-2 border-base-300"
+                accessibilityRole="button"
               >
                 <Icon size={18} color={ink(0.6)} strokeWidth={1.75} />
                 <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/70 mt-1">
-                  {label}
+                  {t(label)}
                 </Text>
               </Pressable>
             ))}
@@ -322,19 +352,20 @@ export default function AdminHome() {
           {/* 4. Sections */}
           {SECTIONS.map((g) => ({ ...g, items: g.items.filter((i) => allowed(i.route || i.web)) })).filter((g) => g.items.length).map((group) => (
             <View key={group.label}>
-              <SectionTitle>{group.label}</SectionTitle>
+              <SectionTitle>{t(group.label)}</SectionTitle>
               {group.items.map(({ route, web, label, desc, Icon }) => (
                 <Pressable
                   key={label}
                   onPress={() => (web ? openWeb(web) : router.push(route))}
                   android_ripple={{ color: "rgba(0,0,0,0.05)" }}
                   className="flex-row items-center py-3 border-b border-base-200"
+                  accessibilityRole="link"
                 >
                   <Icon size={20} color={ink(0.6)} strokeWidth={1.75} />
                   <View className="flex-1 min-w-0 ml-3">
-                    <Text className="font-ui text-base text-base-content">{label}</Text>
+                    <Text className="font-ui text-base text-base-content">{t(label)}</Text>
                     <Text numberOfLines={1} className="font-ui text-xs text-base-content/50 mt-0.5">
-                      {web ? `${desc} -- opens on the web` : desc}
+                      {web ? t("admin.sections.opensOnWeb", { desc: t(desc) }) : t(desc)}
                     </Text>
                   </View>
                   {web ? (
@@ -353,11 +384,16 @@ export default function AdminHome() {
               onPress={() => setHealthOpen((o) => !o)}
               android_ripple={{ color: "rgba(0,0,0,0.05)" }}
               className="flex-row items-center px-4 py-3"
+              accessibilityRole="button"
+              accessibilityState={{ expanded: healthOpen }}
             >
               <View className="flex-1">
-                <Text className="font-reading text-xl text-base-content">Server health</Text>
+                <Text className="font-reading text-xl text-base-content">{t("admin.dash.serverHealth")}</Text>
                 <Text className="font-ui text-xs text-base-content/50">
-                  {disk ? `Disk ${disk.usedPct}% used` : "Storage"} -- up {fmtUptime(srv.uptimeSeconds)}
+                  {t("admin.dash.healthSummary", {
+                    first: disk ? t("admin.dash.diskUsed", { pct: disk.usedPct }) : t("admin.dash.storage"),
+                    uptime: fmtUptime(srv.uptimeSeconds),
+                  })}
                 </Text>
               </View>
               {healthOpen ? (
@@ -368,37 +404,50 @@ export default function AdminHome() {
             </Pressable>
             {healthOpen ? (
               <View className="px-4 pb-4">
-                <HealthGroup title="Storage">
+                <HealthGroup title={t("admin.dash.storage")}>
                   {disk ? (
                     <HealthRow
-                      label="Disk"
-                      value={`${fmtKb(disk.usedKb)} of ${fmtKb(disk.totalKb)} (${disk.usedPct}%)`}
+                      label={t("admin.dash.disk")}
+                      value={t("admin.dash.diskValue", {
+                        used: fmtKb(disk.usedKb),
+                        total: fmtKb(disk.totalKb),
+                        pct: disk.usedPct,
+                      })}
                     />
                   ) : null}
-                  <HealthRow label="Media" value={`${fmtNum(m.totalFiles)} files, ${fmtKb(m.totalSizeKb)}`} />
-                  <HealthRow label="Photos / videos" value={`${fmtNum(m.photos)} / ${fmtNum(m.videos)}`} />
-                  <HealthRow label="Audio / documents" value={`${fmtNum(m.audio)} / ${fmtNum(m.documents)}`} />
-                  <HealthRow label="Database" value={fmtKb(db.storageKb)} />
-                </HealthGroup>
-                <HealthGroup title="Machine">
-                  <HealthRow label="Uptime" value={fmtUptime(srv.uptimeSeconds)} />
                   <HealthRow
-                    label="Memory free"
-                    value={srv.memoryMb ? `${srv.memoryMb.free} of ${srv.memoryMb.total} MB` : null}
+                    label={t("admin.dash.media")}
+                    value={t("admin.dash.mediaValue", { files: fmtNum(m.totalFiles), size: fmtKb(m.totalSizeKb) })}
+                  />
+                  <HealthRow label={t("admin.dash.photosVideos")} value={`${fmtNum(m.photos)} / ${fmtNum(m.videos)}`} />
+                  <HealthRow label={t("admin.dash.audioDocs")} value={`${fmtNum(m.audio)} / ${fmtNum(m.documents)}`} />
+                  <HealthRow label={t("admin.dash.database")} value={fmtKb(db.storageKb)} />
+                </HealthGroup>
+                <HealthGroup title={t("admin.dash.machine")}>
+                  <HealthRow label={t("admin.dash.uptime")} value={fmtUptime(srv.uptimeSeconds)} />
+                  <HealthRow
+                    label={t("admin.dash.memoryFree")}
+                    value={
+                      srv.memoryMb
+                        ? t("admin.dash.memoryValue", { free: srv.memoryMb.free, total: srv.memoryMb.total })
+                        : null
+                    }
                   />
                   <HealthRow
-                    label="Server process"
-                    value={srv.memoryMb?.processHeap != null ? `${srv.memoryMb.processHeap} MB` : null}
+                    label={t("admin.dash.serverProcess")}
+                    value={
+                      srv.memoryMb?.processHeap != null ? t("admin.dash.mbValue", { n: srv.memoryMb.processHeap }) : null
+                    }
                   />
-                  <HealthRow label="Node" value={srv.nodeVersion} />
-                  <HealthRow label="Platform" value={srv.platform ? `${srv.platform}/${srv.arch}` : null} />
+                  <HealthRow label={t("admin.dash.node")} value={srv.nodeVersion} />
+                  <HealthRow label={t("admin.dash.platform")} value={srv.platform ? `${srv.platform}/${srv.arch}` : null} />
                 </HealthGroup>
-                <HealthGroup title="Totals">
-                  <HealthRow label="Replies" value={fmtNum(c.replies)} />
-                  <HealthRow label="Reactions" value={fmtNum(c.reacts)} />
-                  <HealthRow label="Pages" value={fmtNum(c.pages)} />
+                <HealthGroup title={t("admin.dash.totals")}>
+                  <HealthRow label={t("admin.dash.replies")} value={fmtNum(c.replies)} />
+                  <HealthRow label={t("admin.dash.reactions")} value={fmtNum(c.reacts)} />
+                  <HealthRow label={t("admin.dash.pages")} value={fmtNum(c.pages)} />
                   <HealthRow
-                    label="New members (month / year)"
+                    label={t("admin.dash.newMembers")}
                     value={`${fmtNum(a.newUsersMonth)} / ${fmtNum(a.newUsersYear)}`}
                   />
                 </HealthGroup>
@@ -407,10 +456,14 @@ export default function AdminHome() {
           </View>
 
           {/* 6. Guide */}
-          <Pressable onPress={() => Linking.openURL(GUIDE_URL)} className="flex-row items-center mt-8">
+          <Pressable
+            onPress={() => Linking.openURL(GUIDE_URL)}
+            className="flex-row items-center mt-8"
+            accessibilityRole="link"
+          >
             <Compass size={14} color={ink(0.55)} strokeWidth={1.75} />
             <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/60 mx-2">
-              New to running a server? Read the guide
+              {t("admin.dash.guide")}
             </Text>
             <ExternalLink size={12} color={ink(0.45)} strokeWidth={1.75} />
           </Pressable>
