@@ -12,6 +12,8 @@ import {
 import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 import { ChevronRight, Folder, MoreHorizontal } from "lucide-react-native";
 
+import { useTranslation } from "react-i18next";
+
 import { VisibilityChip } from "./VisibilityChip.jsx";
 import { resolveImageUrl } from "../../lib/resolveImageUrl.js";
 import { useInk } from "../../lib/useInk.js";
@@ -39,6 +41,7 @@ export function TreeNode({
   onMenu,
   version = 0,
 }) {
+  const { t } = useTranslation();
   const ink = useInk();
   const isFolder = node?.type === "Folder";
   const [expanded, setExpanded] = useState(false);
@@ -84,7 +87,15 @@ export function TreeNode({
 
   const indent = depth * INDENT_PX;
 
+  // The row is one accessible element (VoiceOver would otherwise skip the
+  // nested menu button), so the owner menu is exposed as a custom action.
+  const menuActions = isOwner
+    ? [{ name: "menu", label: t("bookmark.a11y.actions") }]
+    : undefined;
+
   if (isFolder) {
+    const folderTitle = node.title || t("bookmark.untitledFolder");
+    const openMenu = () => onMenu?.({ node, onComplete: () => fetchChildren() });
     return (
       <View>
         <Pressable
@@ -92,6 +103,13 @@ export function TreeNode({
           android_ripple={{ color: "rgba(0,0,0,0.05)" }}
           className="flex-row items-center py-3   bg-base-100"
           style={{ paddingLeft: indent + 20, paddingRight: 16 }}
+          accessibilityRole="button"
+          accessibilityLabel={folderTitle}
+          accessibilityState={{ expanded }}
+          accessibilityActions={menuActions}
+          onAccessibilityAction={(e) => {
+            if (e.nativeEvent.actionName === "menu") openMenu();
+          }}
         >
           <ChevronRight
             size={14}
@@ -108,16 +126,16 @@ export function TreeNode({
             className="font-ui text-base text-base-content ml-2 flex-1"
             numberOfLines={1}
           >
-            {node.title || "Untitled folder"}
+            {folderTitle}
           </Text>
           <View className="ml-2">
             <VisibilityChip to={node.to} compact />
           </View>
           {isOwner ? (
             <Pressable
-              onPress={() =>
-                onMenu?.({ node, onComplete: () => fetchChildren() })
-              }
+              onPress={openMenu}
+              accessibilityRole="button"
+              accessibilityLabel={t("bookmark.a11y.actions")}
               hitSlop={10}
               className="ml-2"
               android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}
@@ -144,7 +162,7 @@ export function TreeNode({
               className="font-ui text-[11px] uppercase tracking-[0.14em] text-base-content/40 py-2"
               style={{ paddingLeft: indent + INDENT_PX + 20 }}
             >
-              Empty folder
+              {t("bookmark.emptyFolder")}
             </Text>
           ) : (
             (children || []).map((c) => (
@@ -196,10 +214,19 @@ export function TreeNode({
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row items-start py-3   bg-base-100"
       style={{ paddingLeft: indent + 20, paddingRight: 16 }}
+      accessibilityRole="link"
+      accessibilityLabel={[node?.title || node?.href, node?.summary, host]
+        .filter(Boolean)
+        .join(", ")}
+      accessibilityActions={menuActions}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === "menu") onMenu?.({ node });
+      }}
     >
       {image ? (
         <Image
           source={{ uri: image }}
+          accessible={false}
           style={{ width: 44, height: 44 }}
           className="  bg-base-200 mr-3"
           resizeMode="cover"
@@ -232,6 +259,8 @@ export function TreeNode({
       {isOwner ? (
         <Pressable
           onPress={() => onMenu?.({ node })}
+          accessibilityRole="button"
+          accessibilityLabel={t("bookmark.a11y.actions")}
           hitSlop={10}
           className="ml-2 mt-1"
           android_ripple={{ color: "rgba(0,0,0,0.06)", borderless: true }}

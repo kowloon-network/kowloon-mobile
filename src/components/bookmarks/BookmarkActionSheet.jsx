@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { X, Folder, FolderOpen, FileText } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { AudienceSelector } from "../posts/AudienceSelector.jsx";
 import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
@@ -30,6 +31,7 @@ function ActionRow({ label, onPress, destructive, muted }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
       className="px-5 py-3.5  "
+      accessibilityRole="button"
     >
       <Text
         className={`font-ui text-base ${
@@ -61,6 +63,7 @@ export function BookmarkActionSheet({
   onClose,
   onMutated,
 }) {
+  const { t } = useTranslation();
   // mode null = action menu; otherwise the sub-modal name
   const [mode, setMode] = useState(null);
   const node = target?.node;
@@ -74,21 +77,21 @@ export function BookmarkActionSheet({
   const isFolder = node.type === "Folder";
 
   function handleDelete() {
-    const title = isFolder ? "Delete folder?" : "Delete bookmark?";
+    const title = isFolder ? t("bookmark.deleteFolderTitle") : t("bookmark.deleteTitle");
     const message = isFolder
-      ? "Everything inside this folder will also be deleted. This can't be undone."
-      : "This can't be undone.";
+      ? t("bookmark.deleteFolderBody")
+      : t("bookmark.deleteBody");
     Alert.alert(title, message, [
-      { text: "Cancel", style: "cancel" },
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await client.activities.deleteBookmark({ bookmarkId: node.id });
             onMutated?.();
           } catch (e) {
-            Alert.alert("Couldn't delete", e?.message || "Please try again.");
+            Alert.alert(t("post.deleteFailedTitle"), e?.message || t("post.pleaseTryAgain"));
           }
         },
       },
@@ -125,8 +128,8 @@ export function BookmarkActionSheet({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <Pressable className="flex-1 bg-black/40 justify-end" onPress={onClose}>
-        <Pressable onPress={() => {}}>
+      <Pressable className="flex-1 bg-black/40 justify-end" onPress={onClose} accessible={false}>
+        <Pressable onPress={() => {}} accessible={false}>
           <SafeAreaView
             edges={["bottom"]}
             className="bg-base-100  "
@@ -140,17 +143,23 @@ export function BookmarkActionSheet({
               <Text
                 className="font-ui text-lg text-secondary-content ml-2 flex-1"
                 numberOfLines={1}
+                accessibilityRole="header"
               >
-                {node.title || node.href || "Untitled"}
+                {node.title || node.href || t("bookmark.untitled")}
               </Text>
-              <Pressable onPress={onClose} hitSlop={8}>
+              <Pressable
+                onPress={onClose}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.close")}
+              >
                 <X size={18} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
               </Pressable>
             </View>
-            <ActionRow label="Edit" onPress={() => setMode("edit")} />
-            <ActionRow label="Move to folder…" onPress={() => setMode("move")} />
-            <ActionRow label="Delete" destructive onPress={handleDelete} />
-            <ActionRow label="Cancel" muted onPress={onClose} />
+            <ActionRow label={t("common.edit")} onPress={() => setMode("edit")} />
+            <ActionRow label={t("bookmark.moveToFolder")} onPress={() => setMode("move")} />
+            <ActionRow label={t("common.delete")} destructive onPress={handleDelete} />
+            <ActionRow label={t("common.cancel")} muted onPress={onClose} />
           </SafeAreaView>
         </Pressable>
       </Pressable>
@@ -161,6 +170,7 @@ export function BookmarkActionSheet({
 // --- Edit modal --------------------------------------------------------
 
 function EditModal({ node, client, onClose, onSaved }) {
+  const { t } = useTranslation();
   const isFolder = node.type === "Folder";
   const { keyboardInset } = useKeyboardInset();
   const ink = useInk();
@@ -188,7 +198,7 @@ function EditModal({ node, client, onClose, onSaved }) {
       await client.activities.updateBookmark(updates);
       onSaved?.();
     } catch (e) {
-      setError(e?.message || "Couldn't save changes.");
+      setError(e?.message || t("bookmark.saveChangesFailed"));
     } finally {
       setSaving(false);
     }
@@ -209,10 +219,15 @@ function EditModal({ node, client, onClose, onSaved }) {
           style={{ maxHeight: "92%" }}
         >
           <View className="flex-row items-center justify-between px-5 py-3   bg-secondary">
-            <Text className="font-ui text-2xl text-secondary-content">
-              {isFolder ? "Edit Folder" : "Edit Bookmark"}
+            <Text className="font-ui text-2xl text-secondary-content" accessibilityRole="header">
+              {isFolder ? t("bookmark.editFolder") : t("bookmark.editBookmark")}
             </Text>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable
+              onPress={onClose}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("common.close")}
+            >
               <X size={20} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
             </Pressable>
           </View>
@@ -224,11 +239,12 @@ function EditModal({ node, client, onClose, onSaved }) {
             }}
           >
             <View className="mb-4">
-              <FieldLabel>{isFolder ? "Folder name" : "Title"}</FieldLabel>
+              <FieldLabel>{isFolder ? t("bookmark.folderName") : t("bookmark.title")}</FieldLabel>
               <TextInput
                 value={title}
                 onChangeText={setTitle}
-                placeholder={isFolder ? "e.g. Recipes" : "Bookmark title"}
+                accessibilityLabel={isFolder ? t("bookmark.folderName") : t("bookmark.title")}
+                placeholder={isFolder ? t("bookmark.folderNamePlaceholder") : t("bookmark.titlePlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
               />
@@ -237,10 +253,11 @@ function EditModal({ node, client, onClose, onSaved }) {
             {!isFolder ? (
               <>
                 <View className="mb-4">
-                  <FieldLabel>URL</FieldLabel>
+                  <FieldLabel>{t("bookmark.url")}</FieldLabel>
                   <TextInput
                     value={href}
                     onChangeText={setHref}
+                    accessibilityLabel={t("bookmark.url")}
                     autoCapitalize="none"
                     autoCorrect={false}
                     keyboardType="url"
@@ -250,12 +267,13 @@ function EditModal({ node, client, onClose, onSaved }) {
                   />
                 </View>
                 <View className="mb-4">
-                  <FieldLabel>Summary</FieldLabel>
+                  <FieldLabel>{t("bookmark.summary")}</FieldLabel>
                   <TextInput
                     value={summary}
                     onChangeText={setSummary}
                     multiline
-                    placeholder="A short note about what this is."
+                    accessibilityLabel={t("bookmark.summary")}
+                    placeholder={t("bookmark.summaryPlaceholder")}
                     placeholderTextColor={ink(0.35)}
                     className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-20"
                   />
@@ -264,7 +282,7 @@ function EditModal({ node, client, onClose, onSaved }) {
             ) : null}
 
             <View className="mb-4">
-              <FieldLabel>Visibility</FieldLabel>
+              <FieldLabel>{t("bookmark.visibility")}</FieldLabel>
               <AudienceSelector value={audience} onChange={setAudience} />
             </View>
 
@@ -273,14 +291,16 @@ function EditModal({ node, client, onClose, onSaved }) {
             ) : null}
           </ScrollView>
           <View className="flex-row items-center justify-end px-5 py-3  ">
-            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2">
+            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2" accessibilityRole="button">
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-                Cancel
+                {t("common.cancel")}
               </Text>
             </Pressable>
             <Pressable
               onPress={handleSave}
               disabled={!canSave}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canSave, busy: saving }}
               android_ripple={{ color: "rgba(0,0,0,0.08)" }}
               className={`flex-row items-center px-5 py-2.5 bg-primary ${
                 canSave ? "" : "opacity-40"
@@ -290,7 +310,7 @@ function EditModal({ node, client, onClose, onSaved }) {
                 <ActivityIndicator size="small" color="#FAF4E8" />
               ) : (
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-                  Save
+                  {t("common.save")}
                 </Text>
               )}
             </Pressable>
@@ -304,6 +324,7 @@ function EditModal({ node, client, onClose, onSaved }) {
 // --- New folder modal -------------------------------------------------
 
 export function FolderCreateModal({ visible, client, onClose, onCreated }) {
+  const { t } = useTranslation();
   const { keyboardInset } = useKeyboardInset();
   const ink = useInk();
   const [title, setTitle] = useState("");
@@ -335,7 +356,7 @@ export function FolderCreateModal({ visible, client, onClose, onCreated }) {
       });
       onCreated?.(res?.created || res);
     } catch (e) {
-      setError(e?.message || "Couldn't create folder.");
+      setError(e?.message || t("bookmark.createFolderFailed"));
     } finally {
       setSaving(false);
     }
@@ -355,10 +376,15 @@ export function FolderCreateModal({ visible, client, onClose, onCreated }) {
           className="bg-base-100  "
         >
           <View className="flex-row items-center justify-between px-5 py-3   bg-secondary">
-            <Text className="font-ui text-2xl text-secondary-content">
-              New Folder
+            <Text className="font-ui text-2xl text-secondary-content" accessibilityRole="header">
+              {t("bookmark.newFolderHeading")}
             </Text>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable
+              onPress={onClose}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("common.close")}
+            >
               <X size={20} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
             </Pressable>
           </View>
@@ -370,18 +396,19 @@ export function FolderCreateModal({ visible, client, onClose, onCreated }) {
             }}
           >
             <View className="mb-4">
-              <FieldLabel>Folder name</FieldLabel>
+              <FieldLabel>{t("bookmark.folderName")}</FieldLabel>
               <TextInput
                 value={title}
                 onChangeText={setTitle}
-                placeholder="e.g. Recipes"
+                accessibilityLabel={t("bookmark.folderName")}
+                placeholder={t("bookmark.folderNamePlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 autoFocus
                 className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
               />
             </View>
             <View className="mb-4">
-              <FieldLabel>Visibility</FieldLabel>
+              <FieldLabel>{t("bookmark.visibility")}</FieldLabel>
               <AudienceSelector value={audience} onChange={setAudience} />
             </View>
             {error ? (
@@ -389,14 +416,16 @@ export function FolderCreateModal({ visible, client, onClose, onCreated }) {
             ) : null}
           </ScrollView>
           <View className="flex-row items-center justify-end px-5 py-3  ">
-            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2">
+            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2" accessibilityRole="button">
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-                Cancel
+                {t("common.cancel")}
               </Text>
             </Pressable>
             <Pressable
               onPress={handleCreate}
               disabled={!canSave}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canSave, busy: saving }}
               android_ripple={{ color: "rgba(0,0,0,0.08)" }}
               className={`flex-row items-center px-5 py-2.5 bg-primary ${
                 canSave ? "" : "opacity-40"
@@ -406,7 +435,7 @@ export function FolderCreateModal({ visible, client, onClose, onCreated }) {
                 <ActivityIndicator size="small" color="#FAF4E8" />
               ) : (
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-                  Create
+                  {t("common.create")}
                 </Text>
               )}
             </Pressable>
@@ -420,6 +449,7 @@ export function FolderCreateModal({ visible, client, onClose, onCreated }) {
 // --- Move-to-folder picker --------------------------------------------
 
 function MoveModal({ node, client, account, onClose, onMoved }) {
+  const { t } = useTranslation();
   const ownerId = account?.id;
   const ink = useInk();
   const [folders, setFolders] = useState([]);
@@ -467,7 +497,7 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
       });
       onMoved?.();
     } catch (e) {
-      setError(e?.message || "Couldn't move.");
+      setError(e?.message || t("bookmark.moveFailed"));
     } finally {
       setSaving(false);
     }
@@ -488,10 +518,15 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
           style={{ maxHeight: "80%" }}
         >
           <View className="flex-row items-center justify-between px-5 py-3   bg-secondary">
-            <Text className="font-ui text-2xl text-secondary-content">
-              Move to…
+            <Text className="font-ui text-2xl text-secondary-content" accessibilityRole="header">
+              {t("bookmark.moveTo")}
             </Text>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable
+              onPress={onClose}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("common.close")}
+            >
               <X size={20} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
             </Pressable>
           </View>
@@ -502,6 +537,8 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
               className={`flex-row items-center px-5 py-3.5   ${
                 selected === null ? "bg-primary/10" : ""
               }`}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected === null }}
             >
               <FolderOpen
                 size={16}
@@ -509,7 +546,7 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
                 strokeWidth={1.75}
               />
               <Text className="font-ui text-base text-base-content ml-2">
-                (Top level)
+                {t("bookmark.topLevel")}
               </Text>
             </Pressable>
             {loading ? (
@@ -518,7 +555,7 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
               </View>
             ) : options.length === 0 ? (
               <Text className="font-ui text-sm text-base-content/55 px-5 py-6 text-center">
-                No other folders yet.
+                {t("bookmark.noOtherFolders")}
               </Text>
             ) : (
               options.map((f) => (
@@ -529,6 +566,8 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
                   className={`flex-row items-center px-5 py-3.5   ${
                     selected === f.id ? "bg-primary/10" : ""
                   }`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected === f.id }}
                 >
                   <Folder
                     size={16}
@@ -539,7 +578,7 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
                     className="font-ui text-base text-base-content ml-2 flex-1"
                     numberOfLines={1}
                   >
-                    {f.title || "Untitled folder"}
+                    {f.title || t("bookmark.untitledFolder")}
                   </Text>
                 </Pressable>
               ))
@@ -549,14 +588,16 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
             <Text className="font-ui text-xs text-error px-5 py-2">{error}</Text>
           ) : null}
           <View className="flex-row items-center justify-end px-5 py-3  ">
-            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2">
+            <Pressable onPress={onClose} hitSlop={6} className="px-4 py-2.5 mr-2" accessibilityRole="button">
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-                Cancel
+                {t("common.cancel")}
               </Text>
             </Pressable>
             <Pressable
               onPress={handleMove}
               disabled={saving}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: saving, busy: saving }}
               android_ripple={{ color: "rgba(0,0,0,0.08)" }}
               className={`flex-row items-center px-5 py-2.5 bg-primary ${
                 saving ? "opacity-40" : ""
@@ -566,7 +607,7 @@ function MoveModal({ node, client, account, onClose, onMoved }) {
                 <ActivityIndicator size="small" color="#FAF4E8" />
               ) : (
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-                  Move
+                  {t("bookmark.move")}
                 </Text>
               )}
             </Pressable>

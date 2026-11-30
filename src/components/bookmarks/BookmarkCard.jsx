@@ -36,10 +36,12 @@ export function BookmarkCard({ bookmark, baseUrl }) {
       onPress={open}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row px-5 py-4   bg-base-100"
+      accessibilityRole="link"
     >
       {image ? (
         <Image
           source={{ uri: image }}
+          accessible={false}
           style={{ width: 56, height: 56 }}
           className="  bg-base-200 mr-3"
           resizeMode="cover"

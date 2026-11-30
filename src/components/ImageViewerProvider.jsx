@@ -22,6 +22,7 @@ import Gallery from "react-native-awesome-gallery";
 import { Image as ExpoImage } from "expo-image";
 import { router } from "expo-router";
 import { MoreVertical, X } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 
@@ -42,6 +43,7 @@ function extFor(mime = "") {
 }
 
 export function ImageViewerProvider({ children }) {
+  const { t } = useTranslation();
   const [state, setState] = useState(null); // { data: [uri], meta: [{title,alt}] } | null
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -78,7 +80,7 @@ export function ImageViewerProvider({ children }) {
   // response content-type), returning { uri, name, mime }.
   async function downloadCurrent() {
     const url = currentUrl();
-    if (!url) throw new Error("No image selected");
+    if (!url) throw new Error(t("pics.viewer.noImage"));
     const stamp = Date.now();
     const tmp = `${FileSystem.cacheDirectory}kowloon-${stamp}`;
     const res = await FileSystem.downloadAsync(url, tmp);
@@ -110,14 +112,14 @@ export function ImageViewerProvider({ children }) {
       // need READ_MEDIA_IMAGES, which Google Play restricts.
       const perm = await MediaLibrary.requestPermissionsAsync(true);
       if (!perm.granted) {
-        Alert.alert("Permission needed", "Allow Kowloon to add photos to save images.");
+        Alert.alert(t("pics.viewer.permissionTitle"), t("pics.viewer.permissionBody"));
         return;
       }
       const { uri } = await downloadCurrent();
       await MediaLibrary.saveToLibraryAsync(uri);
-      Alert.alert("Saved", "Image saved to your photos.");
+      Alert.alert(t("common.saved"), t("pics.viewer.savedBody"));
     } catch (e) {
-      Alert.alert("Couldn't save", e?.message || "Please try again.");
+      Alert.alert(t("pics.viewer.saveFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setBusy(false);
     }
@@ -132,7 +134,7 @@ export function ImageViewerProvider({ children }) {
       close();
       router.push("/compose?fromShare=1");
     } catch (e) {
-      Alert.alert("Couldn't share", e?.message || "Please try again.");
+      Alert.alert(t("pics.viewer.shareFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setBusy(false);
     }
@@ -143,13 +145,13 @@ export function ImageViewerProvider({ children }) {
     setBusy(true);
     try {
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert("Unavailable", "Sharing isn't available on this device.");
+        Alert.alert(t("pics.viewer.unavailable"), t("pics.viewer.sharingUnavailable"));
         return;
       }
       const { uri, mime } = await downloadCurrent();
       await Sharing.shareAsync(uri, { mimeType: mime });
     } catch (e) {
-      Alert.alert("Couldn't share", e?.message || "Please try again.");
+      Alert.alert(t("pics.viewer.shareFailed"), e?.message || t("post.pleaseTryAgain"));
     } finally {
       setBusy(false);
     }
@@ -183,9 +185,14 @@ export function ImageViewerProvider({ children }) {
                 }}
                 onSwipeToClose={close}
                 onLongPress={() => setMenuOpen(true)}
-                renderItem={({ item, setImageDimensions }) => (
+                renderItem={({ item, index, setImageDimensions }) => (
                   <ExpoImage
                     source={{ uri: item }}
+                    accessible
+                    accessibilityRole="image"
+                    accessibilityLabel={
+                      state.meta?.[index]?.alt || state.meta?.[index]?.title || undefined
+                    }
                     style={{ width, height }}
                     contentFit="contain"
                     onLoad={(e) => {
@@ -213,6 +220,8 @@ export function ImageViewerProvider({ children }) {
                   hitSlop={12}
                   className="m-4 p-2 bg-white/10"
                   android_ripple={{ color: "rgba(255,255,255,0.2)", borderless: true }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("pics.viewer.closeViewer")}
                 >
                   <X size={26} color="#FFFFFF" strokeWidth={2} />
                 </Pressable>
@@ -221,7 +230,8 @@ export function ImageViewerProvider({ children }) {
                   hitSlop={12}
                   className="m-4 p-2 bg-white/10"
                   android_ripple={{ color: "rgba(255,255,255,0.2)", borderless: true }}
-                  accessibilityLabel="Image options"
+                  accessibilityRole="button"
+                  accessibilityLabel={t("pics.viewer.options")}
                 >
                   <MoreVertical size={24} color="#FFFFFF" strokeWidth={2} />
                 </Pressable>
@@ -276,12 +286,13 @@ export function ImageViewerProvider({ children }) {
         <Pressable
           className="flex-1 bg-black/50 justify-end"
           onPress={() => setMenuOpen(false)}
+          accessible={false}
         >
-          <Pressable onPress={() => {}}>
+          <Pressable onPress={() => {}} accessible={false}>
             <SafeAreaView edges={["bottom"]} className="bg-base-100">
-              <MenuRow label="Save to Photos" onPress={handleSave} />
-              <MenuRow label="Share as Media Post" onPress={handleShareAsPost} />
-              <MenuRow label="Share to Other Apps" onPress={handleOsShare} />
+              <MenuRow label={t("pics.viewer.saveToPhotos")} onPress={handleSave} />
+              <MenuRow label={t("pics.viewer.shareAsPost")} onPress={handleShareAsPost} />
+              <MenuRow label={t("pages.shareToApps")} onPress={handleOsShare} />
             </SafeAreaView>
           </Pressable>
         </Pressable>
@@ -296,6 +307,7 @@ function MenuRow({ label, onPress }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
       className="px-6 py-4"
+      accessibilityRole="button"
     >
       <Text className="font-ui text-base text-base-content">{label}</Text>
     </Pressable>

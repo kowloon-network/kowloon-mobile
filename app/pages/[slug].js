@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Link2, Share2, Tag, X } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../../src/components/posts/Avatar.jsx";
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
@@ -43,6 +44,7 @@ function resolvePageImage(img, client) {
 }
 
 export default function PageDetail() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { slug, domain } = useLocalSearchParams();
   const client = useActiveClient();
@@ -66,11 +68,11 @@ export default function PageDetail() {
       });
       setPage(res?.item || res?.page || res || null);
     } catch (e) {
-      setError(e?.message || "Couldn't load this page.");
+      setError(e?.message || t("pages.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [client, slug, domain]);
+  }, [client, slug, domain, t]);
 
   useEffect(() => {
     load();
@@ -136,7 +138,8 @@ export default function PageDetail() {
               hitSlop={8}
               android_ripple={{ color: "rgba(255,255,255,0.18)", borderless: true }}
               className="w-9 h-9 items-center justify-center"
-              accessibilityLabel="Share page"
+              accessibilityRole="button"
+              accessibilityLabel={t("pages.a11y.share")}
             >
               <Share2 size={18} color="#FFFFFF" strokeWidth={1.9} />
             </Pressable>
@@ -153,20 +156,24 @@ export default function PageDetail() {
             <Text className="font-ui text-base text-error text-center mb-4">
               {error}
             </Text>
-            <Button label="Back" variant="ghost" onPress={() => router.back()} />
+            <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
           </View>
         ) : page ? (
           <>
             {/* Header */}
             <View className="px-5 pt-5">
-              <Eyebrow>Page</Eyebrow>
-              <Text className="font-ui text-3xl text-base-content leading-tight mt-2 mb-3">
+              <Eyebrow>{t("pages.page")}</Eyebrow>
+              <Text
+                className="font-ui text-3xl text-base-content leading-tight mt-2 mb-3"
+                accessibilityRole="header"
+              >
                 {page.title || page.name}
               </Text>
 
               {imageSrc ? (
                 <Image
                   source={{ uri: imageSrc }}
+                  accessible={false}
                   className="w-full h-64 mb-4   bg-base-200"
                   resizeMode="cover"
                 />
@@ -198,7 +205,7 @@ export default function PageDetail() {
                       numberOfLines={1}
                     >
                       {updatedAt
-                        ? `Updated · ${timeAgo(updatedAt)}`
+                        ? t("pages.updatedAgo", { time: timeAgo(updatedAt) })
                         : timeAgo(page.createdAt || page.publishedAt)}
                     </Text>
                   </View>
@@ -238,7 +245,7 @@ export default function PageDetail() {
                 />
               ) : (
                 <Text className="font-ui text-base text-base-content/50">
-                  No content.
+                  {t("post.noContent")}
                 </Text>
               )}
             </View>
@@ -257,35 +264,46 @@ export default function PageDetail() {
         <Pressable
           className="flex-1 bg-black/50 justify-end"
           onPress={() => setShareOpen(false)}
+          accessible={false}
         >
-          <Pressable onPress={() => {}}>
+          <Pressable onPress={() => {}} accessible={false}>
             <SafeAreaView edges={["bottom"]} className="bg-base-100">
               <View className="flex-row items-center justify-between px-5 pt-4 pb-2">
-                <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50">
-                  Share Page
+                <Text
+                  className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50"
+                  accessibilityRole="header"
+                >
+                  {t("pages.shareHeading")}
                 </Text>
-                <Pressable onPress={() => setShareOpen(false)} hitSlop={8}>
+                <Pressable
+                  onPress={() => setShareOpen(false)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.close")}
+                >
                   <X size={18} color={ink(0.6)} strokeWidth={2} />
                 </Pressable>
               </View>
               <Pressable
                 onPress={shareAsLink}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                accessibilityRole="button"
                 className="flex-row items-center px-5 py-4"
               >
                 <Link2 size={18} color={ink(0.85)} strokeWidth={1.75} />
                 <Text className="font-ui text-base text-base-content ml-3">
-                  Share as a Post
+                  {t("pages.shareAsPost")}
                 </Text>
               </Pressable>
               <Pressable
                 onPress={shareToApps}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                accessibilityRole="button"
                 className="flex-row items-center px-5 py-4"
               >
                 <Share2 size={18} color={ink(0.85)} strokeWidth={1.75} />
                 <Text className="font-ui text-base text-base-content ml-3">
-                  Share to Other Apps
+                  {t("pages.shareToApps")}
                 </Text>
               </Pressable>
             </SafeAreaView>

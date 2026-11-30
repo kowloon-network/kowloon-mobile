@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Plus, FolderPlus } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
 import { TabletColumns } from "../../src/components/layout/TabletColumns.jsx";
@@ -21,6 +22,7 @@ import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { selectActiveAccount } from "../../src/state/accountsSlice.js";
 
 export default function Bookmarks() {
+  const { t } = useTranslation();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
 
@@ -40,7 +42,7 @@ export default function Bookmarks() {
 
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
-      <AppHeader title="Bookmarks" />
+      <AppHeader title={t("nav.bookmarks")} />
 
       <TabletColumns>
         <ScrollView
@@ -53,20 +55,24 @@ export default function Bookmarks() {
               onPress={() => setComposingBookmark(true)}
               className="flex-row items-center justify-center gap-2 bg-primary py-3.5 flex-1"
               android_ripple={{ color: "rgba(255,255,255,0.15)" }}
+              accessibilityRole="button"
+              accessibilityLabel={t("bookmark.add")}
             >
               <Plus size={16} color="#FFFFFF" strokeWidth={2.25} />
               <Text className="font-ui uppercase tracking-[0.18em] text-sm text-primary-content">
-                Bookmark
+                {t("post.bookmark")}
               </Text>
             </Pressable>
             <Pressable
               onPress={() => setComposingFolder(true)}
               className="flex-row items-center justify-center gap-2 bg-base-200 py-3.5 px-4"
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+              accessibilityRole="button"
+              accessibilityLabel={t("bookmark.newFolder")}
             >
               <FolderPlus size={16} color="#5C5C5C" strokeWidth={2.25} />
               <Text className="font-ui uppercase tracking-[0.18em] text-sm text-base-content/70">
-                Folder
+                {t("bookmark.folder")}
               </Text>
             </Pressable>
           </View>

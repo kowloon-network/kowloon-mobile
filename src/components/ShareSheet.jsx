@@ -26,6 +26,7 @@
 //   files -> straight to the composer (Media, attached), no sheet
 
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSelector } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -69,6 +70,7 @@ function Choice({ icon, title, subtitle, onPress, testID }) {
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.05)" }}
       className="flex-row items-center bg-field px-4 py-4 mb-3"
+      accessibilityRole="button"
     >
       <View className="bg-secondary items-center justify-center" style={{ width: 44, height: 44 }}>
         {icon}
@@ -87,11 +89,12 @@ function Choice({ icon, title, subtitle, onPress, testID }) {
 }
 
 function Preview({ share }) {
+  const { t } = useTranslation();
   if (share.kind === "url") {
     return (
       <View className="bg-field px-4 py-3 mb-5">
         <Text className="font-ui text-[10px] uppercase tracking-[0.16em] text-base-content/45 mb-1">
-          Link
+          {t("postTypes.Link")}
         </Text>
         <Text className="font-ui text-sm text-base-content" numberOfLines={2}>
           {share.url}
@@ -118,12 +121,13 @@ function Preview({ share }) {
             key={f.path}
             source={{ uri: f.path }}
             style={{ width: 64, height: 64 }}
+            accessible={false}
             contentFit="cover"
           />
         ))}
       </View>
       <Text className="font-ui text-xs text-base-content/55 mt-2">
-        {share.files.length === 1 ? "1 file" : `${share.files.length} files`}
+        {t("bookmark.shareIn.fileCount", { count: share.files.length })}
       </Text>
     </View>
   );
@@ -134,6 +138,7 @@ export function ShareSheet() {
   // useShareIntentContext() state -- see src/lib/shareStore.js.
   const shareIntent = useShare();
   const { resetShareIntent } = useShareIntentContext();
+  const { t } = useTranslation();
   const ink = useInk();
 
   const status = useSelector(selectAccountsStatus);
@@ -212,12 +217,19 @@ export function ShareSheet() {
   const onLight = "#FAF4E8";
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 1000, elevation: 1000 }]}>
-      <Pressable className="flex-1 bg-black/40 justify-end" onPress={finish}>
-        <Pressable onPress={() => {}}>
+      <Pressable className="flex-1 bg-black/40 justify-end" onPress={finish} accessible={false}>
+        <Pressable onPress={() => {}} accessible={false}>
           <SafeAreaView edges={["bottom"]} className="bg-base-100">
             <View className="flex-row items-center justify-between px-5 pt-4 pb-3">
-              <Text className="font-ui text-lg text-base-content">Share to Kowloon</Text>
-              <Pressable onPress={finish} hitSlop={12} accessibilityLabel="Cancel">
+              <Text className="font-ui text-lg text-base-content" accessibilityRole="header">
+                {t("composer.shareTitle")}
+              </Text>
+              <Pressable
+                onPress={finish}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.cancel")}
+              >
                 <X size={22} color={ink(0.6)} strokeWidth={2} />
               </Pressable>
             </View>
@@ -228,15 +240,15 @@ export function ShareSheet() {
                   <Choice
                     testID="share-link-post"
                     icon={<Link2 size={20} color={onLight} strokeWidth={1.75} />}
-                    title="Create a Link post"
-                    subtitle="Share it with a preview."
+                    title={t("composer.shareAsLink")}
+                    subtitle={t("bookmark.shareIn.linkHint")}
                     onPress={postLink}
                   />
                   <Choice
                     testID="share-bookmark"
                     icon={<BookmarkIcon size={20} color={onLight} strokeWidth={1.75} />}
-                    title="Save as a bookmark"
-                    subtitle="Keep it in your bookmarks."
+                    title={t("composer.shareAsBookmark")}
+                    subtitle={t("bookmark.shareIn.bookmarkHint")}
                     onPress={bookmarkLink}
                   />
                 </>
@@ -244,22 +256,22 @@ export function ShareSheet() {
                 <Choice
                   testID="share-text-post"
                   icon={<PenLine size={20} color={onLight} strokeWidth={1.75} />}
-                  title="Write a post"
-                  subtitle="Starts a post with this text."
+                  title={t("bookmark.shareIn.writePost")}
+                  subtitle={t("bookmark.shareIn.writePostHint")}
                   onPress={postText}
                 />
               ) : (
                 <Choice
                   testID="share-files-post"
                   icon={<ImageIcon size={20} color={onLight} strokeWidth={1.75} />}
-                  title="Post these"
-                  subtitle="Starts a post with these attached."
+                  title={t("bookmark.shareIn.postFiles")}
+                  subtitle={t("bookmark.shareIn.postFilesHint")}
                   onPress={postFiles}
                 />
               )}
-              <Pressable onPress={finish} className="self-center py-3">
+              <Pressable onPress={finish} className="self-center py-3" accessibilityRole="button">
                 <Text className="font-ui uppercase tracking-widest text-xs text-base-content/50">
-                  Cancel
+                  {t("common.cancel")}
                 </Text>
               </Pressable>
             </View>

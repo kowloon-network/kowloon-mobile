@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FolderPlus, X } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 
 import { AudienceSelector } from "../posts/AudienceSelector.jsx";
 import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
@@ -41,6 +42,7 @@ export function BookmarkComposer({
   currentUser,
   onSaved,
 }) {
+  const { t } = useTranslation();
   const baseUrl = client?.http?.baseUrl;
   const { keyboardInset } = useKeyboardInset();
   const ink = useInk();
@@ -100,7 +102,7 @@ export function BookmarkComposer({
     if (!visible || !href.trim() || !client) return;
     const url = href.trim();
     let cancelled = false;
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         new URL(url);
       } catch {
@@ -124,7 +126,7 @@ export function BookmarkComposer({
     }, 600);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [href, visible, client]);
@@ -186,7 +188,7 @@ export function BookmarkComposer({
       onSaved?.(res?.created || res);
       onClose?.();
     } catch (e) {
-      setError(e?.message || "Couldn't save bookmark.");
+      setError(e?.message || t("bookmark.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -212,7 +214,7 @@ export function BookmarkComposer({
       setShowNewFolder(false);
       setNewFolderName("");
     } catch (e) {
-      setError(e?.message || "Couldn't create folder.");
+      setError(e?.message || t("bookmark.createFolderFailed"));
     } finally {
       setCreatingFolder(false);
     }
@@ -237,12 +239,14 @@ export function BookmarkComposer({
         >
           {/* Header */}
           <View className="flex-row items-center justify-between px-5 py-3   bg-secondary">
-            <Text className="font-ui text-2xl text-secondary-content">
-              Add Bookmark
+            <Text className="font-ui text-2xl text-secondary-content" accessibilityRole="header">
+              {t("bookmark.add")}
             </Text>
             <Pressable
               onPress={onClose}
               hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("common.close")}
               android_ripple={{ color: "rgba(0,0,0,0.1)", borderless: true }}
             >
               <X size={20} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
@@ -258,10 +262,11 @@ export function BookmarkComposer({
           >
             {/* URL */}
             <View className="mb-4">
-              <FieldLabel>URL</FieldLabel>
+              <FieldLabel>{t("bookmark.url")}</FieldLabel>
               <TextInput
                 value={href}
                 onChangeText={setHref}
+                accessibilityLabel={t("bookmark.url")}
                 editable={!hrefLocked}
                 placeholder="https://…"
                 placeholderTextColor={ink(0.35)}
@@ -279,6 +284,7 @@ export function BookmarkComposer({
               <View className="mb-4">
                 <Image
                   source={{ uri: imageSrc }}
+                  accessible={false}
                   className="w-full h-40   bg-base-200"
                   resizeMode="cover"
                 />
@@ -286,9 +292,11 @@ export function BookmarkComposer({
                   onPress={() => setImage(null)}
                   className="absolute top-2 right-2 bg-black/60 px-2 py-1"
                   android_ripple={{ color: "rgba(255,255,255,0.2)" }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("bookmark.a11y.removeImage")}
                 >
                   <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-white">
-                    Remove
+                    {t("common.remove")}
                   </Text>
                 </Pressable>
               </View>
@@ -296,12 +304,13 @@ export function BookmarkComposer({
 
             {/* Title */}
             <View className="mb-4">
-              <FieldLabel>Title</FieldLabel>
+              <FieldLabel>{t("bookmark.title")}</FieldLabel>
               <TextInput
                 value={title}
                 onChangeText={setTitle}
+                accessibilityLabel={t("bookmark.title")}
                 placeholder={
-                  fetchingPreview ? "Fetching…" : "Bookmark title"
+                  fetchingPreview ? t("bookmark.fetching") : t("bookmark.titlePlaceholder")
                 }
                 placeholderTextColor={ink(0.35)}
                 className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
@@ -310,12 +319,13 @@ export function BookmarkComposer({
 
             {/* Summary */}
             <View className="mb-4">
-              <FieldLabel>Summary</FieldLabel>
+              <FieldLabel>{t("bookmark.summary")}</FieldLabel>
               <TextInput
                 value={summary}
                 onChangeText={setSummary}
                 multiline
-                placeholder="Optional short summary"
+                accessibilityLabel={t("bookmark.summary")}
+                placeholder={t("bookmark.summaryOptionalPlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-16"
               />
@@ -323,12 +333,13 @@ export function BookmarkComposer({
 
             {/* Notes */}
             <View className="mb-4">
-              <FieldLabel>Notes</FieldLabel>
+              <FieldLabel>{t("bookmark.notes")}</FieldLabel>
               <TextInput
                 value={notes}
                 onChangeText={setNotes}
                 multiline
-                placeholder="Why are you saving this?"
+                accessibilityLabel={t("bookmark.notes")}
+                placeholder={t("bookmark.notesPlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-20"
               />
@@ -336,11 +347,12 @@ export function BookmarkComposer({
 
             {/* Tags */}
             <View className="mb-4">
-              <FieldLabel>Tags (comma-separated)</FieldLabel>
+              <FieldLabel>{t("bookmark.tagsWithHint")}</FieldLabel>
               <TextInput
                 value={tags}
                 onChangeText={setTags}
-                placeholder="reading, design, reference"
+                accessibilityLabel={t("bookmark.tagsWithHint")}
+                placeholder={t("bookmark.tagsPlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 autoCapitalize="none"
                 className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
@@ -349,7 +361,7 @@ export function BookmarkComposer({
 
             {/* Folder */}
             <View className="mb-4">
-              <FieldLabel>Folder</FieldLabel>
+              <FieldLabel>{t("bookmark.folder")}</FieldLabel>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -357,7 +369,7 @@ export function BookmarkComposer({
                 contentContainerStyle={{ gap: 8 }}
               >
                 <FolderChip
-                  label="No folder"
+                  label={t("bookmark.noFolder")}
                   selected={!parentFolder}
                   onPress={() => setParentFolder(null)}
                 />
@@ -373,6 +385,9 @@ export function BookmarkComposer({
                   onPress={() => setShowNewFolder((s) => !s)}
                   className="flex-row items-center   px-3 py-2"
                   android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("bookmark.newFolder")}
+                  accessibilityState={{ expanded: showNewFolder }}
                 >
                   <FolderPlus
                     size={13}
@@ -380,7 +395,7 @@ export function BookmarkComposer({
                     strokeWidth={1.75}
                   />
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/55 ml-1.5">
-                    New
+                    {t("bookmark.newShort")}
                   </Text>
                 </Pressable>
               </ScrollView>
@@ -390,7 +405,8 @@ export function BookmarkComposer({
                   <TextInput
                     value={newFolderName}
                     onChangeText={setNewFolderName}
-                    placeholder="New folder name"
+                    accessibilityLabel={t("bookmark.newFolderName")}
+                    placeholder={t("bookmark.newFolderName")}
                     placeholderTextColor={ink(0.35)}
                     autoFocus
                     className="flex-1   bg-field px-3 py-2 font-ui text-sm text-base-content mr-2"
@@ -402,9 +418,12 @@ export function BookmarkComposer({
                       !newFolderName.trim() || creatingFolder ? "opacity-40" : ""
                     }`}
                     android_ripple={{ color: "rgba(0,0,0,0.08)" }}
+                    accessibilityRole="button"
+                    accessibilityLabel={creatingFolder ? t("common.adding") : t("common.add")}
+                    accessibilityState={{ disabled: !newFolderName.trim() || creatingFolder, busy: creatingFolder }}
                   >
                     <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary-content">
-                      {creatingFolder ? "…" : "Add"}
+                      {creatingFolder ? "…" : t("common.add")}
                     </Text>
                   </Pressable>
                 </View>
@@ -413,7 +432,7 @@ export function BookmarkComposer({
 
             {/* Audience */}
             <View className="mb-4">
-              <FieldLabel>Visibility</FieldLabel>
+              <FieldLabel>{t("bookmark.visibility")}</FieldLabel>
               <AudienceSelector
                 value={audience}
                 onChange={setAudience}
@@ -432,14 +451,18 @@ export function BookmarkComposer({
               onPress={onClose}
               hitSlop={6}
               className="px-4 py-2.5 mr-2"
+              accessibilityRole="button"
             >
               <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-base-content/55">
-                Cancel
+                {t("common.cancel")}
               </Text>
             </Pressable>
             <Pressable
               onPress={handleSave}
               disabled={!canSave}
+              accessibilityRole="button"
+              accessibilityLabel={t("bookmark.save")}
+              accessibilityState={{ disabled: !canSave, busy: saving }}
               android_ripple={{ color: "rgba(0,0,0,0.08)" }}
               className={`flex-row items-center px-5 py-2.5 bg-primary ${
                 canSave ? "" : "opacity-40"
@@ -449,7 +472,7 @@ export function BookmarkComposer({
                 <ActivityIndicator size="small" color="#FAF4E8" />
               ) : (
                 <Text className="font-ui uppercase tracking-[0.16em] text-[11px] text-primary-content">
-                  Save Bookmark
+                  {t("bookmark.save")}
                 </Text>
               )}
             </Pressable>
@@ -466,6 +489,8 @@ function FolderChip({ label, selected, onPress }) {
     <Pressable
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: !!selected }}
     >
       {/* Background on an inner View so a chip repaints when (de)selected —
           a bg on the ripple-owning Pressable node sticks on Android. */}

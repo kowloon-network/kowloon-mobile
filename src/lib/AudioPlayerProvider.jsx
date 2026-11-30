@@ -10,6 +10,7 @@ import { Component, createContext, useContext, useEffect, useMemo, useReducer, u
 import { Animated, LogBox, Modal, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
+import { useTranslation } from "react-i18next";
 import {
   useAudioPlayer,
   useAudioPlayerStatus,
@@ -78,6 +79,7 @@ const HANDLE_W = 40;
 // resets to the tab); the user's expand/collapse choice persists within a session.
 function AudioBar({ api }) {
   const { current, playing, position, duration, queue, index, toggle, prev, next, seekBy, stop } = api;
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const panelW = Math.min(340, width - 16);
@@ -130,6 +132,9 @@ function AudioBar({ api }) {
       {/* Handle — the always-visible tab on the right edge. */}
       <Pressable
         onPress={() => setExpanded((e) => !e)}
+        accessibilityRole="button"
+        accessibilityLabel={expanded ? t("pics.audio.hidePlayer") : t("pics.audio.showPlayer")}
+        accessibilityState={{ expanded }}
         style={{ width: HANDLE_W }}
         className="bg-post-media items-center justify-center"
         android_ripple={{ color: "rgba(255,255,255,0.12)" }}
@@ -144,32 +149,79 @@ function AudioBar({ api }) {
       {/* Player */}
       <View className="flex-1 bg-post-media px-3 pt-2 pb-2">
         <View className="flex-row items-center">
-          <Text className="font-ui text-xs text-secondary-content flex-1" numberOfLines={1}>
-            {current.title || "Audio"}
+          <Text
+            className="font-ui text-xs text-secondary-content flex-1"
+            numberOfLines={1}
+            accessibilityLabel={
+              queue.length > 1
+                ? t("pics.audio.titleWithPosition", {
+                    title: current.title || t("post.audio"),
+                    index: index + 1,
+                    total: queue.length,
+                  })
+                : undefined
+            }
+          >
+            {current.title || t("post.audio")}
             {queue.length > 1 ? `  ·  ${index + 1}/${queue.length}` : ""}
           </Text>
-          <Pressable onPress={stop} hitSlop={10} className="ml-2">
+          <Pressable
+            onPress={stop}
+            hitSlop={10}
+            className="ml-2"
+            accessibilityRole="button"
+            accessibilityLabel={t("pics.audio.stop")}
+          >
             <X size={18} color="rgba(255,244,224,0.85)" strokeWidth={2} />
           </Pressable>
         </View>
         <View className="flex-row items-center justify-center mt-1.5" style={{ gap: 18 }}>
-          <Pressable onPress={() => seekBy(-SEEK)} hitSlop={8}>
+          <Pressable
+            onPress={() => seekBy(-SEEK)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("pics.audio.rewind", { seconds: SEEK })}
+          >
             <Rewind size={18} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
           </Pressable>
-          <Pressable onPress={prev} hitSlop={8} disabled={!canPrev}>
+          <Pressable
+            onPress={prev}
+            hitSlop={8}
+            disabled={!canPrev}
+            accessibilityRole="button"
+            accessibilityLabel={t("pics.audio.previous")}
+            accessibilityState={{ disabled: !canPrev }}
+          >
             <SkipBack size={20} color={canPrev ? "#FAF4E8" : "rgba(255,244,224,0.35)"} strokeWidth={1.75} />
           </Pressable>
-          <Pressable onPress={toggle} hitSlop={10}>
+          <Pressable
+            onPress={toggle}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={playing ? t("post.a11y.pauseAudio") : t("post.a11y.playAudio")}
+          >
             {playing ? (
               <Pause size={26} color="#FAF4E8" fill="#FAF4E8" strokeWidth={0} />
             ) : (
               <Play size={26} color="#FAF4E8" fill="#FAF4E8" strokeWidth={0} />
             )}
           </Pressable>
-          <Pressable onPress={next} hitSlop={8} disabled={!canNext}>
+          <Pressable
+            onPress={next}
+            hitSlop={8}
+            disabled={!canNext}
+            accessibilityRole="button"
+            accessibilityLabel={t("pics.audio.next")}
+            accessibilityState={{ disabled: !canNext }}
+          >
             <SkipForward size={20} color={canNext ? "#FAF4E8" : "rgba(255,244,224,0.35)"} strokeWidth={1.75} />
           </Pressable>
-          <Pressable onPress={() => seekBy(SEEK)} hitSlop={8}>
+          <Pressable
+            onPress={() => seekBy(SEEK)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("pics.audio.forward", { seconds: SEEK })}
+          >
             <FastForward size={18} color="rgba(255,244,224,0.85)" strokeWidth={1.75} />
           </Pressable>
         </View>
@@ -182,6 +234,7 @@ function AudioBar({ api }) {
 }
 
 function RealAudioPlayerProvider({ children }) {
+  const { t } = useTranslation();
   const player = useAudioPlayer();
   const status = useAudioPlayerStatus(player);
   const insets = useSafeAreaInsets();
@@ -210,7 +263,7 @@ function RealAudioPlayerProvider({ children }) {
       player.play();
       // Lock-screen / notification now-playing + controls (drives the Android
       // foreground service that keeps playback alive in the background).
-      player.setActiveForLockScreen?.(true, { title: track.title || "Audio", artist: "Kowloon" });
+      player.setActiveForLockScreen?.(true, { title: track.title || t("post.audio"), artist: "Kowloon" });
     } catch {}
   }
 
@@ -341,29 +394,32 @@ function RealAudioPlayerProvider({ children }) {
 
       {/* Play now / Add to queue prompt */}
       <Modal visible={!!prompt} transparent animationType="fade" onRequestClose={() => { promptRef.current = null; bump(); }}>
-        <Pressable className="flex-1 bg-black/60 justify-end" onPress={() => { promptRef.current = null; bump(); }}>
+        <Pressable className="flex-1 bg-black/60 justify-end" onPress={() => { promptRef.current = null; bump(); }} accessible={false}>
           <Pressable
+            accessible={false}
             className="bg-base-100 px-5 pt-4"
             style={{ paddingBottom: insets.bottom + 20 }}
             onPress={() => {}}
           >
-            <Text className="font-ui text-sm text-base-content/60 mb-1">Something's already playing</Text>
+            <Text className="font-ui text-sm text-base-content/60 mb-1">{t("pics.audio.alreadyPlaying")}</Text>
             <Text className="font-ui text-base text-base-content font-bold mb-4" numberOfLines={2}>
-              {prompt?.track?.title || "Audio"}
+              {prompt?.track?.title || t("post.audio")}
             </Text>
             <Pressable
               onPress={() => prompt && playNow(prompt.track)}
               className="bg-primary py-3 items-center mb-2"
+              accessibilityRole="button"
               android_ripple={{ color: "rgba(255,255,255,0.12)" }}
             >
-              <Text className="font-ui uppercase tracking-[0.14em] text-xs text-primary-content font-bold">Play now</Text>
+              <Text className="font-ui uppercase tracking-[0.14em] text-xs text-primary-content font-bold">{t("pics.audio.playNow")}</Text>
             </Pressable>
             <Pressable
               onPress={() => prompt && enqueue(prompt.track)}
               className="bg-base-200 py-3 items-center"
+              accessibilityRole="button"
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
             >
-              <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content">Add to queue</Text>
+              <Text className="font-ui uppercase tracking-[0.14em] text-xs text-base-content">{t("pics.audio.addToQueue")}</Text>
             </Pressable>
           </Pressable>
         </Pressable>
