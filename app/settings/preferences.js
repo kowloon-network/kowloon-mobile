@@ -27,11 +27,13 @@ import {
   prefText,
   prefOptionLabel,
 } from "@kowloon/client";
+import { languagePickerOptions } from "@kowloon/client/locales";
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
 import { AudienceSelector } from "../../src/components/posts/AudienceSelector.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useIsAdmin } from "../../src/lib/useIsAdmin.js";
 import { FORWARD_GLYPH, FORWARD_STYLE } from "../../src/lib/direction.js";
+import { applyLanguagePref } from "../../src/lib/i18n.js";
 
 export default function PreferencesScreen() {
   const client = useActiveClient();
@@ -70,7 +72,9 @@ export default function PreferencesScreen() {
       // the new value this session; the server is the source of truth on launch.
       const u = client?.auth?.getUser?.();
       if (u) u.prefs = nextPrefs;
-      client?.activities
+      // Returned so a caller can wait for the write (the language picker
+      // does, since switching direction reloads the app).
+      return client?.activities
         ?.updateProfile?.({ updates: { prefs: payload } })
         .catch(() => {});
     },
@@ -214,6 +218,37 @@ function PrefControl({ entry, value, onChange, isAdmin }) {
                 />
               );
             })}
+          </View>
+        </RowV>
+      );
+    }
+    case "language": {
+      // Hidden until a second language is switched on. Each language is
+      // named in itself ("Español"). Choosing one switches the interface at
+      // once; a change of direction (Arabic) reloads the app once.
+      const options = languagePickerOptions(t);
+      if (!options) return null;
+      const current = value || "";
+      return (
+        <RowV label={label} hint={hint}>
+          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={label}>
+            {options.map((o) => (
+              <Pill
+                key={o.value || "auto"}
+                label={o.label}
+                active={current === o.value}
+                onPress={() => {
+                  if (current === o.value) return;
+                  // Save first: a change of direction reloads the app, and
+                  // the reloaded app reads the preference back from the
+                  // server.
+                  Promise.resolve(onChange(o.value))
+                    .catch(() => {})
+                    .then(() => applyLanguagePref(o.value))
+                    .catch(() => {});
+                }}
+              />
+            ))}
           </View>
         </RowV>
       );

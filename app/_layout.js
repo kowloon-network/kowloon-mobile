@@ -24,6 +24,7 @@ import { hydrateAccounts, signOutAccount } from "../src/state/accountsSlice.js";
 import { setUnauthorizedHandler } from "../src/lib/client.js";
 import { FONT_ASSETS } from "../src/lib/typography.js";
 import { TypographyProvider } from "../src/lib/TypographyContext.js";
+import { LanguageSync } from "../src/lib/LanguageSync.js";
 import { UnreadCountProvider } from "../src/lib/UnreadCountContext.js";
 import { PushProvider } from "../src/lib/PushProvider.jsx";
 import { ImageViewerProvider } from "../src/components/ImageViewerProvider.jsx";
@@ -143,6 +144,7 @@ function RootLayout() {
                       <AudioPlayerProvider>
                         <StatusBar style={isDark ? "light" : "dark"} />
                         <HydrationBoot />
+                        <LanguageSync />
                         <Stack
                           screenOptions={{
                             headerShown: false,

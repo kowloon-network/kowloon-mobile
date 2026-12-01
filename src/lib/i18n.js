@@ -8,10 +8,22 @@
 
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { i18nOptions, LANGUAGES, DEFAULT_LANGUAGE } from "@kowloon/client/locales";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  i18nOptions,
+  LANGUAGES,
+  DEFAULT_LANGUAGE,
+  chosenLanguage,
+  switchLanguage,
+} from "@kowloon/client/locales";
 import { syncDirection } from "./direction.js";
 
-function deviceLanguage() {
+// The last language preference applied on this device (prefs.lang of the
+// active account; "" = Automatic), so the next launch opens in it -- and in
+// its direction -- before the account has loaded.
+const LANG_KEY = "kowloon_lang";
+
+export function deviceLanguage() {
   try {
     const locale = Intl.DateTimeFormat().resolvedOptions().locale || "";
     const base = locale.split("-")[0].toLowerCase();
@@ -22,15 +34,49 @@ function deviceLanguage() {
   return DEFAULT_LANGUAGE;
 }
 
+let ready = Promise.resolve();
+
 if (!i18n.isInitialized) {
   i18n.use(initReactI18next).init({
     ...i18nOptions,
-    lng: deviceLanguage(),
+    lng: DEFAULT_LANGUAGE,
     react: { useSuspense: false },
   });
-  // The layout mirrors for right-to-left interface languages (direction.js).
-  syncDirection(i18n.language);
-  i18n.on("languageChanged", syncDirection);
+  // Only English is bundled in memory up front; the language to use (saved
+  // preference, else the device's) loads its catalog first. Then the layout
+  // mirrors for right-to-left interface languages (direction.js).
+  ready = (async () => {
+    let pref = "";
+    try {
+      pref = (await AsyncStorage.getItem(LANG_KEY)) || "";
+    } catch {
+      // storage unavailable: follow the device
+    }
+    try {
+      await switchLanguage(i18n, chosenLanguage(pref) || deviceLanguage());
+    } catch {
+      // catalog failed to load: stay in English
+    }
+  })().finally(() => {
+    syncDirection(i18n.language);
+    i18n.on("languageChanged", syncDirection);
+  });
+}
+
+// Apply an account's language preference (prefs.lang: a code, or "" =
+// Automatic). Called when the active account loads (LanguageSync.js) and
+// when it's changed in Preferences. A change of direction reloads the app
+// once (direction.js).
+export async function applyLanguagePref(pref) {
+  await ready;
+  const value = pref || "";
+  try {
+    // Awaited: a change of direction reloads the app right after this.
+    await AsyncStorage.setItem(LANG_KEY, value);
+  } catch {
+    // storage unavailable: the preference still applies for this run
+  }
+  await switchLanguage(i18n, chosenLanguage(value) || deviceLanguage());
 }
 
 export const t = (...args) => i18n.t(...args);
