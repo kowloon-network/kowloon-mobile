@@ -114,7 +114,8 @@
     "@tiptap/react": "3.32.0",
     "@tiptap/starter-kit": "3.32.0",
     "prosemirror-view": "1.42.8",
-    "shell-quote": "^1.12.0"
+    "shell-quote": "^1.12.0",
+    "minimatch@^10.0.0": "^11.0.10"
   },
   "license": "Apache-2.0",
   "expo": {
