@@ -45,3 +45,6 @@ ds-bundle/
 
 # Firebase App Distribution service-account key (sensitive — never commit)
 firebase-service-account*.json
+
+# Store listing screenshots (large binaries; contain real users' posts)
+/store-screenshots/
