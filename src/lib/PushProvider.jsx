@@ -2,7 +2,10 @@
 //   1. Foreground behavior (show the banner even when the app is open).
 //   2. Deep-link routing when a notification is tapped (warm and cold start),
 //      reusing notificationRoute() -- the same logic the notifications screen uses.
-//   3. Registers the active account's push token with its server.
+//   3. Registers the active account's push token with its server, with the
+//      device's language (deviceLocale) so push text can follow it while the
+//      account's language is Automatic. Re-sent on every start, account
+//      switch and in-app language change.
 //
 // Expo Go (SDK 53+) removed remote push, and importing expo-notifications there
 // THROWS at module-eval time -- which would take down the whole provider tree
@@ -44,6 +47,7 @@ import { ensureClient } from "./client.js";
 import { useNavigatorReady } from "./navigatorReady.js";
 import { claimPushResponse, pushTapPlan } from "./notifications.js";
 import { makeAccountStorage, PUSH_TOKEN_KEY } from "./storage.js";
+import i18n, { deviceLocale } from "./i18n.js";
 
 // Expo Go reports executionEnvironment "storeClient"; dev/prod builds report
 // "standalone"/"bare". appOwnership is a legacy fallback ("expo" in Expo Go).
@@ -175,16 +179,21 @@ export function PushProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Register the active account's device token with its server.
+  // Register the active account's device token with its server. The last
+  // registration is kept so a language change can re-send it without asking
+  // the OS for the token (or permission) again.
+  const regRef = useRef(null);
   useEffect(() => {
     if (IS_EXPO_GO || !account?.id || !client) return;
     let cancelled = false;
+    regRef.current = null;
     (async () => {
       try {
         const { getPushRegistration } = await import("./push.js");
         const reg = await getPushRegistration();
         if (!reg || cancelled) return;
-        await client.http.post("/push/register", reg);
+        await client.http.post("/push/register", { ...reg, lang: deviceLocale() });
+        regRef.current = reg;
         // Remember it per account so signOutAccount can unregister it.
         await makeAccountStorage(account.id).setItem(PUSH_TOKEN_KEY, reg.token);
       } catch {
@@ -195,6 +204,20 @@ export function PushProvider({ children }) {
       cancelled = true;
     };
   }, [account?.id, client]);
+
+  // In-app language changed (Preferences, or the account's prefs.lang
+  // loading): re-send the registration so the server's copy of the device
+  // language is current.
+  useEffect(() => {
+    if (IS_EXPO_GO || !client) return;
+    const onChange = () => {
+      const reg = regRef.current;
+      if (!reg) return;
+      client.http.post("/push/register", { ...reg, lang: deviceLocale() }).catch(() => {});
+    };
+    i18n.on("languageChanged", onChange);
+    return () => i18n.off("languageChanged", onChange);
+  }, [client]);
 
   return children;
 }

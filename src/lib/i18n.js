@@ -23,14 +23,20 @@ import { syncDirection } from "./direction.js";
 // its direction -- before the account has loaded.
 const LANG_KEY = "kowloon_lang";
 
-export function deviceLanguage() {
+// The device's locale tag as Intl reports it ("es-MX"), or "" if unknown.
+// Sent unfiltered with the push registration: the server picks push text
+// from ITS enabled languages, which may include ones this build lacks.
+export function deviceLocale() {
   try {
-    const locale = Intl.DateTimeFormat().resolvedOptions().locale || "";
-    const base = locale.split("-")[0].toLowerCase();
-    if (LANGUAGES.some((l) => l.code === base)) return base;
+    return Intl.DateTimeFormat().resolvedOptions().locale || "";
   } catch {
-    // fall through
+    return "";
   }
+}
+
+export function deviceLanguage() {
+  const base = deviceLocale().split("-")[0].toLowerCase();
+  if (base && LANGUAGES.some((l) => l.code === base)) return base;
   return DEFAULT_LANGUAGE;
 }
 
