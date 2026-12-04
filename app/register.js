@@ -457,7 +457,10 @@ export default function Register() {
                     label={submitting ? t("auth.creatingAccount") : t("auth.createAccount")}
                     onPress={handleRegister}
                     loading={submitting}
-                    disabled={!allRulesAcknowledged || !acceptTerms}
+                    // Never disabled: with 9+ rules on a scrolling page a
+                    // missed tick left a silently dead button (App Review
+                    // recording, 2026-12-04). handleRegister names what's
+                    // missing instead.
                   />
                   <Button
                     label={t("auth.pickDifferentServer")}
