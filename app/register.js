@@ -46,6 +46,22 @@ import { TabletColumns } from "../src/components/layout/TabletColumns.jsx";
 
 const BANNER_KEY = "kowloon_discover_welcomed";
 
+// Rules are stored as Markdown; the only markup they use is **bold** for the
+// rule's title. Render that, rather than showing the asterisks.
+function renderRuleText(text = "") {
+  return String(text)
+    .split(/\*\*(.+?)\*\*/g)
+    .map((part, i) =>
+      i % 2 ? (
+        <Text key={i} className="font-bold">
+          {part}
+        </Text>
+      ) : (
+        part
+      )
+    );
+}
+
 export default function Register() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -392,7 +408,7 @@ export default function Register() {
                               [r.id]: !prev[r.id],
                             }))
                           }
-                          label={r.text}
+                          label={renderRuleText(r.text)}
                         />
                       ))}
                     </View>

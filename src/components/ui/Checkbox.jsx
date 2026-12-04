@@ -12,8 +12,11 @@ export function Checkbox({ checked, onToggle, label, disabled = false }) {
       accessibilityState={{ checked: !!checked, disabled }}
     >
       <View
-        className={`w-6 h-6 me-3 mt-[2px]   items-center justify-center ${
-          checked ? "bg-primary " : "bg-base-100"
+        // The border is what makes an unticked box visible at all: the
+        // 2026-07 "strip all borders" pass removed it, leaving an empty
+        // box the colour of the page (sign-up rules looked like plain text).
+        className={`w-6 h-6 me-3 mt-[2px] border-2 items-center justify-center ${
+          checked ? "bg-primary border-primary" : "bg-base-100 border-base-content/70"
         }`}
       >
         {checked ? (
