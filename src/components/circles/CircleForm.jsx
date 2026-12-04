@@ -235,7 +235,7 @@ export function CircleForm({
                 accessibilityLabel={t("circle.name")}
                 placeholder={t("circle.circleNamePlaceholder")}
                 placeholderTextColor={ink(0.35)}
-                className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+                className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
               />
             )}
           </View>
@@ -252,7 +252,7 @@ export function CircleForm({
               accessibilityLabel={t("circle.description")}
               placeholder={t("circle.descriptionPlaceholder")}
               placeholderTextColor={ink(0.35)}
-              className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-16"
+              className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content min-h-16"
             />
           </View>
         ) : null}
@@ -354,7 +354,7 @@ export function CircleForm({
             placeholderTextColor={ink(0.35)}
             autoCapitalize="none"
             autoCorrect={false}
-            className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+            className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
           />
 
           {searching ? (

@@ -30,7 +30,7 @@ module.exports = {
         // Field converged on an underline treatment, no fill color needed. This
         // interim alias keeps `bg-field` a valid class for the 40+ call sites
         // not yet individually revisited; it now just resolves to base-100.
-        field: v("base-100"),
+        field: v("base-200"), // panels only; inputs carry their own border (2026-12-04)
         primary: { DEFAULT: L.primary, content: v("primary-content") },
         secondary: { DEFAULT: L.secondary, content: L["secondary-content"] },
         // accent now differs between light/dark (vermillion desaturates for

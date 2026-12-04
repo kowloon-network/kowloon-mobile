@@ -66,7 +66,7 @@ export function DateTimeField({
           {label}
         </Text>
       ) : null}
-      <View className="flex-row   bg-field">
+      <View className="flex-row bg-base-100 border-2 border-base-300">
         <Pressable
           onPress={() => setMode("date")}
           accessibilityRole="button"

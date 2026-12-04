@@ -1197,14 +1197,14 @@ export default function Compose() {
                   autoCorrect={false}
                   autoFocus
                   keyboardType="url"
-                  className="  bg-field px-3 py-3 font-ui text-base text-base-content"
+                  className="bg-base-100 border-2 border-base-300 px-3 py-3 font-ui text-base text-base-content"
                 />
                 {/* Link preview — auto-fetched from /preview when href
                     changes. On a Repost, forcedFeaturedImage carries the
                     source post's hero so the preview block shows the right
                     image immediately, even before the OG fetch returns. */}
                 {previewing || linkPreview || forcedFeaturedImage ? (
-                  <View className="flex-row mt-2   bg-field p-2">
+                  <View className="flex-row mt-2 bg-base-100 border-2 border-base-300 p-2">
                     {forcedFeaturedImage ? (
                       <Image
                         source={{ uri: forcedFeaturedImage }}
@@ -1271,7 +1271,7 @@ export default function Compose() {
                   accessibilityLabel={t("composer.titleLabel")}
                   placeholderTextColor={ink(0.35)}
                   autoFocus={type === "Article" || type === "Event"}
-                  className="  bg-field px-3 py-3 font-ui text-lg text-base-content"
+                  className="bg-base-100 border-2 border-base-300 px-3 py-3 font-ui text-lg text-base-content"
                 />
               </View>
             ) : null}

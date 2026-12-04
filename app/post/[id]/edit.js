@@ -460,7 +460,7 @@ export default function EditPost() {
                   placeholder={t("composer.typeTitle", { type: t(`postTypes.${type}`, { defaultValue: type }) })}
                   accessibilityLabel={t("composer.titleLabel")}
                   placeholderTextColor={ink(0.35)}
-                  className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+                  className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
                 />
               </View>
             ) : null}

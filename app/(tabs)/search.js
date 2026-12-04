@@ -334,7 +334,7 @@ export default function Search() {
       <TabletColumns>
       {/* Search field */}
       <View className="px-5 pt-3 pb-3  ">
-        <View className="flex-row items-center   bg-field px-3">
+        <View className="flex-row items-center bg-base-100 border-2 border-base-300 px-3">
           <SearchIcon size={16} color={ink(0.45)} strokeWidth={2} />
           <TextInput
             value={query}

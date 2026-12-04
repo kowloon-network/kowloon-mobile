@@ -253,7 +253,7 @@ export function GroupForm({
               accessibilityLabel={t("group.name")}
               placeholder={t("group.namePlaceholder")}
               placeholderTextColor={ink(0.35)}
-              className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+              className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
             />
           </View>
         </View>
@@ -268,7 +268,7 @@ export function GroupForm({
             accessibilityLabel={t("group.summary")}
             placeholder={t("group.purposePlaceholder")}
             placeholderTextColor={ink(0.35)}
-            className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-20"
+            className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content min-h-20"
           />
         </View>
 

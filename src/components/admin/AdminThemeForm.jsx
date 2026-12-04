@@ -160,7 +160,7 @@ export function AdminThemeForm({
               placeholderTextColor={ink(0.3)}
               autoCapitalize="none"
               autoCorrect={false}
-              className="bg-field px-3 py-2.5 font-mono text-sm text-base-content"
+              className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-mono text-sm text-base-content"
             />
           </View>
         ) : null}
@@ -173,7 +173,7 @@ export function AdminThemeForm({
             placeholder={t("adminContent.placeholder.themeName")}
             accessibilityLabel={t("adminContent.field.name")}
             placeholderTextColor={ink(0.35)}
-            className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
+            className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
           />
         </View>
 
@@ -185,7 +185,7 @@ export function AdminThemeForm({
             placeholder={t("adminContent.placeholder.optional")}
             accessibilityLabel={t("adminContent.field.description")}
             placeholderTextColor={ink(0.35)}
-            className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
+            className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
           />
         </View>
 

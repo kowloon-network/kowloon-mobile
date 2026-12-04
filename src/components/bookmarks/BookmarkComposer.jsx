@@ -273,7 +273,7 @@ export function BookmarkComposer({
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="url"
-                className={`  bg-field px-3 py-2.5 font-ui text-base text-base-content ${
+                className={`bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content ${
                   hrefLocked ? "opacity-60" : ""
                 }`}
               />
@@ -313,7 +313,7 @@ export function BookmarkComposer({
                   fetchingPreview ? t("bookmark.fetching") : t("bookmark.titlePlaceholder")
                 }
                 placeholderTextColor={ink(0.35)}
-                className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+                className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
               />
             </View>
 
@@ -327,7 +327,7 @@ export function BookmarkComposer({
                 accessibilityLabel={t("bookmark.summary")}
                 placeholder={t("bookmark.summaryOptionalPlaceholder")}
                 placeholderTextColor={ink(0.35)}
-                className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-16"
+                className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content min-h-16"
               />
             </View>
 
@@ -341,7 +341,7 @@ export function BookmarkComposer({
                 accessibilityLabel={t("bookmark.notes")}
                 placeholder={t("bookmark.notesPlaceholder")}
                 placeholderTextColor={ink(0.35)}
-                className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-20"
+                className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content min-h-20"
               />
             </View>
 
@@ -355,7 +355,7 @@ export function BookmarkComposer({
                 placeholder={t("bookmark.tagsPlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 autoCapitalize="none"
-                className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+                className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
               />
             </View>
 
@@ -409,7 +409,7 @@ export function BookmarkComposer({
                     placeholder={t("bookmark.newFolderName")}
                     placeholderTextColor={ink(0.35)}
                     autoFocus
-                    className="flex-1   bg-field px-3 py-2 font-ui text-sm text-base-content me-2"
+                    className="flex-1 bg-base-100 border-2 border-base-300 px-3 py-2 font-ui text-sm text-base-content me-2"
                   />
                   <Pressable
                     onPress={handleCreateFolder}

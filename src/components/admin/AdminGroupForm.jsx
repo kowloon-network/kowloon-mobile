@@ -129,7 +129,7 @@ export function AdminGroupForm({
               placeholder={t("adminContent.placeholder.groupName")}
               accessibilityLabel={t("adminContent.field.name")}
               placeholderTextColor={ink(0.35)}
-              className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
+              className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
             />
           </View>
         </View>
@@ -143,7 +143,7 @@ export function AdminGroupForm({
             placeholder={t("adminContent.placeholder.groupFor")}
             accessibilityLabel={t("adminContent.field.description")}
             placeholderTextColor={ink(0.35)}
-            className="bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-20"
+            className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content min-h-20"
           />
         </View>
 

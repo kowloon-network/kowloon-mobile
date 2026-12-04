@@ -118,7 +118,7 @@ export function AdminCircleForm({
               placeholder={t("adminContent.placeholder.circleName")}
               accessibilityLabel={t("adminContent.field.name")}
               placeholderTextColor={ink(0.35)}
-              className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
+              className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
             />
           </View>
         </View>
@@ -132,7 +132,7 @@ export function AdminCircleForm({
             placeholder={t("adminContent.placeholder.circleFor")}
             accessibilityLabel={t("adminContent.field.summary")}
             placeholderTextColor={ink(0.35)}
-            className="bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-16"
+            className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content min-h-16"
           />
         </View>
 

@@ -175,7 +175,7 @@ export function Reply({
               placeholder={t("post.editReplyPlaceholder")}
               accessibilityLabel={t("post.editReplyPlaceholder")}
               placeholderTextColor={ink(0.35)}
-              className="  bg-field px-3 py-2 font-ui text-sm text-base-content min-h-20"
+              className="bg-base-100 border-2 border-base-300 px-3 py-2 font-ui text-sm text-base-content min-h-20"
             />
             <View className="flex-row items-center justify-end mt-2">
               <View className="me-auto">

@@ -173,7 +173,7 @@ export function AdminPostForm({
                 placeholder={t("adminContent.placeholder.postTitle")}
                 accessibilityLabel={t("adminContent.field.title")}
                 placeholderTextColor={ink(0.35)}
-                className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
+                className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
               />
             </View>
           ) : null}
@@ -221,7 +221,7 @@ export function AdminPostForm({
               accessibilityLabel={t("adminContent.field.tags")}
               placeholderTextColor={ink(0.35)}
               autoCapitalize="none"
-              className="bg-field px-3 py-2.5 font-ui text-base text-base-content"
+              className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
             />
           </View>
 

@@ -246,7 +246,7 @@ function EditModal({ node, client, onClose, onSaved }) {
                 accessibilityLabel={isFolder ? t("bookmark.folderName") : t("bookmark.title")}
                 placeholder={isFolder ? t("bookmark.folderNamePlaceholder") : t("bookmark.titlePlaceholder")}
                 placeholderTextColor={ink(0.35)}
-                className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+                className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
               />
             </View>
 
@@ -263,7 +263,7 @@ function EditModal({ node, client, onClose, onSaved }) {
                     keyboardType="url"
                     placeholder="https://…"
                     placeholderTextColor={ink(0.35)}
-                    className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+                    className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
                   />
                 </View>
                 <View className="mb-4">
@@ -275,7 +275,7 @@ function EditModal({ node, client, onClose, onSaved }) {
                     accessibilityLabel={t("bookmark.summary")}
                     placeholder={t("bookmark.summaryPlaceholder")}
                     placeholderTextColor={ink(0.35)}
-                    className="  bg-field px-3 py-2.5 font-ui text-base text-base-content min-h-20"
+                    className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content min-h-20"
                   />
                 </View>
               </>
@@ -404,7 +404,7 @@ export function FolderCreateModal({ visible, client, onClose, onCreated }) {
                 placeholder={t("bookmark.folderNamePlaceholder")}
                 placeholderTextColor={ink(0.35)}
                 autoFocus
-                className="  bg-field px-3 py-2.5 font-ui text-base text-base-content"
+                className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
               />
             </View>
             <View className="mb-4">
