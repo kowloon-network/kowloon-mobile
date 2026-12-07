@@ -27,6 +27,9 @@ export function Field({
   error,
   hint,
   accessibilityLabel,
+  // false = read-only (e.g. an invite code that arrived in an invite link).
+  // The underline stays visible; the value dims a notch.
+  editable = true,
 }) {
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -57,10 +60,12 @@ export function Field({
           autoCorrect={autoCorrect}
           secureTextEntry={isSecure}
           keyboardType={keyboardType}
+          editable={editable}
+          accessibilityState={editable ? undefined : { disabled: true }}
           accessibilityLabel={accessibilityLabel ?? (label || placeholder || undefined)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className={`bg-transparent border-b-2 ${borderClass} px-0 py-2.5 font-ui text-base text-base-content ${
+          className={`bg-transparent border-b-2 ${borderClass} px-0 py-2.5 font-ui text-base ${editable ? "text-base-content" : "text-base-content/70"} ${
             secureTextEntry ? "pe-11" : ""
           }`}
         />

@@ -9,18 +9,30 @@ import "../global.css";
 import "../src/lib/i18n.js";
 
 import { useEffect } from "react";
-import { Stack } from "expo-router";
+import {
+  Stack,
+  usePathname,
+  useRootNavigationState,
+  useRouter,
+  useSegments,
+} from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Provider, useDispatch } from "react-redux";
+import { Provider, useDispatch, useSelector } from "react-redux";
 import { ShareIntentProvider } from "expo-share-intent";
 import { ShareSheet } from "../src/components/ShareSheet.jsx";
 
 import { store } from "../src/state/store.js";
-import { hydrateAccounts, signOutAccount } from "../src/state/accountsSlice.js";
+import {
+  hydrateAccounts,
+  signOutAccount,
+  selectAccounts,
+  selectAccountsStatus,
+} from "../src/state/accountsSlice.js";
+import { useNavigatorReady } from "../src/lib/navigatorReady.js";
 import { setUnauthorizedHandler } from "../src/lib/client.js";
 import { FONT_ASSETS } from "../src/lib/typography.js";
 import { TypographyProvider } from "../src/lib/TypographyContext.js";
@@ -32,7 +44,7 @@ import { AudioPlayerProvider } from "../src/lib/AudioPlayerProvider.jsx";
 import ToastStack from "../src/components/ui/ToastStack.jsx";
 import { ThemeProvider, THEME_VARS } from "../src/lib/ThemeContext.jsx";
 import { useColorScheme } from "nativewind";
-import { LogBox, Pressable, Text, View } from "react-native";
+import { LogBox, Pressable, StyleSheet, Text, View } from "react-native";
 import { Sentry } from "../src/lib/sentry.js";
 
 // Hold the native splash screen until fonts are ready — no flash of fallback
@@ -105,6 +117,56 @@ function HydrationBoot() {
   return null;
 }
 
+// Signed-out guard -- the ONE place that decides which screens need an
+// account. Default-deny: once accounts have hydrated and there are none,
+// every route except the ones below sends you to /welcome. New screens are
+// protected automatically; only add here what must work before sign-in.
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/welcome",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/verify-email",
+  "/scan",
+  "/pages/terms",
+  "/pages/privacy",
+]);
+
+function isPublicRoute(pathname, segments) {
+  // Unknown routes show the 404 screen (which offers a way to /welcome).
+  if (segments.includes("+not-found")) return true;
+  return PUBLIC_PATHS.has((pathname || "/").replace(/\/+$/, "") || "/");
+}
+
+function AuthGate() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const segments = useSegments();
+  const status = useSelector(selectAccountsStatus);
+  const accounts = useSelector(selectAccounts);
+  // Never navigate before the root navigator is mounted (cold-start deep
+  // links): wait for both the root state key and navigationRef.isReady().
+  const rootKey = useRootNavigationState()?.key;
+  const navigatorReady = useNavigatorReady();
+
+  // While accounts are still hydrating we don't know yet -- let the screen
+  // through (a signed-in cold start must keep its deep link).
+  const hydrated = status !== "idle" && status !== "loading";
+  const blocked =
+    hydrated && accounts.length === 0 && !isPublicRoute(pathname, segments);
+
+  useEffect(() => {
+    if (!blocked || !rootKey || !navigatorReady) return;
+    router.replace("/welcome");
+  }, [blocked, rootKey, navigatorReady, pathname, router]);
+
+  // Cover the protected screen until the redirect lands, so nothing of it
+  // shows (or can be tapped) signed out.
+  if (!blocked) return null;
+  return <View style={StyleSheet.absoluteFill} className="bg-base-100" />;
+}
+
 function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
   const { colorScheme: scheme } = useColorScheme();
@@ -153,6 +215,7 @@ function RootLayout() {
                             },
                           }}
                         />
+                        <AuthGate />
                         {/* Shares into Kowloon -- an overlay above every
                             screen. See src/components/ShareSheet.jsx. */}
                         <ShareSheet />

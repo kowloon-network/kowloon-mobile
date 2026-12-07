@@ -113,7 +113,7 @@ export default function Login() {
       } else if (status === 403) {
         msg = e?.message || t("auth.cannotSignIn");
       } else if (e?.name === "NetworkError") {
-        msg = t("auth.networkError");
+        msg = t("auth.serverUnreachable");
       } else if (typeof status === "number" && status >= 500) {
         msg = t("auth.serverProblem");
       } else {

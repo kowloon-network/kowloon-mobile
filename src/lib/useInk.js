@@ -10,10 +10,20 @@ const DARK_RGB = "233,233,236"; // #E9E9EC
 const LIGHT_BG = [255, 255, 255]; // base-100 light
 const DARK_BG = [22, 23, 29]; // base-100 dark
 
+// Dark-mode muted lift, shared with the text-base-content/NN classes (see
+// liftedText in tailwind.config.js; ThemeContext sets --ink-lift from this).
+// alpha' = alpha + (1 - alpha) * lift -- muted ink reads a notch brighter on
+// dark without flattening the hierarchy. Light mode is unchanged.
+export const INK_LIFT = { light: 0, dark: 0.25 };
+const lift = (alpha, scheme) => {
+  const k = INK_LIFT[scheme === "dark" ? "dark" : "light"];
+  return alpha >= 1 ? alpha : alpha + (1 - alpha) * k;
+};
+
 export function useInk() {
   const { colorScheme } = useColorScheme();
   const rgb = colorScheme === "dark" ? DARK_RGB : LIGHT_RGB;
-  return (alpha = 1) => `rgba(${rgb},${alpha})`;
+  return (alpha = 1) => `rgba(${rgb},${lift(alpha, colorScheme)})`;
 }
 
 // useSolidInk — same ink color, pre-blended to an OPAQUE hex over base-100
@@ -28,6 +38,7 @@ export function useSolidInk() {
   const fg = (colorScheme === "dark" ? DARK_RGB : LIGHT_RGB).split(",").map(Number);
   const bg = colorScheme === "dark" ? DARK_BG : LIGHT_BG;
   return (alpha = 1) => {
+    alpha = lift(alpha, colorScheme);
     const [r, g, b] = fg.map((f, i) => Math.round(alpha * f + (1 - alpha) * bg[i]));
     return `rgb(${r},${g},${b})`;
   };

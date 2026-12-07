@@ -3,18 +3,19 @@
 // Linked from the LeftDrawer's PagesMenu. Reading typography applies to the
 // body the same way it does on a post detail.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Image,
-  Modal,
   Pressable,
   ScrollView,
   Share,
   Text,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../../src/components/ui/ThemedModal.jsx";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Link2, Share2, Tag, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -26,6 +27,9 @@ import { Eyebrow } from "../../src/components/ui/Heading.jsx";
 import { HtmlContent } from "../../src/components/HtmlContent.jsx";
 import { timeAgo } from "../../src/lib/time.js";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
+import { makeEphemeralClient } from "../../src/lib/client.js";
+import { inferBaseUrl, isValidDomain } from "../../src/lib/identity.js";
+import { selectAccountsStatus } from "../../src/state/accountsSlice.js";
 import { useTypography } from "../../src/lib/TypographyContext.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { dirStyle } from "../../src/lib/textDirection.js";
@@ -47,7 +51,20 @@ export default function PageDetail() {
   const { t } = useTranslation();
   const router = useRouter();
   const { slug, domain } = useLocalSearchParams();
-  const client = useActiveClient();
+  const activeClient = useActiveClient();
+  const accountsStatus = useSelector(selectAccountsStatus);
+  const hydrating = accountsStatus === "idle" || accountsStatus === "loading";
+  // Signed out (terms/privacy are reachable before you have an account, e.g.
+  // from the register screen's links): there's no account client, so read
+  // the page anonymously from the server named in ?domain=. GET /pages/:id
+  // needs no auth for public pages. Without this the screen waited for a
+  // client that never came -- an endless spinner.
+  const client = useMemo(() => {
+    if (activeClient) return activeClient;
+    const d = typeof domain === "string" ? domain.trim().toLowerCase() : "";
+    return d && isValidDomain(d) ? makeEphemeralClient(inferBaseUrl(d)) : null;
+  }, [activeClient, domain]);
+  const signedIn = !!activeClient;
   const { resolved } = useTypography();
   const ink = useInk();
 
@@ -57,7 +74,13 @@ export default function PageDetail() {
   const [shareOpen, setShareOpen] = useState(false);
 
   const load = useCallback(async () => {
-    if (!client || !slug) return;
+    if (!slug || hydrating) return;
+    if (!client) {
+      // Signed out with no server to ask -- say so instead of spinning.
+      setLoading(false);
+      setError(t("pages.loadFailed"));
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -68,11 +91,15 @@ export default function PageDetail() {
       });
       setPage(res?.item || res?.page || res || null);
     } catch (e) {
-      setError(e?.message || t("pages.loadFailed"));
+      setError(
+        e?.name === "NetworkError"
+          ? t("auth.serverUnreachable")
+          : e?.message || t("pages.loadFailed")
+      );
     } finally {
       setLoading(false);
     }
-  }, [client, slug, domain, t]);
+  }, [client, slug, domain, hydrating, t]);
 
   useEffect(() => {
     load();
@@ -156,7 +183,13 @@ export default function PageDetail() {
             <Text className="font-ui text-base text-error text-center mb-4">
               {error}
             </Text>
-            <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
+            <Button
+              label={t("common.back")}
+              variant="ghost"
+              onPress={() =>
+                router.canGoBack() ? router.back() : router.replace(signedIn ? "/feed" : "/welcome")
+              }
+            />
           </View>
         ) : page ? (
           <>
@@ -286,6 +319,7 @@ export default function PageDetail() {
                   <X size={18} color={ink(0.6)} strokeWidth={2} />
                 </Pressable>
               </View>
+              {signedIn ? (
               <Pressable
                 onPress={shareAsLink}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}
@@ -297,6 +331,7 @@ export default function PageDetail() {
                   {t("pages.shareAsPost")}
                 </Text>
               </Pressable>
+              ) : null}
               <Pressable
                 onPress={shareToApps}
                 android_ripple={{ color: "rgba(0,0,0,0.06)" }}

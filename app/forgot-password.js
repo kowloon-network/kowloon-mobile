@@ -53,7 +53,7 @@ export default function ForgotPassword() {
     } catch (e) {
       setError(
         e?.name === "NetworkError"
-          ? t("auth.forgotNetworkError", { domain: parsed.domain })
+          ? t("auth.serverUnreachable")
           : e?.message || t("auth.somethingWrongRetry")
       );
     } finally {

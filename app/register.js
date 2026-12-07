@@ -1,14 +1,15 @@
 // Register a new Kowloon account.
 //
 // Flow:
-//   Stage 1 — enter server domain (or arrive prefilled via QR scan). Fetch
-//             GET / to confirm the server exists, get its name + community
-//             rules.
-//   Stage 2 — server info card unfolds; the invite code field comes first
-//             (Kowloon has no server-wide open-signup switch — every server
-//             requires one, prefilled from a QR/deep-link scan when there is
-//             one), then username, email, password, confirm. Every community
-//             rule gets its own checkbox; all must be ticked to submit.
+//   Stage 1 -- enter server domain and invite code (or arrive prefilled via
+//             QR scan / invite link, in which case the code is locked).
+//             Kowloon has no server-wide open-signup switch -- every server
+//             requires an invite, so the code sits right under the server to
+//             make that obvious up front. Fetch GET / to confirm the server
+//             exists, get its name + community rules.
+//   Stage 2 -- server info card unfolds: username, email, password, confirm.
+//             Every community rule gets its own checkbox; all must be ticked
+//             to submit. The stage-1 invite code goes with the register call.
 //   Submit  — POST /register via @kowloon/client. If the server enables
 //             email verification it returns `{ requiresVerification: true }`;
 //             otherwise we get `{ token, user }` and auto-log-in straight to
@@ -93,6 +94,9 @@ export default function Register() {
   const [inviteCode, setInviteCode] = useState(
     typeof params.inviteCode === "string" ? params.inviteCode : ""
   );
+  // A code that came in an invite link / QR is not for editing.
+  const inviteLocked =
+    typeof params.inviteCode === "string" && params.inviteCode.trim() !== "";
   const [acknowledged, setAcknowledged] = useState({}); // ruleId -> bool
   const [acceptTerms, setAcceptTerms] = useState(false);
 
@@ -164,9 +168,15 @@ export default function Register() {
       }
       setServerInfo(info);
     } catch (e) {
+      // fetch() itself throwing (no response at all) is a TypeError whose
+      // message varies by platform -- "Failed to fetch" (Chrome), "Load
+      // failed" (Safari), "Network request failed" (RN). Never show those raw.
+      const unreachable =
+        e?.name === "TypeError" ||
+        /network|failed to fetch|load failed/i.test(e?.message || "");
       setServerError(
-        e?.message?.includes("Network")
-          ? t("auth.couldNotReachUrl", { url })
+        unreachable
+          ? t("auth.serverUnreachable")
           : e?.message || t("auth.couldNotReachThatServer")
       );
     } finally {
@@ -245,7 +255,10 @@ export default function Register() {
     } catch (e) {
       forgetClient(accountId);
       await purgeAccountStorage(accountId).catch(() => {});
-      const msg = e?.response?.data?.error || e?.message || t("auth.registrationFailed");
+      const msg =
+        e?.name === "NetworkError"
+          ? t("auth.serverUnreachable")
+          : e?.response?.data?.error || e?.message || t("auth.registrationFailed");
       setError(String(msg));
     } finally {
       setSubmitting(false);
@@ -279,6 +292,27 @@ export default function Register() {
               placeholder={t("auth.serverDomainPlaceholder")}
               autoCapitalize="none"
               keyboardType="url"
+            />
+
+            {/* Right under the server, always required -- every Kowloon
+                server requires an invite. Shown in the error slot (red)
+                rather than the calm hint slot whenever it's empty, so a
+                visitor who followed a bare link rather than an invite link
+                sees immediately that this field isn't optional. Locked when
+                the code arrived in an invite link / QR. */}
+            <Field
+              label={t("auth.inviteCode")}
+              value={inviteCode}
+              onChangeText={setInviteCode}
+              autoCapitalize="none"
+              editable={!inviteLocked}
+              placeholder={t("auth.inviteCodePastePlaceholder")}
+              hint={inviteLocked ? t("auth.inviteCodeFromLink") : undefined}
+              error={
+                inviteCode
+                  ? undefined
+                  : t("auth.inviteCodeMissing")
+              }
             />
 
             <Text
@@ -339,25 +373,6 @@ export default function Register() {
                     {baseUrl}
                   </Text>
                 </View>
-
-                {/* Always first, always required — every Kowloon server
-                    requires an invite. Shown in the error slot (red) rather
-                    than the calm hint slot whenever it's empty, so a visitor
-                    who followed a bare link rather than an invite link sees
-                    immediately that this field isn't optional. */}
-                <Field
-                  label={t("auth.inviteCode")}
-                  value={inviteCode}
-                  onChangeText={setInviteCode}
-                  autoCapitalize="none"
-                  placeholder={t("auth.inviteCodePastePlaceholder")}
-                  hint={inviteCode ? t("auth.inviteCodeFromLink") : undefined}
-                  error={
-                    inviteCode
-                      ? undefined
-                      : t("auth.inviteCodeMissing")
-                  }
-                />
 
                 <Field
                   label={t("auth.username")}

@@ -7,6 +7,23 @@ const L = palette.light;
 // constant across modes, so they read straight from palette.light.
 const v = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
 
+// Muted body text (text-base-content/55 and friends, ~700 call sites) reads
+// too dim in dark mode -- illegible on a laptop in daylight. Rather than touch
+// every call site, text opacity modifiers are "lifted" toward full opacity by
+// --ink-lift (0 in light, set per mode by ThemeContext from the same value
+// useInk uses): alpha' = alpha + (1 - alpha) * lift. Faint steps gain the
+// most, ordering between steps is kept, and light mode is untouched.
+// Text-only (textColor) -- bg-/border-base-content tints keep plain alpha.
+const liftedText = (name) => ({ opacityValue }) => {
+  const a = Number(opacityValue);
+  if (opacityValue === undefined || !Number.isFinite(a) || a >= 1) {
+    return opacityValue === undefined
+      ? `rgb(var(--color-${name}))`
+      : `rgb(var(--color-${name}) / ${opacityValue})`;
+  }
+  return `rgb(var(--color-${name}) / calc(${a} + ${+(1 - a).toFixed(4)} * var(--ink-lift, 0)))`;
+};
+
 module.exports = {
   content: [
     "./app/**/*.{js,jsx}",
@@ -39,7 +56,8 @@ module.exports = {
         neutral: { DEFAULT: v("neutral"), content: L["neutral-content"] },
         success: { DEFAULT: L.success, content: L["success-content"] },
         warning: { DEFAULT: L.warning, content: L["warning-content"] },
-        error: { DEFAULT: L.error, content: L["error-content"] },
+        // error brightens to a readable red in dark mode -- variable-driven.
+        error: { DEFAULT: v("error"), content: v("error-content") },
         info: { DEFAULT: L.info, content: L["info-content"] },
         // Post type accents (brighten in dark via the palette)
         post: {
@@ -51,6 +69,9 @@ module.exports = {
         },
         // Klein blue app header (constant across modes)
         header: { DEFAULT: L.header, content: L["header-content"] },
+      },
+      textColor: {
+        base: { content: liftedText("base-content") },
       },
       fontFamily: {
         // Static chrome fonts — bundled via expo-font (see src/lib/typography.js).

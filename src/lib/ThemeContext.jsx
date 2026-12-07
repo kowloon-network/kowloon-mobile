@@ -12,6 +12,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { colorScheme, vars } from "nativewind";
 import palette from "@kowloon/design/tokens/palette.json";
+import { INK_LIFT } from "./useInk.js";
 
 const KEY = "kowloon.themePref";
 const VALID = new Set(["light", "dark", "system"]);
@@ -29,6 +30,8 @@ const VAR_TOKENS = [
   "primary-content",
   "accent",
   "neutral",
+  "error",
+  "error-content",
   "post-note",
   "post-article",
   "post-media",
@@ -45,6 +48,9 @@ function themeVars(mode) {
   const m = palette[mode];
   const out = {};
   for (const t of VAR_TOKENS) out[`--color-${t}`] = hexToRgb(m[t]);
+  // Muted-text lift (see liftedText in tailwind.config.js). A NUMBER, not a
+  // string -- NativeWind's native calc() only multiplies numbers.
+  out["--ink-lift"] = INK_LIFT[mode];
   return vars(out);
 }
 
