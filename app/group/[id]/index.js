@@ -85,6 +85,8 @@ export default function GroupDetail() {
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [viewerCanReview, setViewerCanReview] = useState(false);
+  // Viewer has a join request waiting for approval (server: viewerPending).
+  const [requested, setRequested] = useState(false);
   const [managing, setManaging] = useState(null); // member whose menu is open
   const isAdmin = useIsStaff(); // admins and moderators can feature on Discover
 
@@ -106,6 +108,7 @@ export default function GroupDetail() {
         [];
       setMembers(mlist.map(memberView));
       setViewerCanReview(!!membersRes?.viewerCanReview);
+      setRequested(!!membersRes?.viewerPending);
     } catch (e) {
       setError(e?.message || t("group.loadFailed"));
     } finally {
@@ -173,8 +176,11 @@ export default function GroupDetail() {
     if (busy) return;
     setBusy(true);
     try {
-      await client.activities.joinGroup({ groupId: String(id) });
-      await load();
+      const res = await client.activities.joinGroup({ groupId: String(id) });
+      // An approval-only join lands in the group's Pending list; say so
+      // rather than leaving the Request button looking untouched.
+      if (res?.result?.status === "pending") setRequested(true);
+      await load({ quiet: true });
     } catch (e) {
       Alert.alert(
         needsApproval ? t("group.requestFailedTitle") : t("group.joinFailedTitle"),
@@ -354,7 +360,18 @@ export default function GroupDetail() {
                     <Text className="font-ui text-[11px] text-base-content/55 px-1 py-2">
                       {t("group.otherServerOnly", { domain: groupDomain })}
                     </Text>
-                  ) : inviteOnly ? null : (
+                  ) : inviteOnly ? null : requested ? (
+                    <View
+                      accessible
+                      accessibilityLabel={t("group.requested")}
+                      className="flex-row items-center px-3 py-2"
+                    >
+                      <Mirror><LogIn size={13} color={ink(0.5)} strokeWidth={1.75} /></Mirror>
+                      <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/55 ms-1.5">
+                        {t("group.requested")}
+                      </Text>
+                    </View>
+                  ) : (
                     <Pressable
                       onPress={handleJoin}
                       disabled={busy}

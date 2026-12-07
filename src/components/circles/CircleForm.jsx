@@ -108,7 +108,8 @@ export function CircleForm({
     },
     {
       ...serverOpt,
-      label: t("circle.server"),
+      // User-facing wording is "Community"; the value stays "@<domain>".
+      label: t("visibility.community.label"),
       summary: t("visibility.community.summary", {
         server:
           account?.serverName || account?.server || t("visibility.thisServer"),

@@ -23,13 +23,20 @@ export function Avatar({ actor, size = 38, baseUrl }) {
     // carry an unencoded ":" and "@" in the path (file:<id>@<domain>), which RN's
     // native Android loader rejects — so avatars fell back to initials on nearly
     // every post while post images (already on expo-image) loaded fine (#61).
+    // No className on SmartImage: its cssInterop maps className onto `style`
+    // and REPLACES the style prop, which dropped width/height and drew every
+    // avatar at 0x0. The placeholder fill sits on a wrapper instead.
     return (
-      <SmartImage
-        source={{ uri: icon }}
-        onError={() => setFailed(true)}
-        style={{ width: size, height: size, borderRadius: radius }}
-        className="  bg-base-200"
-      />
+      <View
+        style={{ width: size, height: size, borderRadius: radius, overflow: "hidden" }}
+        className="bg-base-200"
+      >
+        <SmartImage
+          source={{ uri: icon }}
+          onError={() => setFailed(true)}
+          style={{ width: size, height: size, borderRadius: radius }}
+        />
+      </View>
     );
   }
 

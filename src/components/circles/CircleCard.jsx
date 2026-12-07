@@ -10,7 +10,7 @@ import { dirStyle } from "../../lib/textDirection.js";
 // "@public", "@<domain>", otherwise self-only). Shared by the circle screens.
 export function circleVisibilityText(t, to, serverDomain) {
   if (to === "@public") return t("circle.public");
-  if (serverDomain && to === `@${serverDomain}`) return t("circle.server");
+  if (serverDomain && to === `@${serverDomain}`) return t("visibility.community.label");
   return t("circle.onlyMe");
 }
 

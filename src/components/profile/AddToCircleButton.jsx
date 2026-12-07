@@ -8,19 +8,20 @@
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Check, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { sortByPins } from "@kowloon/client";
 
+import { CircleAvatar } from "../circles/CircleAvatar.jsx";
 import { useInk } from "../../lib/useInk.js";
 import { toast } from "../../lib/toast.js";
 import { dirStyle } from "../../lib/textDirection.js";
@@ -143,7 +144,7 @@ export function AddToCircleButton({ client, account, targetId, name, compact = f
               placeholderTextColor={ink(0.35)}
               autoCorrect={false}
               autoCapitalize="none"
-              className="bg-base-200 px-3 py-2.5 font-ui text-base text-base-content"
+              className="bg-base-100 border-2 border-base-300 px-3 py-2.5 font-ui text-base text-base-content"
             />
           </View>
 
@@ -174,7 +175,13 @@ export function AddToCircleButton({ client, account, targetId, name, compact = f
                       accessibilityRole="button"
                       accessibilityState={{ checked: isAdded, busy: isAdding }}
                     >
-                      <View className="flex-1 min-w-0 me-3">
+                      {/* Circle icon: the creator's, or the server's hexagon
+                          mosaic of the first six members; CircleAvatar falls
+                          back to a people glyph when there is neither. */}
+                      <View style={{ opacity: isAdded ? 0.5 : 1 }}>
+                        <CircleAvatar circle={circle} size={36} baseUrl={account?.baseUrl} />
+                      </View>
+                      <View className="flex-1 min-w-0 ms-3 me-3">
                         <Text
                           className={`font-ui text-base leading-tight ${
                             isAdded ? "text-base-content/50" : "text-base-content"

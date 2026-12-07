@@ -1,7 +1,7 @@
 // User profile — read-only view of a user. Header (avatar, name, handle,
-// bio, location) plus three tabs (Posts | Circles | Bookmarks). The server
-// gates Circles and Bookmarks to the profile owner — non-owners just see
-// empty tabs there, which we render with a discreet "private" empty state.
+// bio, location, links) plus three tabs (Posts | Circles | Bookmarks). For
+// someone else's profile the server lists only their public (and, for a
+// viewer on the same server, community) circles.
 
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -10,7 +10,6 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -41,6 +40,11 @@ import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useInk } from "../../../src/lib/useInk.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
 const TABS = ["posts", "circles", "bookmarks"];
+
+// "https://example.com/about/" -> "example.com/about" for display.
+function displayUrl(url) {
+  return String(url).replace(/^https?:\/\//i, "").replace(/\/$/, "");
+}
 
 function TabButton({ label, active, onPress }) {
   return (
@@ -79,9 +83,9 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
+  const [notFound, setNotFound] = useState(false);
 
   const [tab, setTab] = useState("posts");
-  const [linksOpen, setLinksOpen] = useState(false);
 
   // Bookmarks load lazily on tap; the tree owns its own data.
   const treeRef = useRef(null);
@@ -98,13 +102,20 @@ export default function UserProfile() {
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
+      setNotFound(false);
       try {
         const [userRes, postsRes, circlesRes] = await Promise.all([
           client.feeds.getUser({ userId }),
           client.feeds.getUserPosts({ userId }).catch(() => null),
           client.feeds.getUserCircles({ userId }).catch(() => null),
         ]);
-        setUser(userRes?.item || userRes?.user || userRes || null);
+        const found = userRes?.item || userRes?.user || null;
+        if (!found) {
+          setUser(null);
+          setNotFound(true);
+          return;
+        }
+        setUser(found);
         setPosts(postsRes?.orderedItems || postsRes?.items || []);
         setCircles(
           (circlesRes?.orderedItems || circlesRes?.items || []).filter(
@@ -114,7 +125,14 @@ export default function UserProfile() {
         // Bookmarks load lazily inside BookmarkTree; pull-to-refresh
         // (below) tells the tree to reload the root level separately.
       } catch (e) {
-        setError(e?.message || t("profile.loadFailed"));
+        // A 404 means there is no such person: show a not-found state, never
+        // a made-up header built from the id in the URL.
+        if (e?.statusCode === 404) {
+          setUser(null);
+          setNotFound(true);
+        } else {
+          setError(e?.message || t("profile.loadFailed"));
+        }
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -138,9 +156,12 @@ export default function UserProfile() {
     user?.profile?.featuredImage,
     account?.baseUrl
   );
+  // profile.icon is the stored string; the top-level `icon` is the
+  // ActivityStreams { type, url } object -- accept either.
+  const rawIcon = user?.profile?.icon || user?.icon;
   const me = {
     name,
-    icon: user?.profile?.icon || user?.icon,
+    icon: typeof rawIcon === "string" ? rawIcon : rawIcon?.url || null,
     id: userId,
   };
 
@@ -149,26 +170,12 @@ export default function UserProfile() {
       back
       title={t("profile.screenTitle")}
       right={
-        <View className="flex-row items-center" style={{ gap: 8 }}>
-          {urls.length > 0 ? (
-            <Pressable
-              onPress={() => setLinksOpen(true)}
-              hitSlop={8}
-              android_ripple={{ color: "rgba(255,255,255,0.18)", borderless: true }}
-              className="  w-9 h-9 items-center justify-center"
-              accessibilityRole="button"
-              accessibilityLabel={t("profile.a11y.showLinks")}
-            >
-              <Link size={16} color="#FFFFFF" strokeWidth={1.9} />
-            </Pressable>
-          ) : null}
-          {isSelf ? (
-            <HeaderButton
-              label={t("common.edit")}
-              onPress={() => router.push("/settings/profile")}
-            />
-          ) : null}
-        </View>
+        isSelf ? (
+          <HeaderButton
+            label={t("common.edit")}
+            onPress={() => router.push("/settings/profile")}
+          />
+        ) : null
       }
     />
   );
@@ -235,6 +242,31 @@ export default function UserProfile() {
               <HtmlContent html={description} fontSize={15} />
             </View>
           ) : null}
+
+          {/* Profile links, shown in the header (they used to hide in a
+              sheet behind an icon in the title bar). */}
+          {urls.length > 0 ? (
+            <View className="mt-3" style={{ gap: 6 }}>
+              {urls.map((url) => (
+                <Pressable
+                  key={url}
+                  onPress={() => openExternalUrl(url).catch(() => {})}
+                  hitSlop={4}
+                  className="flex-row items-center self-start"
+                  accessibilityRole="link"
+                  accessibilityLabel={url}
+                >
+                  <Link size={13} color={ink(0.55)} strokeWidth={1.9} />
+                  <Text
+                    className="font-ui text-sm text-primary ms-2 flex-shrink"
+                    numberOfLines={1}
+                  >
+                    {displayUrl(url)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
         </View>
 
         {/* Relationship actions — only on someone else's profile. */}
@@ -288,10 +320,10 @@ export default function UserProfile() {
           }
         />
       ),
-      emptyTitle: isSelf ? t("profile.noCirclesSelf") : t("profile.circlesPrivate"),
-      emptyBody: isSelf
-        ? t("profile.noCirclesSelfBody")
-        : t("profile.circlesPrivateBody"),
+      emptyTitle: isSelf
+        ? t("profile.noCirclesSelf")
+        : t("profile.noPublicCircles", { name }),
+      emptyBody: isSelf ? t("profile.noCirclesSelfBody") : null,
     };
   })();
 
@@ -300,11 +332,12 @@ export default function UserProfile() {
     if (tab === "bookmarks") treeRef.current?.refreshRoot?.();
   }
 
-  if (loading) {
+  // Until the user has loaded, show no header at all: drawing one from the
+  // id in the URL made a nonexistent person look real.
+  if (loading && !user) {
     return (
       <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
         {topHeader}
-        {header()}
         <View className="py-20 items-center">
           <ActivityIndicator />
         </View>
@@ -312,14 +345,33 @@ export default function UserProfile() {
     );
   }
 
-  if (error) {
+  if (notFound) {
     return (
       <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
         {topHeader}
-        {header()}
+        <View className="py-20 items-center px-6">
+          <Text
+            className="font-ui text-lg text-base-content/70 text-center mb-2"
+            accessibilityRole="header"
+          >
+            {t("profile.notFound")}
+          </Text>
+          <Text className="font-ui text-sm text-base-content/55 text-center leading-6 mb-4">
+            {t("profile.notFoundBody", { id: userId })}
+          </Text>
+          <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error || !user) {
+    return (
+      <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
+        {topHeader}
         <View className="py-20 items-center px-6">
           <Text className="font-ui text-base text-error text-center mb-4">
-            {error}
+            {error || t("profile.loadFailed")}
           </Text>
           <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
         </View>
@@ -384,9 +436,11 @@ export default function UserProfile() {
               <Text className="font-ui text-lg text-base-content/70 text-center mb-2">
                 {view.emptyTitle}
               </Text>
-              <Text className="font-ui text-sm text-base-content/55 text-center leading-6">
-                {view.emptyBody}
-              </Text>
+              {view.emptyBody ? (
+                <Text className="font-ui text-sm text-base-content/55 text-center leading-6">
+                  {view.emptyBody}
+                </Text>
+              ) : null}
             </View>
           }
         />
@@ -429,50 +483,6 @@ export default function UserProfile() {
         </>
       ) : null}
 
-      {/* Profile links — bottom sheet of the user's URLs. */}
-      <Modal
-        visible={linksOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setLinksOpen(false)}
-        statusBarTranslucent
-      >
-        <Pressable
-          className="flex-1 bg-black/40 justify-end"
-          onPress={() => setLinksOpen(false)}
-          accessible={false}
-        >
-          <Pressable onPress={() => {}} accessible={false} accessibilityViewIsModal>
-            <SafeAreaView edges={["bottom"]} className="bg-base-100">
-              <View className=" ">
-                <Text className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/50 px-5 pt-4 pb-2">
-                  {t("profile.links")}
-                </Text>
-                {urls.map((url) => (
-                  <Pressable
-                    key={url}
-                    onPress={() => {
-                      setLinksOpen(false);
-                      openExternalUrl(url).catch(() => {});
-                    }}
-                    android_ripple={{ color: "rgba(0,0,0,0.05)" }}
-                    className="flex-row items-center px-5 py-3  "
-                    accessibilityRole="link"
-                  >
-                    <Link size={16} color="#5588B1" strokeWidth={1.9} />
-                    <Text
-                      className="flex-1 font-ui text-sm text-base-content ms-3"
-                      numberOfLines={1}
-                    >
-                      {url}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </SafeAreaView>
-          </Pressable>
-        </Pressable>
-      </Modal>
     </SafeAreaView>
   );
 }

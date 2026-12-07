@@ -1,11 +1,12 @@
 // GroupForm — shared create/edit form for groups.
 //
 // Fields: icon (pick + upload), name, summary, location, visibility
-// (public / server / one of your circles), and RSVP policy. Parent owns the
+// (public / community -- groups are never circle-scoped; the server refuses
+// anything else), and RSVP policy. Parent owns the
 // actual createGroup/updateGroup + icon upload; this form hands back
 // { name, summary, location, to, rsvpPolicy, iconAsset, iconUrl }.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -24,7 +25,6 @@ import { ImagePlus } from "lucide-react-native";
 import { BottomSheetPicker } from "../ui/BottomSheetPicker.jsx";
 import { GroupAvatar } from "./GroupAvatar.jsx";
 import { LocationField } from "../posts/LocationField.jsx";
-import { useActiveClient } from "../../lib/useActiveClient.js";
 import { useKeyboardInset } from "../../lib/useKeyboardInset.js";
 import { useInk } from "../../lib/useInk.js";
 import {
@@ -49,7 +49,6 @@ export function GroupForm({
   onSubmit,
   onCancel,
 }) {
-  const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
   const { keyboardInset } = useKeyboardInset();
   const insets = useSafeAreaInsets();
@@ -61,7 +60,13 @@ export function GroupForm({
     initialValues.summary || ""
   );
   const [location, setLocation] = useState(initialValues.location || null);
-  const [to, setTo] = useState(initialValues.to ?? "@public");
+  // Only @public and @<own domain> are valid. A legacy circle-scoped group
+  // opens on Community, the narrowest allowed audience.
+  const communityTo = account?.server ? `@${account.server}` : "@public";
+  const [to, setTo] = useState(() => {
+    const v = initialValues.to ?? "@public";
+    return v === "@public" || v === communityTo ? v : communityTo;
+  });
   const [rsvpPolicy, setRsvpPolicy] = useState(
     initialValues.rsvpPolicy || "open"
   );
@@ -70,26 +75,6 @@ export function GroupForm({
 
   const [bannerAsset, setBannerAsset] = useState(null);
   const [bannerUrl, setBannerUrl] = useState(initialValues.image || null);
-
-  const [myCircles, setMyCircles] = useState([]);
-
-  // Load the user's circles so they can scope the group to one.
-  useEffect(() => {
-    if (!client || !account?.id) return;
-    let cancelled = false;
-    client.feeds
-      .getUserCircles({ userId: account.id })
-      .then((res) => {
-        const items = res?.orderedItems || res?.items || [];
-        if (!cancelled) {
-          setMyCircles(items.filter((c) => c?.id && c?.type !== "System"));
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [client, account?.id]);
 
   // Values come from lib/groups.js; the words come from the phrasebook.
   const [publicOpt, serverOpt] = groupVisibilityOptions(
@@ -110,12 +95,6 @@ export function GroupForm({
           account?.serverName || account?.server || t("visibility.thisServer"),
       }),
     },
-    ...myCircles.map((c) => ({
-      value: c.id,
-      label: c.name,
-      summary: c.summary,
-      group: t("group.restrictToCircle"),
-    })),
   ];
   const policyOptions = RSVP_POLICIES.map((p) => ({
     value: p.value,

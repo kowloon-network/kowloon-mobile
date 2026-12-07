@@ -8,7 +8,7 @@
 
 export function circleVisibilityLabel(to, serverDomain) {
   if (to === "@public") return "Public";
-  if (serverDomain && to === `@${serverDomain}`) return "Server";
+  if (serverDomain && to === `@${serverDomain}`) return "Community";
   if (!to) return "Only Me";
   // A user-ID `to` (self-only) or an unknown value — treat as self-only.
   return "Only Me";
@@ -46,7 +46,7 @@ export function circleVisibilityOptions(serverDomain, serverName, ownerId, syste
     { value: "@public", label: "Public", summary: publicSummary },
     {
       value: serverDomain ? `@${serverDomain}` : "@public",
-      label: "Server",
+      label: "Community",
       summary: `Members of ${serverName || serverDomain || "this server"}.`,
     },
     // Self-only must address the owner's user ID (an empty `to` is server-wide).
