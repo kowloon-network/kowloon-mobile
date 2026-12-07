@@ -46,6 +46,7 @@ export function toLayoutItem(att, kind) {
     height: att?.height,
     focus: att?.focus,
     alt: att?.alt || att?.summary || "",
+    duration: att?.duration ?? null,
   };
 }
 

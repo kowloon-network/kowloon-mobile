@@ -33,6 +33,7 @@ import { useInk } from "../../lib/useInk.js";
 import { openKowloonLink } from "../../lib/parseKowloonUrl.js";
 import { timeAgo } from "../../lib/time.js";
 import { dirStyle } from "../../lib/textDirection.js";
+import { formatDuration } from "../../lib/formatDuration.js";
 // Classify an attachment by mediaType, with a fallback for `.m4a` files
 // which Android sometimes labels `video/mp4` even though they're audio.
 // An attachment may arrive as a rich { url, mediaType, name } object (enriched
@@ -303,9 +304,16 @@ export const PostCard = memo(function PostCard({ post, onDeleted, onRemove }) {
                         }
                         viewer?.open(imageItems, imageAtts.findIndex((a) => attUrl(a) === attUrl(att)));
                       }}
-                      renderPlaceholder={(it) =>
-                        it.kind === "video" ? <Play size={28} color={ink(0.55)} /> : <Music size={28} color={ink(0.55)} />
-                      }
+                      renderPlaceholder={(it) => (
+                        <View className="items-center">
+                          {it.kind === "video" ? <Play size={28} color={ink(0.55)} /> : <Music size={28} color={ink(0.55)} />}
+                          {formatDuration(it.duration) ? (
+                            <Text className="font-ui text-xs text-base-content/60 mt-1" style={{ fontVariant: ["tabular-nums"] }}>
+                              {formatDuration(it.duration)}
+                            </Text>
+                          ) : null}
+                        </View>
+                      )}
                       renderOverlay={(i) =>
                         extra > 0 && i === shown.length - 1 ? (
                           <View className="absolute inset-0 bg-black/60 items-center justify-center">

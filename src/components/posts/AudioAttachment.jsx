@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAudioBar } from "../../lib/AudioPlayerProvider.jsx";
 import { dirStyle } from "../../lib/textDirection.js";
+import { formatDuration } from "../../lib/formatDuration.js";
 export function AudioAttachment({ att }) {
   const { t } = useTranslation();
   const audio = useAudioBar();
@@ -13,6 +14,7 @@ export function AudioAttachment({ att }) {
   const id = att.id || att.url;
   const isCurrent = audio?.current?.id === id;
   const playing = isCurrent && audio?.playing;
+  const length = formatDuration(att.duration);
 
   return (
     <View className="bg-base-200 mb-2">
@@ -34,6 +36,10 @@ export function AudioAttachment({ att }) {
         {isCurrent ? (
           <Text className="font-ui text-[9px] uppercase tracking-[0.14em] text-primary">
             {t("post.inPlayer")}
+          </Text>
+        ) : length ? (
+          <Text className="font-ui text-xs text-base-content/60" style={{ fontVariant: ["tabular-nums"] }}>
+            {length}
           </Text>
         ) : null}
       </Pressable>

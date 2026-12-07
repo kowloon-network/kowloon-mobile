@@ -85,6 +85,7 @@ import { useInk, useSolidInk } from "../src/lib/useInk.js";
 import { useTranslation } from "react-i18next";
 import { t as tr } from "../src/lib/i18n.js";
 import { dirStyle } from "../src/lib/textDirection.js";
+import { formatDuration } from "../src/lib/formatDuration.js";
 // Bytes for a picked asset — ImagePicker gives fileSize, DocumentPicker gives
 // size; fall back to a filesystem stat when neither is present.
 async function assetSizeBytes(a) {
@@ -687,8 +688,8 @@ export default function Compose() {
         mimeType: a.mimeType || "audio/mpeg",
         kind: "audio",
         thumbUri: null,
-        // Shown beside the filename in the composer (no cheap duration
-        // source without a second audio player -- see the audio list below).
+        // Shown beside the filename in the composer. The play length isn't
+        // known until upload (the server measures it); posts show it.
         size: a.size ?? null,
       }));
       setAttachments((prev) => [...prev, ...next]);
@@ -1475,7 +1476,7 @@ export default function Compose() {
                                 {att.title?.trim() || att.name}
                               </Text>
                               <Text className="font-ui text-[11px] text-base-content/50 mt-0.5" numberOfLines={1}>
-                                {[att.title?.trim() ? att.name : null, formatBytes(att.size)]
+                                {[att.title?.trim() ? att.name : null, formatDuration(att.duration), formatBytes(att.size)]
                                   .filter(Boolean)
                                   .join("  -  ")}
                               </Text>
