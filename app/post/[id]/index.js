@@ -199,10 +199,11 @@ export default function PostDetail() {
   // is the post id for a top-level reply, or the first-level reply id for a
   // threaded one; `target` is always the root post so it slots into the tree.
   const insertOptimisticReply = useCallback(
-    ({ content, parent, contentWarning }) => {
+    ({ content, parent, contentWarning, attachments }) => {
       const now = new Date().toISOString();
       const optimistic = {
         ...(contentWarning ? { contentWarning } : {}),
+        ...(attachments?.length ? { attachments } : {}),
         id: `pending-${Date.now()}`,
         __optimistic: true,
         actorId: currentUser?.id,
@@ -386,12 +387,13 @@ export default function PostDetail() {
                               name: reply.actor?.name || t("post.thisReply"),
                             })}
                             parent={reply.contentWarning ? reply : post}
-                            onSubmitted={({ duplicated, content, contentWarning }) => {
+                            onSubmitted={({ duplicated, content, contentWarning, attachments }) => {
                               setOpenReplyId(null);
                               if (duplicated) return;
                               insertOptimisticReply({
                                 content,
                                 contentWarning,
+                                attachments,
                                 parent: reply.id,
                               });
                             }}
@@ -414,10 +416,10 @@ export default function PostDetail() {
                 canReply={post.canReply}
                 autoFocus={shouldFocusReply && !loading && !!post}
                 parent={post}
-                onSubmitted={({ duplicated, content, contentWarning }) => {
+                onSubmitted={({ duplicated, content, contentWarning, attachments }) => {
                   if (duplicated) return;
                   // Top-level reply — parent is the post itself.
-                  insertOptimisticReply({ content, contentWarning, parent: postRootId });
+                  insertOptimisticReply({ content, contentWarning, attachments, parent: postRootId });
                 }}
               />
             </View>

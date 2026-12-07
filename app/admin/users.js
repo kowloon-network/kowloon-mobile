@@ -8,7 +8,6 @@ import { useSelector } from "react-redux";
 import {
   ActivityIndicator,
   Alert,
-  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -16,6 +15,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../../src/components/ui/ThemedModal.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";

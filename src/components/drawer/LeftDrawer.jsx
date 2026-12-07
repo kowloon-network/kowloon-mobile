@@ -11,13 +11,13 @@ import { useEffect, useState } from "react";
 import {
   Dimensions,
   Image,
-  Modal,
   Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";

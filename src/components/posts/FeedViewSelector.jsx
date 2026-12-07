@@ -13,13 +13,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Dimensions,
-  Modal,
   Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { useSelector } from "react-redux";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Compass, Pin } from "lucide-react-native";
@@ -103,12 +103,10 @@ export function FeedViewSelector({ value, onChange, subject }) {
       {
         value: "all",
         label: t("feed.communityPosts"),
-        summary: t("feed.communityPostsSummaryFrom", {
-          server: account?.serverName || account?.server || t("feed.thisServer"),
-        }),
+        summary: t("feed.communityPostsSummary"),
       },
     ],
-    [account?.serverName, account?.server, t]
+    [t]
   );
 
   useEffect(() => {
@@ -460,7 +458,9 @@ function Row({ label, summary, selected, onPress, icon, pinned, onTogglePin }) {
               className={`font-ui text-xs mt-0.5 ${
                 selected ? "text-secondary-content/70" : "text-base-content/45"
               }`}
-              numberOfLines={1}
+              // Two lines: the Discover / Community descriptions should read
+              // in full, not cut off after a few words.
+              numberOfLines={2}
               style={dirStyle(summary)}
             >
               {summary}

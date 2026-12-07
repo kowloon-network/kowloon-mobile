@@ -2,7 +2,8 @@
 // compose screen title bar. Replaces the horizontal icon strip.
 
 import { useRef, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { ChevronDown } from "lucide-react-native";
 
 import { POST_TYPE_NAMES, POST_TYPES } from "../../lib/postTypes.js";
@@ -92,7 +93,7 @@ export function PostTypeDropdown({ value, onChange, prefix }) {
               ...physicalLeft(dropPos.left),
               width: DROPDOWN_WIDTH,
             }}
-            className="bg-base-100  "
+            className="bg-base-100 border border-base-300"
           >
             {POST_TYPE_NAMES.map((type) => {
               const info = POST_TYPES[type];

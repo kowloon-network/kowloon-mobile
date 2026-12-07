@@ -8,13 +8,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Image,
-  Modal,
   Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../../../src/components/ui/ThemedModal.jsx";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
 import { X } from "lucide-react-native";
@@ -375,7 +375,7 @@ export default function EditPost() {
                 uri: a.uri,
                 name: a.name,
                 mimeType: a.mimeType,
-                title: a.name,
+                // No title: the filename is never a media title (2026-12-06).
                 to: audience,
                 generateThumbnail: a.kind === "image",
                 focus: a.kind === "image" ? a.focus || undefined : undefined,
@@ -385,7 +385,6 @@ export default function EditPost() {
           uploaded = results
             .map((r, i) => ({
               fileId: r?.file?.id,
-              title: fresh[i].name || undefined,
               focus: fresh[i].focus || undefined,
             }))
             .filter((x) => x.fileId);

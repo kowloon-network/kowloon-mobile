@@ -11,7 +11,8 @@
 //
 // Contract: kowloon-design/components/Modal.md
 
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { ThemedModal as Modal } from "./ThemedModal.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 

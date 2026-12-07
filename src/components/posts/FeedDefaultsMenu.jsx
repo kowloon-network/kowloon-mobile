@@ -5,7 +5,8 @@
 // already the default; tapping the other saves it.
 
 import { useRef, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { Check, MoreVertical } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 

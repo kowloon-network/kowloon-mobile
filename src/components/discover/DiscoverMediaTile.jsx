@@ -3,7 +3,8 @@
 // in-app. `mediaKind` + `mediaUrl` come from the server (GET /discovery).
 
 import { useState } from "react";
-import { Image, Modal, Pressable, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { router } from "expo-router";
 import { Music, Play, X } from "lucide-react-native";
 import { useVideoPlayer, VideoView } from "expo-video";

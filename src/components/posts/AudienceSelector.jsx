@@ -14,6 +14,8 @@ import { selectActiveAccount } from "../../state/accountsSlice.js";
 import { orderUserCircles } from "../../lib/orderCircles.js";
 import { useJoinedGroups } from "../../lib/useJoinedGroups.js";
 import { Sheet } from "../ui/Sheet.jsx";
+import { CircleAvatar } from "../circles/CircleAvatar.jsx";
+import { GroupAvatar } from "../groups/GroupAvatar.jsx";
 import { useTranslation } from "react-i18next";
 
 // `allowPrivate` opts in to a self-only ("Only Me") tier, addressed to the
@@ -169,6 +171,7 @@ export function AudienceSelector({
                   key={c.id}
                   label={c.name}
                   summary={c.summary}
+                  icon={<CircleAvatar circle={c} size={28} baseUrl={account?.baseUrl} />}
                   selected={value === c.id}
                   disabled={!optionEnabled(c.id)}
                   onPress={() => select(c.id)}
@@ -186,6 +189,7 @@ export function AudienceSelector({
                 <Row
                   key={g.id}
                   label={g.name}
+                  icon={<GroupAvatar group={g} size={28} baseUrl={account?.baseUrl} />}
                   selected={value === g.id}
                   disabled={!optionEnabled(g.id)}
                   onPress={() => select(g.id)}
@@ -199,7 +203,8 @@ export function AudienceSelector({
   );
 }
 
-function Row({ label, summary, selected, onPress, disabled = false }) {
+// `icon` (optional): a circle's / group's hex avatar, shown before the text.
+function Row({ label, summary, icon, selected, onPress, disabled = false }) {
   return (
     <Pressable
       onPress={disabled ? undefined : onPress}
@@ -207,10 +212,12 @@ function Row({ label, summary, selected, onPress, disabled = false }) {
       android_ripple={disabled ? undefined : { color: "rgba(0,0,0,0.05)" }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected, disabled }}
-      className={`px-5 py-3 ${selected && !disabled ? "bg-secondary" : ""} ${
-        disabled ? "opacity-35" : ""
-      }`}
+      className={`px-5 py-3 ${icon ? "flex-row items-center" : ""} ${
+        selected && !disabled ? "bg-secondary" : ""
+      } ${disabled ? "opacity-35" : ""}`}
     >
+      {icon ? <View className="me-3">{icon}</View> : null}
+      <View className={icon ? "flex-1 min-w-0" : ""}>
       <Text
         className={`font-ui uppercase tracking-[0.14em] text-xs ${
           selected && !disabled ? "text-secondary-content" : "text-base-content"
@@ -227,6 +234,7 @@ function Row({ label, summary, selected, onPress, disabled = false }) {
           {summary}
         </Text>
       ) : null}
+      </View>
     </Pressable>
   );
 }

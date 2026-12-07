@@ -7,7 +7,8 @@
 // causing an upward offset equal to the status bar height on Android.
 
 import { useRef, useState } from "react";
-import { Alert, Modal, Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { openExternalUrl } from "../../lib/parseKowloonUrl.js";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -365,7 +366,7 @@ export function PostMoreMenu({ post, client, currentUser, onDeleted }) {
               ...physicalLeft(dropPos.left),
               width: DROPDOWN_WIDTH,
             }}
-            className="bg-base-100  "
+            className="bg-base-100 border border-base-300"
             accessibilityRole="menu"
           >
             {items.map((item) =>

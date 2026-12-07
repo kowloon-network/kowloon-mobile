@@ -5,12 +5,12 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
@@ -21,11 +21,14 @@ import { Avatar } from "./Avatar.jsx";
 import { useActiveClient } from "../../lib/useActiveClient.js";
 import { selectActiveAccount } from "../../state/accountsSlice.js";
 import { dirStyle } from "../../lib/textDirection.js";
+import { useInk } from "../../lib/useInk.js";
+
 export function ReactorsModal({ visible, postId, onClose }) {
   const { t } = useTranslation();
   const client = useActiveClient();
   const account = useSelector(selectActiveAccount);
   const router = useRouter();
+  const ink = useInk();
   const [reacts, setReacts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -58,8 +61,10 @@ export function ReactorsModal({ visible, postId, onClose }) {
           accessibilityLabel={t("a11y.closeSelf")}
         />
         <SafeAreaView edges={["bottom"]} className="bg-base-100 max-h-[70%]">
-          <View className="flex-row items-center justify-between px-5 py-4 border-b-2 border-base-300 bg-secondary">
-            <Text accessibilityRole="header" className="font-display text-lg text-secondary-content tracking-wide">
+          {/* Same eyebrow header as the shared Sheet (ui/Sheet.jsx), not a
+              coloured bar -- matches the app's other themed sheets. */}
+          <View className="flex-row items-center justify-between px-5 pt-4 pb-3 border-b border-base-200">
+            <Text accessibilityRole="header" className="font-ui uppercase tracking-[0.18em] text-[11px] text-base-content/45">
               {t("reacts.title")}
             </Text>
             <Pressable
@@ -68,7 +73,7 @@ export function ReactorsModal({ visible, postId, onClose }) {
               accessibilityRole="button"
               accessibilityLabel={t("common.close")}
             >
-              <X size={18} color="white" />
+              <X size={18} color={ink(0.55)} strokeWidth={1.75} />
             </Pressable>
           </View>
           {loading ? (
@@ -96,7 +101,7 @@ export function ReactorsModal({ visible, postId, onClose }) {
                     name: r.actor?.name ?? r.actor?.username ?? r.actorId,
                     emoji: r.emoji,
                   })}
-                  className="flex-row items-center px-5 py-3 border-b border-base-300"
+                  className="flex-row items-center px-5 py-3 border-b border-base-200"
                 >
                   <Avatar actor={r.actor ?? { id: r.actorId }} size={32} baseUrl={account?.baseUrl} />
                   <Text className="flex-1 font-ui text-sm text-base-content ms-3" numberOfLines={1} style={dirStyle(r.actor?.name ?? r.actor?.username ?? r.actorId)}>

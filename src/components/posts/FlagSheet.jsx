@@ -8,13 +8,13 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   ScrollView,
   Text,
   View,
   Alert,
 } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { useTranslation } from "react-i18next";
 import { t as translate } from "../../lib/i18n.js";
 import { dirStyle } from "../../lib/textDirection.js";

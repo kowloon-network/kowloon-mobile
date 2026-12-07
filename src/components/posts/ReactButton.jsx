@@ -11,12 +11,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Smile } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -189,10 +189,11 @@ export function ReactButton({ client, post, onReacted, size = "md" }) {
               start: -4,
               marginBottom: 8,
               flexDirection: "row",
-              width: emojis.length * PICKER_CELL,
+              // +2 for the 1px border on each side.
+              width: emojis.length * PICKER_CELL + 2,
               zIndex: 10,
             }}
-            className="bg-base-100 border-2 border-primary"
+            className="bg-base-100 border border-base-300"
           >
             {emojis.map(({ emoji, name }) => (
               <Pressable

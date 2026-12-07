@@ -14,7 +14,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,6 +21,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import { MapPin } from "lucide-react-native";

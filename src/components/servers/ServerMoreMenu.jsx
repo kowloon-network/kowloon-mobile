@@ -8,7 +8,8 @@
 // blocked/muted actor ids + domains used to show the current state.
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Modal, Pressable, Text } from "react-native";
+import { Alert, Pressable, Text } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { Ban, BellOff, MoreVertical } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useInk } from "../../lib/useInk.js";
@@ -197,7 +198,7 @@ export function ServerMoreMenu({ domain, client, account }) {
               ...physicalLeft(dropPos.left),
               width: DROPDOWN_WIDTH,
             }}
-            className="bg-base-100  "
+            className="bg-base-100 border border-base-300"
           >
             {items.map((item) => (
               <Pressable

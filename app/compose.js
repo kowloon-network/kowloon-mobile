@@ -17,7 +17,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -25,6 +24,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../src/components/ui/ThemedModal.jsx";
 import * as FileSystem from "expo-file-system/legacy";
 import {
   SafeAreaView,
@@ -57,6 +57,8 @@ import {
   Check,
   Image as ImageIcon,
   MapPin,
+  Images,
+  Music,
 } from "lucide-react-native";
 
 import * as ImagePicker from "expo-image-picker";
@@ -187,6 +189,30 @@ const TOOLBAR_ACTIONS = [
 
 // Event date/time helpers — see project_event_datetime_logic memory.
 const pad = (n) => String(n).padStart(2, "0");
+// Link URL as typed -> a usable absolute URL, or "" if it isn't one. A bare
+// "example.com/page" gets https:// (people rarely type the scheme), and only
+// http(s) counts. One check shared by the preview fetch and the Post button,
+// so the preview and the validation can't disagree.
+function normalizeHref(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`;
+  try {
+    const u = new URL(withScheme);
+    if (!/^https?:$/i.test(u.protocol)) return "";
+    if (!u.hostname || !u.hostname.includes(".")) return "";
+    return withScheme;
+  } catch {
+    return "";
+  }
+}
+
+// "3.2 MB" for the composer's audio list; null when the picker gave no size.
+function formatBytes(n) {
+  if (!Number.isFinite(n) || n <= 0) return null;
+  if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
 function addOneHourToTime(time) {
   if (!time) return "";
   const [h, m] = time.split(":").map(Number);
@@ -661,6 +687,9 @@ export default function Compose() {
         mimeType: a.mimeType || "audio/mpeg",
         kind: "audio",
         thumbUri: null,
+        // Shown beside the filename in the composer (no cheap duration
+        // source without a second audio player -- see the audio list below).
+        size: a.size ?? null,
       }));
       setAttachments((prev) => [...prev, ...next]);
     } catch (e) {
@@ -694,6 +723,14 @@ export default function Compose() {
     autoOpenedMediaRef.current = true;
     setMediaSheetOpen(true);
   }, [type, attachments.length]);
+
+  // Compose grid split: photos/videos as tiles, audio as a list below.
+  const visualAttachments = attachments
+    .map((att, i) => ({ att, i }))
+    .filter(({ att }) => att.kind !== "audio");
+  const audioAttachments = attachments
+    .map((att, i) => ({ att, i }))
+    .filter(({ att }) => att.kind === "audio");
 
   function removeAttachment(index) {
     setAttachments((prev) => prev.filter((_, i) => i !== index));
@@ -857,16 +894,12 @@ export default function Compose() {
       setLinkPreview(null);
       return;
     }
-    const href = linkHref.trim();
-    if (!href) {
+    if (!linkHref.trim()) {
       setLinkPreview(null);
       return;
     }
-    try {
-      new URL(href);
-    } catch {
-      return;
-    }
+    const href = normalizeHref(linkHref);
+    if (!href) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       setPreviewing(true);
@@ -924,14 +957,11 @@ export default function Compose() {
       return;
     }
     if (type === "Link") {
-      const href = linkHref.trim();
-      if (!href) {
+      if (!linkHref.trim()) {
         setError(t("composer.addLinkUrl"));
         return;
       }
-      try {
-        new URL(href);
-      } catch {
+      if (!normalizeHref(linkHref)) {
         setError(t("composer.invalidUrl"));
         return;
       }
@@ -964,7 +994,7 @@ export default function Compose() {
     // display URL. (See parseKowloonUrl.)
     let target;
     if (type === "Link") {
-      const parsed = parseKowloonUrl(linkHref.trim());
+      const parsed = parseKowloonUrl(normalizeHref(linkHref));
       if (parsed?.id) target = parsed.id;
     }
 
@@ -1033,7 +1063,8 @@ export default function Compose() {
                 name: a.name,
                 mimeType: a.mimeType,
                 // Per-attachment title → File.name, alt text → File.summary.
-                title: a.title?.trim() || a.name,
+                // Only a title the person typed -- never the filename.
+                title: a.title?.trim() || undefined,
                 summary: a.alt?.trim() || undefined,
                 to: audience,
                 generateThumbnail: a.kind === "image",
@@ -1046,7 +1077,7 @@ export default function Compose() {
           uploadedAttachments = results
             .map((r, i) => ({
               fileId: r?.file?.id,
-              title: attachments[i].title?.trim() || attachments[i].name || undefined,
+              title: attachments[i].title?.trim() || undefined,
               alt: attachments[i].alt?.trim() || undefined,
               // Also sent here so a focus changed after a failed post (whose
               // file is reused on retry) still lands on the attachment.
@@ -1068,7 +1099,7 @@ export default function Compose() {
           type === "Event"
             ? title.trim() || undefined
             : undefined,
-        href: type === "Link" ? linkHref.trim() : undefined,
+        href: type === "Link" ? normalizeHref(linkHref) : undefined,
         target,
         // featuredImage source per type:
         //   Article / Event — the just-uploaded file ID
@@ -1189,7 +1220,13 @@ export default function Compose() {
               <View className="px-4 pt-3">
                 <TextInput
                   value={linkHref}
-                  onChangeText={setLinkHref}
+                  onChangeText={(v) => {
+                    setLinkHref(v);
+                    // A URL error from an earlier Post tap is stale once the
+                    // URL changes -- it stayed up even after a valid URL's
+                    // preview had loaded (Josh, 12-06).
+                    if (error) setError(null);
+                  }}
                   placeholder={t("composer.linkUrlExample")}
                   accessibilityLabel={t("composer.linkUrlLabel")}
                   placeholderTextColor={ink(0.35)}
@@ -1316,8 +1353,12 @@ export default function Compose() {
                     </Text>
                   </Pressable>
                 ) : (
+                  <>
+                  {/* Photos/videos in the grid; audio listed below it by
+                      title/filename (Josh, 12-06). `i` stays the index into
+                      `attachments` so edit/remove act on the right item. */}
                   <View className="flex-row flex-wrap -mx-1">
-                    {attachments.map((att, i) => (
+                    {visualAttachments.map(({ att, i }) => (
                       <View key={att.pickId || `${att.uri}-${i}`} className="w-1/2 p-1">
                         <Pressable
                           onPress={() => setEditingIndex(i)}
@@ -1414,6 +1455,56 @@ export default function Compose() {
                       </Pressable>
                     </View>
                   </View>
+                  {audioAttachments.length > 0 ? (
+                    <View className="mt-2">
+                      {audioAttachments.map(({ att, i }) => (
+                        <View
+                          key={att.pickId || `${att.uri}-${i}`}
+                          className="flex-row items-center border border-base-300 mb-2"
+                        >
+                          <Pressable
+                            onPress={() => setEditingIndex(i)}
+                            android_ripple={{ color: "rgba(0,0,0,0.06)" }}
+                            className="flex-1 flex-row items-center px-3 py-3 min-w-0"
+                            accessibilityRole="button"
+                            accessibilityLabel={t("composer.a11y.editAttachment")}
+                          >
+                            <Music size={18} color={ink(0.55)} strokeWidth={1.75} />
+                            <View className="flex-1 min-w-0 ms-3">
+                              <Text className="font-ui text-sm text-base-content" numberOfLines={1}>
+                                {att.title?.trim() || att.name}
+                              </Text>
+                              <Text className="font-ui text-[11px] text-base-content/50 mt-0.5" numberOfLines={1}>
+                                {[att.title?.trim() ? att.name : null, formatBytes(att.size)]
+                                  .filter(Boolean)
+                                  .join("  -  ")}
+                              </Text>
+                            </View>
+                          </Pressable>
+                          {posting &&
+                          uploadProgress[att.uri] != null &&
+                          uploadProgress[att.uri] < 100 ? (
+                            <View className="absolute inset-x-0 bottom-0 h-1 bg-black/30">
+                              <View
+                                className="h-full bg-primary"
+                                style={{ width: `${uploadProgress[att.uri]}%` }}
+                              />
+                            </View>
+                          ) : null}
+                          <Pressable
+                            onPress={() => removeAttachment(i)}
+                            hitSlop={8}
+                            className="px-3 py-3"
+                            accessibilityRole="button"
+                            accessibilityLabel={t("composer.a11y.removeAttachment")}
+                          >
+                            <X size={16} color={ink(0.55)} strokeWidth={2} />
+                          </Pressable>
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
+                  </>
                 )}
               </View>
             ) : null}
@@ -1713,10 +1804,11 @@ export default function Compose() {
                 setTimeout(pickPhotosOrVideos, 180);
               }}
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-              className="px-5 py-4 border-b border-base-200"
+              className="flex-row items-center px-5 py-4 border-b border-base-200"
               accessibilityRole="button"
             >
-              <Text className="font-ui text-base text-base-content">{t("composer.addPhotoOrVideo")}</Text>
+              <Images size={20} color={ink(0.7)} strokeWidth={1.75} />
+              <Text className="font-ui text-base text-base-content ms-3">{t("composer.addPhotoOrVideo")}</Text>
             </Pressable>
             <Pressable
               onPress={() => {
@@ -1724,10 +1816,11 @@ export default function Compose() {
                 setTimeout(pickAudio, 180);
               }}
               android_ripple={{ color: "rgba(0,0,0,0.06)" }}
-              className="px-5 py-4 border-b border-base-200"
+              className="flex-row items-center px-5 py-4 border-b border-base-200"
               accessibilityRole="button"
             >
-              <Text className="font-ui text-base text-base-content">{t("composer.addAudio")}</Text>
+              <Music size={20} color={ink(0.7)} strokeWidth={1.75} />
+              <Text className="font-ui text-base text-base-content ms-3">{t("composer.addAudio")}</Text>
             </Pressable>
             <Pressable
               onPress={() => setMediaSheetOpen(false)}
@@ -1771,6 +1864,22 @@ export default function Compose() {
                       style={{ width: "100%", height: 200 }}
                       resizeMode="cover"
                     />
+                  ) : attachments[editingIndex].kind === "audio" ? (
+                    // Audio: the file's name (and size) so you know which
+                    // clip you're titling.
+                    <View className="flex-row items-center bg-base-200 px-5 py-5">
+                      <Music size={28} color={ink(0.55)} strokeWidth={1.75} />
+                      <View className="flex-1 min-w-0 ms-4">
+                        <Text className="font-ui text-base text-base-content" numberOfLines={2}>
+                          {attachments[editingIndex].name}
+                        </Text>
+                        {formatBytes(attachments[editingIndex].size) ? (
+                          <Text className="font-ui text-xs text-base-content/55 mt-0.5">
+                            {formatBytes(attachments[editingIndex].size)}
+                          </Text>
+                        ) : null}
+                      </View>
+                    </View>
                   ) : (
                     <View
                       style={{ height: 120 }}

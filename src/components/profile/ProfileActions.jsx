@@ -8,7 +8,8 @@
 // non-self profiles; the parent decides that.
 
 import { useRef, useState } from "react";
-import { Alert, Modal, Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { Ban, BellOff, Flag, MoreHorizontal } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ReportSheet } from "../posts/FlagSheet.jsx";
@@ -111,7 +112,7 @@ export function ProfileActions({ client, account, targetId, name }) {
           <Pressable
             onPress={() => {}}
             style={{ position: "absolute", top: menuPos.top, ...physicalLeft(menuPos.left), width: 200 }}
-            className="bg-base-100"
+            className="bg-base-100 border border-base-300"
             accessible={false}
             accessibilityViewIsModal
           >

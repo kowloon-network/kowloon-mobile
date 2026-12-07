@@ -24,7 +24,9 @@ import {
   WarningChip,
   ContentWarningButton,
   ContentWarningSheet,
+  SensitiveCover,
 } from "./ContentWarning.jsx";
+import { MediaAttachments } from "./PostBody.jsx";
 import { useStaffRole } from "../../lib/useIsAdmin.js";
 import { contentWarningCategoryLabel } from "@kowloon/client";
 import { timeAgo } from "../../lib/time.js";
@@ -234,6 +236,13 @@ export function Reply({
             lineHeight={resolved.lineHeight}
           />
           </>
+        ) : null}
+
+        {/* Photos (and any other media) attached to the reply. */}
+        {!editing && cw.stage === "open" && reply?.attachments?.length ? (
+          <SensitiveCover hidden={cw.mediaHidden} onReveal={cw.revealMedia} className="mt-2">
+            <MediaAttachments attachments={reply.attachments} />
+          </SensitiveCover>
         ) : null}
 
         {!editing ? (

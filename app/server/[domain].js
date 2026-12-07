@@ -6,7 +6,6 @@ import {
   Dimensions,
   FlatList,
   Image,
-  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -14,6 +13,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "../../src/components/ui/ThemedModal.jsx";
 import { openExternalUrl } from "../../src/lib/parseKowloonUrl.js";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";

@@ -36,7 +36,8 @@ export function MorePostsByAuthor({ post }) {
   const name = post.actor?.name || post.actor?.id || t("post.thisAuthor");
 
   return (
-    <View className="pt-6 mt-4 border-t border-base-300">
+    // mt-12: a clear gap between the post/replies and this section (Josh, 12-06).
+    <View className="pt-6 mt-12 border-t border-base-300">
       <Text accessibilityRole="header" className="px-5 font-ui text-lg font-bold text-base-content mb-1">
         {t("post.moreBy", { name })}
       </Text>

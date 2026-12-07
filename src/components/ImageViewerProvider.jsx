@@ -11,11 +11,11 @@ import {
   ActivityIndicator,
   Alert,
   Dimensions,
-  Modal,
   Pressable,
   Text,
   View,
 } from "react-native";
+import { ThemedModal as Modal } from "./ui/ThemedModal.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Gallery from "react-native-awesome-gallery";
@@ -29,6 +29,15 @@ import * as Sharing from "expo-sharing";
 import { setPendingShare } from "../lib/pendingShare.js";
 
 const ImageViewerContext = createContext(null);
+
+// A photo only has a title if its poster typed one (Josh, 2026-12-06). Older
+// posts stored the uploaded filename ("IMG_4213.jpg") as the title; hide
+// anything that is just a bare filename.
+const FILENAME_RE = /^[^\s/\\]+\.(jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?|svg|mp4|mov|m4v|webm)$/i;
+const realTitle = (t) => {
+  const s = String(t || "").trim();
+  return FILENAME_RE.test(s) ? "" : s;
+};
 
 export function useImageViewer() {
   return useContext(ImageViewerContext);
@@ -59,7 +68,7 @@ export function ImageViewerProvider({ children }) {
     const list = (Array.isArray(items) ? items : [items]).filter(Boolean);
     const data = list.map((it) => (typeof it === "string" ? it : it.uri || it.url)).filter(Boolean);
     const meta = list.map((it) =>
-      typeof it === "string" ? {} : { title: it.title || "", alt: it.alt || "" }
+      typeof it === "string" ? {} : { title: realTitle(it.title), alt: it.alt || "" }
     );
     if (data.length) {
       const i = Math.max(0, index);

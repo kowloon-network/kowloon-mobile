@@ -7,7 +7,8 @@
 // useAudioBar(): { requestTrack, current, ... }.
 
 import { Component, createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { Animated, LogBox, Modal, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Animated, LogBox, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { ThemedModal as Modal } from "../components/ui/ThemedModal.jsx";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import { useTranslation } from "react-i18next";

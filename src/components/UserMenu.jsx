@@ -4,7 +4,8 @@
 // Header doubles as a shortcut to the user's own profile. Editorial styling:
 // hard edges, 2px frame, cream panel.
 
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { ThemedModal as Modal } from "./ui/ThemedModal.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";

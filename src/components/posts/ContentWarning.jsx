@@ -16,7 +16,8 @@
 // <ContentWarningSheet> (categories, note, blur toggle).
 
 import { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, Switch, Text, TextInput, View } from "react-native";
+import { Pressable, Switch, Text, TextInput, View } from "react-native";
+import { ThemedModal as Modal } from "../ui/ThemedModal.jsx";
 import { TriangleAlert, EyeOff } from "lucide-react-native";
 import {
   CW_CATEGORIES,
@@ -270,7 +271,9 @@ export function ContentWarningSheet({
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
                     >
-                      <Text className={`font-ui text-sm ${on ? "text-primary-content" : "text-base-content"}`}>
+                      {/* White on the blue chip in both modes (Josh, 12-06): the
+                          dark-mode primary-content token is near-black. */}
+                      <Text className={`font-ui text-sm ${on ? "text-white" : "text-base-content"}`}>
                         {contentWarningCategoryLabel(c.key, t)}
                       </Text>
                     </Pressable>

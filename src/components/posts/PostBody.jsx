@@ -122,7 +122,8 @@ function ImageGrid({ images }) {
   );
 }
 
-function MediaAttachments({ attachments }) {
+// Exported for Reply.jsx: a reply's photos/video/audio render the same way.
+export function MediaAttachments({ attachments }) {
   if (!Array.isArray(attachments) || attachments.length === 0) return null;
   const images = attachments.filter((a) => attachmentKind(a) === "image");
   const others = attachments.filter((a) => attachmentKind(a) !== "image");
