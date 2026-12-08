@@ -33,6 +33,7 @@ import { useStaffRole } from "../../../src/lib/useIsAdmin.js";
 import { Spinner } from "../../../src/components/ui/Spinner.jsx";
 import { ErrorState } from "../../../src/components/ui/ErrorState.jsx";
 import { dirStyle } from "../../../src/lib/textDirection.js";
+import { loadErrorMessage } from "../../../src/lib/notFound.js";
 function memberView(m) {
   return {
     id: m?.id,
@@ -75,7 +76,7 @@ export default function CircleDetail() {
       const res = await client.feeds.getCircle({ circleId: String(id) });
       setCircle(res?.item || res?.circle || res || null);
     } catch (e) {
-      setError(e?.message || t("circle.loadFailed"));
+      setError(loadErrorMessage(e, t, { id: String(id), kind: "circle", fallback: t("circle.loadFailed") }));
     } finally {
       setLoading(false);
     }

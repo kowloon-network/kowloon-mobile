@@ -39,6 +39,7 @@ import { resolveImageUrl } from "../../../src/lib/resolveImageUrl.js";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useInk } from "../../../src/lib/useInk.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
+import { loadErrorMessage, notFoundMessage } from "../../../src/lib/notFound.js";
 const TABS = ["posts", "circles", "bookmarks"];
 
 // "https://example.com/about/" -> "example.com/about" for display.
@@ -131,7 +132,7 @@ export default function UserProfile() {
           setUser(null);
           setNotFound(true);
         } else {
-          setError(e?.message || t("profile.loadFailed"));
+          setError(loadErrorMessage(e, t, { kind: "person", fallback: t("profile.loadFailed") }));
         }
       } finally {
         setLoading(false);
@@ -354,7 +355,7 @@ export default function UserProfile() {
             className="font-ui text-lg text-base-content/70 text-center mb-2"
             accessibilityRole="header"
           >
-            {t("profile.notFound")}
+            {notFoundMessage(t, { kind: "person" })}
           </Text>
           <Text className="font-ui text-sm text-base-content/55 text-center leading-6 mb-4">
             {t("profile.notFoundBody", { id: userId })}

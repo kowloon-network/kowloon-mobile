@@ -25,6 +25,7 @@ import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
 import { toast } from "../../../src/lib/toast.js";
 import { useInk } from "../../../src/lib/useInk.js";
+import { loadErrorMessage } from "../../../src/lib/notFound.js";
 
 export default function BlockedFromGroup() {
   const router = useRouter();
@@ -53,7 +54,7 @@ export default function BlockedFromGroup() {
         setError(
           e?.statusCode === 403 || e?.status === 403
             ? t("group.mod.blockedForbidden")
-            : e?.message || t("group.mod.blockedLoadFailed")
+            : loadErrorMessage(e, t, { kind: "group", fallback: t("group.mod.blockedLoadFailed") })
         );
       } finally {
         setLoading(false);

@@ -33,6 +33,7 @@ import { selectAccountsStatus } from "../../src/state/accountsSlice.js";
 import { useTypography } from "../../src/lib/TypographyContext.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { dirStyle } from "../../src/lib/textDirection.js";
+import { loadErrorMessage } from "../../src/lib/notFound.js";
 // Resolve the page's `image` field to a displayable URL — handles file IDs
 // (`file:abc@domain`), absolute /files/ paths, and full URLs.
 function resolvePageImage(img, client) {
@@ -94,7 +95,7 @@ export default function PageDetail() {
       setError(
         e?.name === "NetworkError"
           ? t("auth.serverUnreachable")
-          : e?.message || t("pages.loadFailed")
+          : loadErrorMessage(e, t, { kind: "page", fallback: t("pages.loadFailed") })
       );
     } finally {
       setLoading(false);

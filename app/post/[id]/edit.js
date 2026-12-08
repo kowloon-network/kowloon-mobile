@@ -45,6 +45,7 @@ import { contentWarningLabel } from "@kowloon/client";
 import { ContentWarningSheet } from "../../../src/components/posts/ContentWarning.jsx";
 import { FocusPicker } from "../../../src/components/posts/FocusPicker.jsx";
 import { useTranslation } from "react-i18next";
+import { loadErrorMessage } from "../../../src/lib/notFound.js";
 
 const TOOLBAR_HEIGHT = 44;
 const EDITOR_HEIGHT = 320;
@@ -237,7 +238,7 @@ export default function EditPost() {
         });
       }
     } catch (e) {
-      setLoadError(e?.message || t("composer.loadFailed"));
+      setLoadError(loadErrorMessage(e, t, { id: String(id), defaultKind: "post", fallback: t("composer.loadFailed") }));
     } finally {
       setLoading(false);
     }

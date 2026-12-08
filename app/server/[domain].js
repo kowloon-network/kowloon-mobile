@@ -4,7 +4,6 @@ import { useSelector } from "react-redux";
 import {
   ActivityIndicator,
   Dimensions,
-  FlatList,
   Image,
   Pressable,
   RefreshControl,
@@ -23,7 +22,6 @@ import { selectActiveAccount } from "../../src/state/accountsSlice.js";
 import { AppHeader } from "../../src/components/nav/AppHeader.jsx";
 import { PostCard } from "../../src/components/posts/PostCard.jsx";
 import { DiscoveryShelf } from "../../src/components/discover/DiscoveryShelf.jsx";
-import { DiscoverMediaTile } from "../../src/components/discover/DiscoverMediaTile.jsx";
 import { ServerMoreMenu } from "../../src/components/servers/ServerMoreMenu.jsx";
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { resolveImageUrl } from "../../src/lib/resolveImageUrl.js";
@@ -41,47 +39,6 @@ const TABS = [
 
 const POSTS_PER_PAGE = 20;
 
-// "Popular Media" — a headline plus a horizontally-scrollable strip of the
-// server's Discover media (4 across, gapless), ending in a "Discover More" tile
-// that jumps to the Discover tab. Each thumbnail opens its original post.
-function MediaStrip({ items, baseUrl, onDiscoverMore }) {
-  const { t } = useTranslation();
-  const size = Dimensions.get("window").width / 4;
-  if (!items?.length) return null;
-  return (
-    <View className="pb-1">
-      <Text accessibilityRole="header" className="font-ui uppercase tracking-[0.16em] text-xs text-base-content/55 px-5 pt-1 pb-2">
-        {t("server.popularMedia")}
-      </Text>
-      <FlatList
-        data={items}
-        keyExtractor={(it, i) => `${it.id}:${i}`}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <DiscoverMediaTile item={item} size={size} baseUrl={baseUrl} />
-        )}
-        ListFooterComponent={
-          onDiscoverMore ? (
-            <Pressable
-              onPress={onDiscoverMore}
-              style={{ width: size, height: size }}
-              className="bg-secondary items-center justify-center px-2"
-              android_ripple={{ color: "rgba(255,255,255,0.12)" }}
-              accessibilityRole="button"
-            >
-              <Mirror><ChevronRight size={22} color="rgba(255,244,224,0.95)" strokeWidth={2} /></Mirror>
-              <Text className="font-ui uppercase tracking-[0.12em] text-[9px] text-secondary-content text-center mt-1" numberOfLines={2}>
-                {t("server.discoverMore")}
-              </Text>
-            </Pressable>
-          ) : null
-        }
-      />
-    </View>
-  );
-}
-
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function stripHtml(str) {
@@ -95,6 +52,28 @@ function stripHtml(str) {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .trim();
+}
+
+// Why a server page couldn't load, worded for people: { title, body }.
+// The server sends `reason` ("unreachable" | "notKowloon" | "defederated")
+// with its 502; older servers don't, so fall back to sniffing the message.
+function serverErrorMessage(e, domain, t) {
+  if (e?.name === "NetworkError") {
+    // Our OWN server didn't answer -- not the one being looked at.
+    return { title: t("server.error.title"), body: t("common.connectionFailed") };
+  }
+  const reason = e?.response?.reason;
+  const raw = String(e?.message || "");
+  if (reason === "defederated") {
+    return { title: t("server.error.title"), body: t("server.error.defederated", { domain }) };
+  }
+  if (reason === "notKowloon" || (!reason && /HTTP 4\d\d|JSON|Unexpected token/i.test(raw))) {
+    return { title: t("server.error.title"), body: t("server.error.notKowloon", { domain }) };
+  }
+  if (reason === "unreachable" || e?.statusCode === 502 || e?.statusCode === 504) {
+    return { title: t("server.error.title"), body: t("server.error.unreachable", { domain }) };
+  }
+  return { title: t("server.error.title"), body: t("server.loadFailed") };
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -314,7 +293,7 @@ export default function ServerProfile() {
         const res = await client.feeds.getServer({ domain, refresh: isRefresh });
         setServer(res);
       } catch (e) {
-        setProfileError(e?.message || t("server.profileLoadFailed"));
+        setProfileError(serverErrorMessage(e, domain, t));
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -357,7 +336,8 @@ export default function ServerProfile() {
         setPostsTotal(data.totalItems ?? items.length);
         setPostsPage(page);
       } catch (e) {
-        setPostsError(e?.message || t("server.postsLoadFailed"));
+        // Never show the raw fetch error ("HTTP 404", "Aborted") to people.
+        setPostsError(t("server.postsLoadFailed"));
       } finally {
         setPostsLoading(false);
         setLoadingMore(false);
@@ -390,7 +370,7 @@ export default function ServerProfile() {
       setRecSections(sections);
       setRecBg(data.background ? resolveImageUrl(data.background, `https://${domain}`) : null);
     } catch (e) {
-      setRecError(e?.message || t("server.discoverLoadFailed"));
+      setRecError(t("server.discoverLoadFailed"));
       setRecSections([]);
     } finally {
       setRecLoading(false);
@@ -438,11 +418,11 @@ export default function ServerProfile() {
     }
   }, [tab, loadPosts]);
 
-  // The Discover feed powers both the header media strip (always visible) and the
-  // Discover tab, so load them once the server page mounts.
+  // The remote server's Discover (its media shelf included) is only shown on
+  // the Discover tab, so fetch it the first time that tab is opened.
   useEffect(() => {
-    if (domain && recSections === null && !recLoading) loadDiscover();
-  }, [domain, loadDiscover]);
+    if (tab === "discover" && domain && recSections === null && !recLoading) loadDiscover();
+  }, [tab, domain, loadDiscover]);
 
   const onRefresh = useCallback(() => {
     loadServer({ isRefresh: true });
@@ -463,10 +443,19 @@ export default function ServerProfile() {
       <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
         <AppHeader back title={domain} />
         <View className="flex-1 items-center justify-center px-6">
-          <Text className="font-ui text-base text-error text-center mb-4">{profileError}</Text>
+          <Globe size={40} color={ink(0.35)} strokeWidth={1.5} />
+          <Text
+            accessibilityRole="header"
+            className="font-ui text-lg text-base-content text-center mt-4 mb-2"
+          >
+            {profileError.title}
+          </Text>
+          <Text className="font-ui text-sm text-base-content/70 text-center leading-6 mb-5">
+            {profileError.body}
+          </Text>
           <Pressable
             onPress={() => loadServer()}
-            className="  px-5 py-2.5"
+            className="border border-base-content/30 px-5 py-2.5"
             android_ripple={{ color: "rgba(0,0,0,0.06)" }}
             accessibilityRole="button"
           >
@@ -482,7 +471,6 @@ export default function ServerProfile() {
   const heroSrc = resolveImageUrl(server?.image, baseUrl);
   const iconSrc = resolveImageUrl(server?.icon, baseUrl);
   const hasHero = heroSrc && !heroFailed;
-  const mediaItems = recSections?.find((s) => s.contentType === "media")?.items?.slice(0, 20) ?? [];
   const circles = server?.cachedCircles ?? [];
   const groups  = server?.cachedGroups  ?? [];
   const pages   = server?.cachedPages   ?? [];
@@ -551,12 +539,6 @@ export default function ServerProfile() {
           <View className="flex-row mt-4">
             <StatPill label={t("server.users")} value={server?.userCount} />
             <StatPill label={t("server.posts")} value={server?.postCount} />
-            {server?.openRegistrations != null ? (
-              <StatPill
-                label={t("server.registration")}
-                value={server.openRegistrations ? t("server.open") : t("server.closed")}
-              />
-            ) : null}
           </View>
 
           <Pressable
@@ -571,13 +553,6 @@ export default function ServerProfile() {
             </Text>
           </Pressable>
         </View>
-
-        {/* Popular Media strip — between the masthead and the tabs. */}
-        <MediaStrip
-          items={mediaItems}
-          baseUrl={baseUrl}
-          onDiscoverMore={() => setTab("discover")}
-        />
 
         {/* Tab bar */}
         <TabBar tab={tab} onSelect={setTab} />

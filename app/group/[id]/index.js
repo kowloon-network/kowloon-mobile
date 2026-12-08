@@ -51,6 +51,7 @@ import { useInk } from "../../../src/lib/useInk.js";
 import { useIsStaff } from "../../../src/lib/useIsAdmin.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
 import { Mirror } from "../../../src/lib/direction.js";
+import { loadErrorMessage } from "../../../src/lib/notFound.js";
 function memberView(m) {
   return {
     id: m?.id,
@@ -110,7 +111,7 @@ export default function GroupDetail() {
       setViewerCanReview(!!membersRes?.viewerCanReview);
       setRequested(!!membersRes?.viewerPending);
     } catch (e) {
-      setError(e?.message || t("group.loadFailed"));
+      setError(loadErrorMessage(e, t, { id: String(id), kind: "group", fallback: t("group.loadFailed") }));
     } finally {
       setLoading(false);
     }

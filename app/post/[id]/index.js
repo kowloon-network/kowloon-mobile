@@ -29,6 +29,7 @@ import { useKeyboardInset } from "../../../src/lib/useKeyboardInset.js";
 import { useTypography } from "../../../src/lib/TypographyContext.js";
 import { timeAgo } from "../../../src/lib/time.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
+import { loadErrorMessage } from "../../../src/lib/notFound.js";
 // Same accent palette as the feed card — keep these in sync.
 const TYPE_BAR = {
   Note: "bg-post-note",
@@ -124,7 +125,7 @@ export default function PostDetail() {
       setPost(doc);
       setReplies(repliesRes?.orderedItems || repliesRes?.items || []);
     } catch (e) {
-      setError(e?.message || t("post.loadFailed"));
+      setError(loadErrorMessage(e, t, { id: String(id), defaultKind: "post", fallback: t("post.loadFailed") }));
     } finally {
       setLoading(false);
     }

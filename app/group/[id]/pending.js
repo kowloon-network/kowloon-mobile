@@ -26,6 +26,7 @@ import { Button } from "../../../src/components/ui/Button.jsx";
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
+import { loadErrorMessage } from "../../../src/lib/notFound.js";
 export default function PendingRequests() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
@@ -53,9 +54,9 @@ export default function PendingRequests() {
       } catch (e) {
         // 403 here means "you're not an admin of this group" — surface plainly.
         setError(
-          e?.status === 403
+          e?.statusCode === 403 || e?.status === 403
             ? t("group.pendingForbidden")
-            : e?.message || t("group.pendingLoadFailed")
+            : loadErrorMessage(e, t, { kind: "group", fallback: t("group.pendingLoadFailed") })
         );
       } finally {
         setLoading(false);

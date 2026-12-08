@@ -264,6 +264,12 @@ export function LocationField({ value, onChange, iconOnly = false }) {
                   <Text className="font-ui uppercase tracking-[0.14em] text-[11px] text-base-content/40 px-5 py-3">
                     {t("composer.noMatches")}
                   </Text>
+                ) : results.length === 0 ? (
+                  // Nothing typed yet: say what the box is for, so the sheet
+                  // doesn't end in a bare input.
+                  <Text className="font-ui text-sm text-base-content/55 leading-5 px-5 pt-1 pb-5">
+                    {t("composer.locationHint")}
+                  </Text>
                 ) : (
                   results.map((r, i) => {
                     const label = placeLabel(r) || r.display_name || t("composer.unknownPlace");

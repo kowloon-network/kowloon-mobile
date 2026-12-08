@@ -16,6 +16,7 @@ import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { uploadFile } from "../../../src/lib/uploadFile.js";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
 import { useIsStaff } from "../../../src/lib/useIsAdmin.js";
+import { loadErrorMessage } from "../../../src/lib/notFound.js";
 
 export default function EditCircle() {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function EditCircle() {
       const res = await client.feeds.getCircle({ circleId: String(id) });
       setCircle(res?.item || res?.circle || res || null);
     } catch (e) {
-      setLoadError(e?.message || t("circle.loadFailed"));
+      setLoadError(loadErrorMessage(e, t, { id: String(id), kind: "circle", fallback: t("circle.loadFailed") }));
     } finally {
       setLoading(false);
     }

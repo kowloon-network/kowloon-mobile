@@ -14,6 +14,7 @@ import { GroupForm } from "../../../src/components/groups/GroupForm.jsx";
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
 import { uploadFile } from "../../../src/lib/uploadFile.js";
 import { selectActiveAccount } from "../../../src/state/accountsSlice.js";
+import { loadErrorMessage } from "../../../src/lib/notFound.js";
 
 export default function EditGroup() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function EditGroup() {
       const res = await client.feeds.getGroup({ groupId: String(id) });
       setGroup(res?.item || res?.group || res || null);
     } catch (e) {
-      setLoadError(e?.message || t("group.loadFailed"));
+      setLoadError(loadErrorMessage(e, t, { id: String(id), kind: "group", fallback: t("group.loadFailed") }));
     } finally {
       setLoading(false);
     }
