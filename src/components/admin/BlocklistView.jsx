@@ -228,9 +228,11 @@ export function BlocklistView({ list }) {
   }
 
   async function add(withBan = false) {
-    const t = parseTarget(target);
+    // Named `parsed`, not `t`: shadowing the i18n `t` made every validation
+    // message below throw "t is not a function" on a bad target.
+    const parsed = parseTarget(target);
     setAddError(null);
-    if (!t) {
+    if (!parsed) {
       setAddError(
         list === "blocked"
           ? t("admin.blocklist.enterServerOrPerson")
@@ -238,17 +240,17 @@ export function BlocklistView({ list }) {
       );
       return;
     }
-    if (list === "defederated" && t.kind !== "server") {
+    if (list === "defederated" && parsed.kind !== "server") {
       setAddError(t("admin.blocklist.onlyServersDefed"));
       return;
     }
-    const isLocalPerson = t.kind === "person" && t.domain === domain;
+    const isLocalPerson = parsed.kind === "person" && parsed.domain === domain;
     if (isLocalPerson && isMod) {
       setAddError(t("admin.ban.modCantBan"));
       return;
     }
     if (isLocalPerson && !withBan) {
-      confirmBan(t.id, () => add(true));
+      confirmBan(parsed.id, () => add(true));
       return;
     }
     setAdding(true);
@@ -264,7 +266,7 @@ export function BlocklistView({ list }) {
       await load({ isRefresh: true });
     } catch (e) {
       if (isConflict(e) && !withBan && list === "blocked") {
-        confirmBan(t.id, () => add(true));
+        confirmBan(parsed.id, () => add(true));
       } else {
         setAddError(e?.message || t("admin.blocklist.couldntAdd"));
       }

@@ -21,6 +21,7 @@ import { AppHeader, HeaderButton } from "../../src/components/nav/AppHeader.jsx"
 import { useActiveClient } from "../../src/lib/useActiveClient.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { Mirror } from "../../src/lib/direction.js";
+import { AdminSearchBox } from "../../src/components/admin/AdminSearchBox.jsx";
 
 const TABS = [
   { key: "active", labelKey: "adminContent.active" },
@@ -42,6 +43,7 @@ export default function AdminPosts() {
   const { t } = useTranslation();
 
   const [tab, setTab] = useState("active");
+  const [query, setQuery] = useState(""); // search text or an exact post id
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -56,7 +58,10 @@ export default function AdminPosts() {
       else setLoading(true);
       setError(null);
       try {
-        const res = await client.admin.getPosts({ showDeleted: which === "deleted" });
+        const res = await client.admin.getPosts({
+          showDeleted: which === "deleted",
+          ...(query ? { search: query } : {}),
+        });
         setItems(res?.orderedItems || res?.items || []);
       } catch (e) {
         setError(
@@ -69,17 +74,17 @@ export default function AdminPosts() {
         setRefreshing(false);
       }
     },
-    [client, tab, t]
+    [client, tab, query, t]
   );
 
   useEffect(() => {
     load(tab);
-  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFocusEffect(
     useCallback(() => {
       load(tab);
-    }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+    }, [tab, query]) // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   async function restore(post) {
@@ -129,7 +134,10 @@ export default function AdminPosts() {
         })}
       </View>
 
+      <AdminSearchBox placeholder={t("adminContent.posts.searchPlaceholder")} onSearch={setQuery} />
+
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 96 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => load(tab, { isRefresh: true })} />
@@ -144,9 +152,13 @@ export default function AdminPosts() {
         ) : items.length === 0 ? (
           <View className="px-6 py-20 items-center">
             <Text className="font-ui text-base text-base-content/70 text-center mb-1">
-              {isDeleted ? t("adminContent.posts.emptyDeleted") : t("adminContent.posts.empty")}
+              {query
+                ? t("adminContent.posts.noMatches")
+                : isDeleted
+                ? t("adminContent.posts.emptyDeleted")
+                : t("adminContent.posts.empty")}
             </Text>
-            {!isDeleted ? (
+            {!isDeleted && !query ? (
               <Text className="font-ui text-sm text-base-content/45 text-center leading-6">
                 {t("adminContent.posts.emptyHint")}
               </Text>

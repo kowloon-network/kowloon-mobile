@@ -46,10 +46,11 @@ export function fmtDate(d) {
 }
 
 export function targetLabel(flag) {
-  const t = flag?.targetSummary;
-  if (t?.title) return t.title;
-  if (t?.excerpt) return t.excerpt;
-  if (t && t.exists === false) return t("admin.reports.itemGone");
+  // `summary`, not `t` -- shadowing the i18n `t` made the gone-item label throw.
+  const summary = flag?.targetSummary;
+  if (summary?.title) return summary.title;
+  if (summary?.excerpt) return summary.excerpt;
+  if (summary && summary.exists === false) return t("admin.reports.itemGone");
   return flag?.target || "--";
 }
 

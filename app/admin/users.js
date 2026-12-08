@@ -27,6 +27,7 @@ import { selectActiveAccount } from "../../src/state/accountsSlice.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { banMessage } from "../../src/components/admin/blocklistUtils.js";
 import { useStaffRole } from "../../src/lib/useIsAdmin.js";
+import { AdminSearchBox } from "../../src/components/admin/AdminSearchBox.jsx";
 
 const TABS = [
   { key: "active", label: "admin.active" },
@@ -64,6 +65,7 @@ export default function AdminUsers() {
   const ink = useInk();
 
   const [tab, setTab] = useState("active");
+  const [query, setQuery] = useState(""); // search text (name, username, email, id)
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -76,9 +78,16 @@ export default function AdminUsers() {
   const [banning, setBanning] = useState(false); // sheet is showing the ban reason form
   const [banReason, setBanReason] = useState("");
 
+  // "All" is live + closed accounts: deleted=include. It used to send
+  // showDeleted, which the server reads as deleted=true -- ONLY closed
+  // accounts -- so All came back empty on a server with none.
   const fetchPage = useCallback(
-    async (p, showDeleted) => {
-      const res = await client.admin.getUsers({ page: p, showDeleted });
+    async (p, which, q) => {
+      const res = await client.admin.getUsers({
+        page: p,
+        ...(which === "all" ? { deleted: "include" } : {}),
+        ...(q ? { search: q } : {}),
+      });
       const list = res?.orderedItems || res?.items || [];
       const { totalItems = 0, itemsPerPage = list.length || 20 } = res || {};
       const fetchedPage = res?.page ?? p;
@@ -88,14 +97,14 @@ export default function AdminUsers() {
   );
 
   const load = useCallback(
-    async (nextTab, { isRefresh = false } = {}) => {
+    async (nextTab, { isRefresh = false, q = query } = {}) => {
       if (!client) return;
       const which = nextTab ?? tab;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
       try {
-        const { list, hasMore: more } = await fetchPage(1, which === "all");
+        const { list, hasMore: more } = await fetchPage(1, which, q);
         setItems(list);
         setPage(1);
         setHasMore(more);
@@ -110,19 +119,19 @@ export default function AdminUsers() {
         setRefreshing(false);
       }
     },
-    [client, tab, fetchPage, t]
+    [client, tab, query, fetchPage, t]
   );
 
   useEffect(() => {
     load(tab);
-  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function loadMore() {
     if (loadingMore || !hasMore) return;
     setLoadingMore(true);
     try {
       const next = page + 1;
-      const { list, hasMore: more } = await fetchPage(next, tab === "all");
+      const { list, hasMore: more } = await fetchPage(next, tab, query);
       setItems((arr) => [...arr, ...list]);
       setPage(next);
       setHasMore(more);
@@ -242,7 +251,10 @@ export default function AdminUsers() {
         })}
       </View>
 
+      <AdminSearchBox placeholder={t("admin.users.searchPlaceholder")} onSearch={setQuery} />
+
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 96 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => load(tab, { isRefresh: true })} />
@@ -256,7 +268,7 @@ export default function AdminUsers() {
           <Text className="font-ui text-sm text-error px-5 py-6">{error}</Text>
         ) : items.length === 0 ? (
           <Text className="font-ui text-base text-base-content/60 text-center py-20">
-            {t("admin.users.noUsers")}
+            {query ? t("admin.users.noMatches") : t("admin.users.noUsers")}
           </Text>
         ) : (
           <>
