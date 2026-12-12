@@ -46,6 +46,8 @@ import { ContentWarningSheet } from "../../../src/components/posts/ContentWarnin
 import { FocusPicker } from "../../../src/components/posts/FocusPicker.jsx";
 import { useTranslation } from "react-i18next";
 import { loadErrorMessage } from "../../../src/lib/notFound.js";
+import { markPostEdited } from "../../../src/lib/postEditedSignal.js";
+import { requestFeedRefresh } from "../../../src/lib/feedRefreshSignal.js";
 
 const TOOLBAR_HEIGHT = 44;
 const EDITOR_HEIGHT = 320;
@@ -416,6 +418,10 @@ export default function EditPost() {
       }
 
       await client.activities.updatePost({ postId: String(id), updates });
+      // The post screen and the feed underneath reload when we land back on
+      // them, so the author sees the edited version straight away.
+      markPostEdited(id);
+      requestFeedRefresh();
       router.back();
     } catch (e) {
       setError(e?.message || t("composer.saveFailed"));

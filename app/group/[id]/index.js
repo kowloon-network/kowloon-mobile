@@ -13,6 +13,7 @@ import {
   Share,
   Text,
   View,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
@@ -52,6 +53,7 @@ import { useIsStaff } from "../../../src/lib/useIsAdmin.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
 import { Mirror } from "../../../src/lib/direction.js";
 import { loadErrorMessage } from "../../../src/lib/notFound.js";
+import { usePullRefresh } from "../../../src/lib/usePullRefresh.js";
 function memberView(m) {
   return {
     id: m?.id,
@@ -122,6 +124,8 @@ export default function GroupDetail() {
       load();
     }, [load])
   );
+  const reloadQuiet = useCallback(() => load({ quiet: true }), [load]);
+  const { refreshing, onRefresh } = usePullRefresh(reloadQuiet);
 
   const ownerId = group?.actorId || group?.actor?.id;
   const isOwner = !!account?.id && ownerId === account.id;
@@ -248,6 +252,7 @@ export default function GroupDetail() {
         contentContainerStyle={{
           paddingBottom: (insets.bottom || 0) + (canPost ? 100 : 40),
         }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {loading ? (
           <View className="py-20 items-center">

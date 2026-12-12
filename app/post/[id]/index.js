@@ -4,8 +4,8 @@
 // the body, and exposes the React + Reply actions inline.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
@@ -30,6 +30,8 @@ import { useTypography } from "../../../src/lib/TypographyContext.js";
 import { timeAgo } from "../../../src/lib/time.js";
 import { dirStyle } from "../../../src/lib/textDirection.js";
 import { loadErrorMessage } from "../../../src/lib/notFound.js";
+import { consumePostEdited } from "../../../src/lib/postEditedSignal.js";
+import { usePullRefresh } from "../../../src/lib/usePullRefresh.js";
 // Same accent palette as the feed card — keep these in sync.
 const TYPE_BAR = {
   Note: "bg-post-note",
@@ -112,9 +114,11 @@ export default function PostDetail() {
     }
   }, [keyboardInset]);
 
-  const load = useCallback(async () => {
+  // quiet: reload in place (pull-to-refresh, back from editing) without
+  // collapsing the screen to a spinner.
+  const load = useCallback(async ({ quiet = false } = {}) => {
     if (!client || !id) return;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const [postRes, repliesRes] = await Promise.all([
@@ -134,6 +138,16 @@ export default function PostDetail() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Back from the edit screen: show the saved version.
+  useFocusEffect(
+    useCallback(() => {
+      if (consumePostEdited(id)) load({ quiet: true });
+    }, [id, load])
+  );
+
+  const reloadQuiet = useCallback(() => load({ quiet: true }), [load]);
+  const { refreshing, onRefresh } = usePullRefresh(reloadQuiet);
 
   // Refresh just the replies list, WITHOUT toggling the top-level `loading`
   // state — a full load() collapses the screen to a spinner and resets scroll
@@ -261,6 +275,7 @@ export default function PostDetail() {
         ref={scrollRef}
         contentContainerStyle={{ paddingBottom: 48 + keyboardInset }}
         keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {loading ? (
           <View className="py-20 items-center">

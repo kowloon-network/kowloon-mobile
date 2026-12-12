@@ -14,6 +14,7 @@ import {
   Share,
   Text,
   View,
+  RefreshControl,
 } from "react-native";
 import { ThemedModal as Modal } from "../../src/components/ui/ThemedModal.jsx";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -34,6 +35,7 @@ import { useTypography } from "../../src/lib/TypographyContext.js";
 import { useInk } from "../../src/lib/useInk.js";
 import { dirStyle } from "../../src/lib/textDirection.js";
 import { loadErrorMessage } from "../../src/lib/notFound.js";
+import { usePullRefresh } from "../../src/lib/usePullRefresh.js";
 // Resolve the page's `image` field to a displayable URL — handles file IDs
 // (`file:abc@domain`), absolute /files/ paths, and full URLs.
 function resolvePageImage(img, client) {
@@ -74,7 +76,7 @@ export default function PageDetail() {
   const [error, setError] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ quiet = false } = {}) => {
     if (!slug || hydrating) return;
     if (!client) {
       // Signed out with no server to ask -- say so instead of spinning.
@@ -82,7 +84,7 @@ export default function PageDetail() {
       setError(t("pages.loadFailed"));
       return;
     }
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const res = await client.feeds.getPage({
@@ -105,6 +107,8 @@ export default function PageDetail() {
   useEffect(() => {
     load();
   }, [load]);
+  const reloadQuiet = useCallback(() => load({ quiet: true }), [load]);
+  const { refreshing, onRefresh } = usePullRefresh(reloadQuiet);
 
   const author = page?.actor || null;
   const imageSrc = resolvePageImage(page?.image, client);
@@ -174,7 +178,10 @@ export default function PageDetail() {
           ) : null
         }
       />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
         {loading ? (
           <View className="py-20 items-center">
             <ActivityIndicator />

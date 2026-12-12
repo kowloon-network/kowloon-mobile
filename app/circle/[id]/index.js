@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
   View,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
@@ -34,6 +35,7 @@ import { Spinner } from "../../../src/components/ui/Spinner.jsx";
 import { ErrorState } from "../../../src/components/ui/ErrorState.jsx";
 import { dirStyle } from "../../../src/lib/textDirection.js";
 import { loadErrorMessage } from "../../../src/lib/notFound.js";
+import { usePullRefresh } from "../../../src/lib/usePullRefresh.js";
 function memberView(m) {
   return {
     id: m?.id,
@@ -68,9 +70,9 @@ export default function CircleDetail() {
   const [addingId, setAddingId] = useState(null);
   const addDebounceRef = useRef(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ quiet = false } = {}) => {
     if (!client || !id) return;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const res = await client.feeds.getCircle({ circleId: String(id) });
@@ -87,6 +89,8 @@ export default function CircleDetail() {
       load();
     }, [load])
   );
+  const reloadQuiet = useCallback(() => load({ quiet: true }), [load]);
+  const { refreshing, onRefresh } = usePullRefresh(reloadQuiet);
 
   const ownerId = circle?.actorId || circle?.actor?.id;
   const isOwner = !!account?.id && ownerId === account.id;
@@ -251,7 +255,10 @@ export default function CircleDetail() {
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader back title={circle?.name || t("circle.circle")} />
-      <ScrollView contentContainerStyle={{ paddingBottom: (insets.bottom || 0) + (isOwner ? 100 : 40) }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: (insets.bottom || 0) + (isOwner ? 100 : 40) }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
         {loading ? (
           <Spinner centered />
         ) : error ? (

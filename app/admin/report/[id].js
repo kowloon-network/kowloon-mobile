@@ -11,6 +11,7 @@ import {
   ScrollView,
   Text,
   View,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { EyeOff, Trash2, UserX, Flame, ExternalLink, TriangleAlert } from "lucide-react-native";
@@ -18,6 +19,7 @@ import { useTranslation } from "react-i18next";
 
 import { AppHeader } from "../../../src/components/nav/AppHeader.jsx";
 import { useActiveClient } from "../../../src/lib/useActiveClient.js";
+import { usePullRefresh } from "../../../src/lib/usePullRefresh.js";
 import { useInk } from "../../../src/lib/useInk.js";
 import {
   StatusChip,
@@ -135,6 +137,8 @@ export default function AdminReport() {
   useEffect(() => {
     load();
   }, [load]);
+  // load() never shows the full-screen spinner after the first time.
+  const { refreshing, onRefresh } = usePullRefresh(load);
 
   async function run(action, doneText) {
     setBusy(true);
@@ -192,7 +196,10 @@ export default function AdminReport() {
   return (
     <SafeAreaView className="flex-1 bg-base-100" edges={["left", "right"]}>
       <AppHeader back title={t("admin.report.title")} />
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 96 }}>
+      <ScrollView
+        contentContainerStyle={{ padding: 20, paddingBottom: 96 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
         <View className="flex-row items-center mb-2" style={{ gap: 8 }}>
           <StatusChip status={flag.status} />
           <Text className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/50">
